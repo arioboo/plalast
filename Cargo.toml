@@ -7,8 +7,8 @@ publish = false
 
 [dependencies]
 regex = "1"
-# Pure-Rust SAT solver (assumptions supported) for the consistency of the rules (src/formal.rs).
-varisat = "0.2"
+# Pure-Rust SAT solver, actively maintained (varisat had no activity since 2022-11); no assumptions, so formal.rs fixes values as unit clauses.
+splr = "0.19"
 serde_json = { version = "1", features = ["preserve_order"] }
 # Reads params.yaml. serde_yaml is unmaintained; RustSec (RUSTSEC-2025-0068) recommends this fork.
 serde_norway = "0.9"

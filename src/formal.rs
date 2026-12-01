@@ -5,7 +5,10 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use varisat::{ExtendFormula, Lit};
+use splr::{Certificate, Config, SolveIF, Solver, SolverError};
+
+/// A literal in DIMACS style: variable number from 1, negative for the negation.
+type Lit = i32;
 
 /// A propositional formula.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -202,7 +205,7 @@ fn collect(f: &Formula, out: &mut BTreeSet<String>) {
 /// Tseitin encoder: one solver variable per atom (in name order) and one per inner node, so the
 /// clauses grow linearly with the formula.
 struct Encoder {
-    solver: varisat::Solver<'static>,
+    clauses: Vec<Vec<Lit>>,
     vars: BTreeMap<String, Lit>,
     next: usize,
 }
@@ -210,11 +213,11 @@ struct Encoder {
 impl Encoder {
     fn fresh(&mut self) -> Lit {
         self.next += 1;
-        Lit::from_index(self.next - 1, true)
+        Lit::try_from(self.next).expect("too many variables")
     }
 
     fn clause(&mut self, c: &[Lit]) {
-        self.solver.add_clause(c);
+        self.clauses.push(c.to_vec());
     }
 
     fn encode(&mut self, f: &Formula) -> Lit {
@@ -226,46 +229,64 @@ impl Encoder {
                 if *b {
                     t
                 } else {
-                    !t
+                    -t
                 }
             }
-            Formula::Not(x) => !self.encode(x),
+            Formula::Not(x) => -self.encode(x),
             Formula::And(x, y) => {
                 let (a, b, g) = (self.encode(x), self.encode(y), self.fresh());
-                self.clause(&[!g, a]);
-                self.clause(&[!g, b]);
-                self.clause(&[g, !a, !b]);
+                self.clause(&[-g, a]);
+                self.clause(&[-g, b]);
+                self.clause(&[g, -a, -b]);
                 g
             }
             Formula::Or(x, y) => {
                 let (a, b, g) = (self.encode(x), self.encode(y), self.fresh());
-                self.clause(&[!g, a, b]);
-                self.clause(&[g, !a]);
-                self.clause(&[g, !b]);
+                self.clause(&[-g, a, b]);
+                self.clause(&[g, -a]);
+                self.clause(&[g, -b]);
                 g
             }
             Formula::Implies(x, y) => {
                 let (a, b, g) = (self.encode(x), self.encode(y), self.fresh());
-                self.clause(&[!g, !a, b]);
+                self.clause(&[-g, -a, b]);
                 self.clause(&[g, a]);
-                self.clause(&[g, !b]);
+                self.clause(&[g, -b]);
                 g
             }
             Formula::Iff(x, y) => {
                 let (a, b, g) = (self.encode(x), self.encode(y), self.fresh());
-                self.clause(&[!g, !a, b]);
-                self.clause(&[!g, a, !b]);
+                self.clause(&[-g, -a, b]);
+                self.clause(&[-g, a, -b]);
                 self.clause(&[g, a, b]);
-                self.clause(&[g, !a, !b]);
+                self.clause(&[g, -a, -b]);
                 g
             }
         }
     }
 
-    fn sat(&mut self, assumptions: &[Lit]) -> bool {
-        self.solver.assume(assumptions);
-        // The solver has no limits set here, so it answers; a solver error is a bug and panics (`None` would report a false contradiction).
-        self.solver.solve().expect("solver")
+    /// Whether the clauses plus the `fixed` literals (each as a unit clause: splr has no
+    /// assumptions, and the sizes are tiny) have a model. A fresh solver per call.
+    fn sat(&self, fixed: &[Lit]) -> bool {
+        let mut cnf = self.clauses.clone();
+        cnf.extend(fixed.iter().map(|l| vec![*l]));
+        let config = Config {
+            quiet_mode: true,
+            ..Config::default()
+        };
+        // Loading may already settle the answer: then `try_from` returns it as its `Err`.
+        let answer = match Solver::try_from((config, cnf.as_slice())) {
+            Ok(mut solver) => solver.solve(),
+            Err(settled) => settled,
+        };
+        match answer {
+            Ok(Certificate::SAT(_)) => true,
+            Ok(Certificate::UNSAT) => false,
+            // splr reports a contradiction found at the root as an error.
+            Err(SolverError::EmptyClause | SolverError::RootLevelConflict(_)) => false,
+            // Any other error is a bug: panic, because `false` would report a false contradiction.
+            Err(e) => panic!("splr failed: {e:?}"),
+        }
     }
 }
 
@@ -279,7 +300,7 @@ pub fn solve(fs: &[Formula], fixed: &Assignment) -> Option<Assignment> {
         names.extend(atoms(f));
     }
     let mut enc = Encoder {
-        solver: varisat::Solver::new(),
+        clauses: Vec::new(),
         vars: BTreeMap::new(),
         next: 0,
     };
@@ -296,8 +317,8 @@ pub fn solve(fs: &[Formula], fixed: &Assignment) -> Option<Assignment> {
         let l = enc.vars[n];
         let want = match fixed.get(n) {
             Some(true) => l,
-            Some(false) => !l,
-            None => !l,
+            Some(false) => -l,
+            None => -l,
         };
         decided.push(want);
         if !enc.sat(&decided) {
@@ -314,7 +335,7 @@ pub fn solve(fs: &[Formula], fixed: &Assignment) -> Option<Assignment> {
         names
             .iter()
             .zip(&decided)
-            .map(|(n, l)| (n.clone(), l.is_positive()))
+            .map(|(n, l)| (n.clone(), *l > 0))
             .collect(),
     )
 }

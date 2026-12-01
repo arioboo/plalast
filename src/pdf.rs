@@ -2,7 +2,7 @@
 //!
 //! The output is deterministic (no dates, no ids), so `pla-build --check` can compare it byte
 //! for byte. It supports `#` headings, paragraphs, `-`/`*` and `1.` lists, and fenced code
-//! blocks; inline `code`, **bold** and [text](url) are flattened to plain text. It uses the
+//! blocks and pipe tables; inline `code`, **bold** and [text](url) are flattened to plain text. It uses the
 //! PDF base-14 fonts (Helvetica, Helvetica-Bold, Courier) with `WinAnsi` encoding, so nothing
 //! is embedded and the file stays plain ASCII.
 
@@ -18,8 +18,13 @@ const TEXT_W: f64 = PAGE_W - 2.0 * MARGIN;
 enum Block {
     Heading(u64, String),
     Para(String),
-    Item { marker: String, text: String },
+    Item {
+        marker: String,
+        text: String,
+    },
     Code(Vec<String>),
+    /// Header row first, then the body rows.
+    Table(Vec<Vec<String>>),
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -45,6 +50,7 @@ fn parse(md: &str) -> Vec<Block> {
     let mut blocks = Vec::new();
     let mut para: Vec<String> = Vec::new();
     let mut code: Option<Vec<String>> = None;
+    let mut table: Vec<Vec<String>> = Vec::new();
     let flush = |para: &mut Vec<String>, blocks: &mut Vec<Block>| {
         if !para.is_empty() {
             blocks.push(Block::Para(para.join(" ")));
@@ -52,6 +58,9 @@ fn parse(md: &str) -> Vec<Block> {
         }
     };
     for line in md.lines() {
+        if !line.trim().starts_with('|') && !table.is_empty() {
+            blocks.push(Block::Table(std::mem::take(&mut table)));
+        }
         if line.trim_start().starts_with("```") {
             flush(&mut para, &mut blocks);
             match code.take() {
@@ -65,6 +74,17 @@ fn parse(md: &str) -> Vec<Block> {
             continue;
         }
         let t = line.trim();
+        if t.starts_with('|') {
+            flush(&mut para, &mut blocks);
+            let cells = split_row(t);
+            let sep = cells
+                .iter()
+                .all(|c| !c.is_empty() && c.chars().all(|ch| matches!(ch, '-' | ':' | ' ')));
+            if !sep {
+                table.push(cells);
+            }
+            continue;
+        }
         if t.is_empty() {
             flush(&mut para, &mut blocks);
             continue;
@@ -109,7 +129,21 @@ fn parse(md: &str) -> Vec<Block> {
     if let Some(lines) = code {
         blocks.push(Block::Code(lines));
     }
+    if !table.is_empty() {
+        blocks.push(Block::Table(table));
+    }
     blocks
+}
+
+/// Splits a `| a | b |` row into trimmed cells; `\|` stays inside a cell.
+fn split_row(row: &str) -> Vec<String> {
+    let inner = row.trim().trim_start_matches('|');
+    let inner = inner.strip_suffix('|').unwrap_or(inner);
+    inner
+        .replace("\\|", "\u{1}")
+        .split('|')
+        .map(|c| c.replace('\u{1}', "|").trim().to_string())
+        .collect()
 }
 
 /// Flattens inline markdown: `[text](url)` -> `text (url)`, drops `**` and backticks.
@@ -135,6 +169,88 @@ fn inline(s: &str) -> String {
 }
 
 // ---------- layout ----------
+
+const CELL_SIZE: f64 = 8.0;
+const CELL_PAD: f64 = 3.0;
+
+/// Column widths (points) summing to at most `avail`: natural width when it fits, otherwise
+/// each column keeps its minimum (longest word, capped) and shares the rest by content length.
+fn column_widths(rows: &[Vec<String>], avail: f64) -> Vec<f64> {
+    let n = rows.iter().map(Vec::len).max().unwrap_or(0);
+    let (mut nat, mut min) = (vec![0.0_f64; n], vec![0.0_f64; n]);
+    for (r, row) in rows.iter().enumerate() {
+        let font = if r == 0 { Font::Bold } else { Font::Regular };
+        for (i, cell) in row.iter().enumerate() {
+            let text = inline(cell);
+            nat[i] = nat[i].max(width(&text, CELL_SIZE, font) + 2.0 * CELL_PAD);
+            let word = text
+                .split_whitespace()
+                .map(|w| width(w, CELL_SIZE, font))
+                .fold(0.0_f64, f64::max);
+            min[i] = min[i].max(word.min(60.0) + 2.0 * CELL_PAD);
+        }
+    }
+    for i in 0..n {
+        min[i] = min[i].min(nat[i]);
+    }
+    let (sn, sm): (f64, f64) = (nat.iter().sum(), min.iter().sum());
+    if sn <= avail {
+        return nat;
+    }
+    if sm >= avail {
+        return min.iter().map(|m| m * avail / sm).collect();
+    }
+    let extra: f64 = sn - sm;
+    (0..n)
+        .map(|i| min[i] + (avail - sm) * (nat[i] - min[i]) / extra)
+        .collect()
+}
+
+fn draw_table(p: &mut Pages, rows: &[Vec<String>]) {
+    let widths = column_widths(rows, TEXT_W);
+    let lead = CELL_SIZE * 1.4;
+    p.gap(4.0);
+    for (r, row) in rows.iter().enumerate() {
+        let font = if r == 0 { Font::Bold } else { Font::Regular };
+        let cells: Vec<Vec<String>> = widths
+            .iter()
+            .enumerate()
+            .map(|(i, w)| {
+                let text = row.get(i).map_or(String::new(), |c| inline(c));
+                wrap(&text, w - 2.0 * CELL_PAD, CELL_SIZE, font)
+            })
+            .collect();
+        let lines = cells.iter().map(Vec::len).max().unwrap_or(1).max(1);
+        let h = lines as f64 * lead + 2.0 * CELL_PAD;
+        if p.y - h < MARGIN {
+            p.break_page();
+        }
+        let top = p.y;
+        let mut x = MARGIN;
+        for (cell, w) in cells.iter().zip(&widths) {
+            for (k, line) in cell.iter().enumerate() {
+                let y = top - CELL_PAD - lead * (k as f64 + 1.0) + 3.0;
+                let _ = writeln!(
+                    p.cur,
+                    "BT /{} {CELL_SIZE:.1} Tf {:.1} {y:.1} Td ({}) Tj ET",
+                    font.name(),
+                    x + CELL_PAD,
+                    escape(line)
+                );
+            }
+            x += w;
+        }
+        p.y = top - h;
+        let _ = writeln!(
+            p.cur,
+            "0.5 w {MARGIN:.1} {:.1} m {:.1} {:.1} l S",
+            p.y,
+            MARGIN + widths.iter().sum::<f64>(),
+            p.y
+        );
+    }
+    p.gap(8.0);
+}
 
 /// Approximate advance width of `c` in a 1-point font (Courier is exactly 0.6).
 fn char_width(c: char, font: Font) -> f64 {
@@ -307,6 +423,7 @@ pub fn render(md: &str) -> String {
                 }
                 p.gap(3.0);
             }
+            Block::Table(rows) => draw_table(&mut p, rows),
             Block::Code(lines) => {
                 p.gap(2.0);
                 let max_chars = ((TEXT_W - 12.0) / (0.6 * 9.0)) as usize;
@@ -414,6 +531,55 @@ mod tests {
                 Block::Code(vec!["verus x.rs".into()]),
             ]
         );
+    }
+
+    #[test]
+    fn parses_a_pipe_table_into_rows_and_columns() {
+        let md = "Before\n\n| A | B |\n|---|:-:|\n| 1 | a \\| b |\n| 2 | `c` |\nAfter\n";
+        assert_eq!(
+            parse(md),
+            vec![
+                Block::Para("Before".into()),
+                Block::Table(vec![
+                    vec!["A".into(), "B".into()],
+                    vec!["1".into(), "a | b".into()],
+                    vec!["2".into(), "`c`".into()],
+                ]),
+                Block::Para("After".into()),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_wide_table_renders_every_cell_within_the_page() {
+        let mut md = String::from("| c1 | c2 | c3 | c4 | c5 | c6 | c7 |\n|--|--|--|--|--|--|--|\n");
+        let mut words = Vec::new();
+        for r in 0..80 {
+            let cells: Vec<String> = (1..=7)
+                .map(|c| match c {
+                    3 => format!("[link{r}](http://x.org/{r})"),
+                    5 => format!("`code{r}` with several words in this cell number {c}"),
+                    _ => format!("cell{r}x{c}"),
+                })
+                .collect();
+            for cell in &cells {
+                words.extend(inline(cell).split_whitespace().map(escape));
+            }
+            md.push_str(&format!("| {} |\n", cells.join(" | ")));
+        }
+        let pdf = render(&md);
+        assert!(pdf.is_ascii() && pdf.starts_with("%PDF-1.4\n") && pdf.ends_with("%%EOF\n"));
+        assert!(!pdf.contains("/Count 1 "), "table paginates");
+        for w in &words {
+            assert!(pdf.contains(w.as_str()), "missing {w}");
+        }
+        let rows = match &parse(&md)[0] {
+            Block::Table(r) => r.clone(),
+            b => panic!("{b:?}"),
+        };
+        let ws = column_widths(&rows, TEXT_W);
+        assert_eq!(ws.len(), 7);
+        assert!(ws.iter().sum::<f64>() <= TEXT_W + 1e-6);
     }
 
     #[test]

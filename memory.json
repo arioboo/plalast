@@ -1603,6 +1603,20 @@
         "commit": "1e2389e",
         "change": "fix(lint)",
         "descr": "Skip the docs content in the repeated-sentence check; merge duplicate rules of AGENTS.md; log 7c1d067."
+      },
+      {
+        "date": "2026-12-01",
+        "branch": "develop",
+        "commit": "16610dd",
+        "change": "feat(formal)",
+        "descr": "plalast::formal (parser, varisat SAT, minimal conflict) with logic tests; plalast-researcher; model and hand-offs for every subagent; pla-lint checks subagent model/tools and one opus; pla-verify surfaces sub-tool warnings; inconsistencies fixed."
+      },
+      {
+        "date": "2026-12-01",
+        "branch": "main",
+        "commit": "16610dd",
+        "change": "merge(main)",
+        "descr": "Fast-forward merge of develop."
       }
     ],
     "index": {
@@ -2130,7 +2144,7 @@
         "table": "Parameters only the user sets, each named by the path of its memory field; the interruptors go after `#---INTERRUPTORS---`"
       },
       "Cargo.toml": {
-        "description": "Crate manifest: binaries pla-build, pla-recall, pla-lint, pla-audit, pla-verify and pla-calc (src/bin/<name>.rs), the dependencies (regex, serde_json, serde_norway, vstd, varisat) and the Verus settings. Hand-edited code.",
+        "description": "Crate manifest: binaries pla-build, pla-recall, pla-lint, pla-audit, pla-verify and pla-calc (src/bin/<name>.rs), the dependencies (regex, serde_json, serde_norway, vstd, splr) and the Verus settings. Hand-edited code.",
         "table": "Rust crate with six tools: `pla-build`, `pla-recall`, `pla-lint`, `pla-audit`, `pla-verify` and `pla-calc`, plus Verus verification (see `agents/BUILD.md`, `agents/guides/verus.md`)"
       },
       "Cargo.lock": {

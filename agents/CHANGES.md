@@ -5,6 +5,8 @@ What happened in each commit, merge and branch of this repo, newest first, as `t
 
 | Date | Branch | Commit | Change |
 |---|---|---|---|
+| 2026-12-01 | main | `16610dd` | merge(main): Fast-forward merge of develop. |
+| 2026-12-01 | develop | `16610dd` | feat(formal): plalast::formal (parser, varisat SAT, minimal conflict) with logic tests; plalast-researcher; model and hand-offs for every subagent; pla-lint checks subagent model/tools and one opus; pla-verify surfaces sub-tool warnings; inconsistencies fixed. |
 | 2026-12-01 | develop | `1e2389e` | fix(lint): Skip the docs content in the repeated-sentence check; merge duplicate rules of AGENTS.md; log 7c1d067. |
 | 2026-11-28 | main | `7c1d067` | merge(main): Fast-forward merge of develop. |
 | 2026-11-28 | develop | `7c1d067` | docs(agents): User guide agents/user_guide.md and .pdf generated from the memory; pdf: true for config.structure; plalast-debug never uses git; the cycle needs config.master_arch. |
