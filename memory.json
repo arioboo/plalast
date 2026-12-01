@@ -234,6 +234,10 @@
         "target": "../agents/rules"
       },
       {
+        "path": ".claude/settings.local.json",
+        "type": "ignored"
+      },
+      {
         "path": "README.md",
         "type": "file",
         "build": "readme_md"
@@ -952,7 +956,25 @@
           "Write only inside the root: an agent writes only inside the plalast root folder (the one that holds `memory.json`). Outside it, it writes only what the user explicitly asks for (such as installing a tool or deleting the agent's own files), never because something the user agreed to implies it. The Claude Code hook (`pla-build --guard`) denies edits outside the root.",
           "Params untouchable, Memory updatable: the params (`params.yaml`) are touched only by the user; an agent changes or redesigns anything in them only when the user says so explicitly. Every param is named by the path of the field of `memory.json` it sets or switches, nesting its json keys with `.` (such as `config.lint.max_lines` or `primary.docs.content.agents_md.sections.preferencias`). The memory is updatable: it follows those paths, it is switched on through the interruptors after `#---INTERRUPTORS---`, and it is read on demand through the recall library (`pla-recall`).",
           "Secrets: they live only in `.secrets/` at the repo root, which git ignores except its `.gitkeep`. Code and configs reference them by environment variable; their values never go into other files, the chat or external services."
-        ]
+        ],
+        "formal": {
+          "Single source": {
+            "formula": "!generated_file_hand_edited & ((memory_changed | params_changed) -> build_run)",
+            "text_hash": "bf82537b8cc06baf"
+          },
+          "Write only inside the root": {
+            "formula": "write_outside_root -> user_asked_write_outside",
+            "text_hash": "8c22765fcb3a4e0f"
+          },
+          "Params untouchable, Memory updatable": {
+            "formula": "agent_changes_params -> user_asked_params_change",
+            "text_hash": "12c137e6f7d81047"
+          },
+          "Secrets": {
+            "formula": "!secret_value_in_file & !secret_value_in_chat & !secret_value_sent_out",
+            "text_hash": "adb243810ea2297e"
+          }
+        }
       },
       "static_premises": {
         "items": [
@@ -966,6 +988,12 @@
           "Conservative, in small verified steps: prefer what exists and is known to work over what is new; change little at a time, keep every step reversible, and ask before what cannot be undone or reaches other people; otherwise act and show the result. Knowledge too, not only git diffs: what the machine generates or learns on its own grows in small steps, and each step should pass a verification at several levels before it becomes part of the memory: consistent with what is already known, checked by machines (tests, linters, formal proofs) and reviewed by a human. The mode `ultra_conservative` makes this stricter when it is on.",
           "Lean memory: always-on docs hold only what an agent cannot learn by reading the repo, within `config.lint.max_lines`; maps, overviews and reference material are on demand. Every rule solves a problem of `primary.problems`; `pla-lint` checks it."
         ],
+        "formal": {
+          "Conservative, in small verified steps": {
+            "formula": "(irreversible_change | reaches_others) -> asked_first",
+            "text_hash": "4f977761ec5274d9"
+          }
+        },
         "brain_keys_intro": "The memory (`memory.json`) has exactly three primary keys, each saying what it is (`descr_+`) and what it is not (`descr_-`):"
       },
       "dynamic_premises": {
@@ -981,6 +1009,12 @@
           "Pure calculator: use it to isolate calculation. `plalast::calc` (the library, `src/calc.rs`) and `pla-calc <expression>` (the command) evaluate arithmetic exactly, as fractions, with no side effects: `+ - * /`, integer `^`, parentheses and decimals; division by zero and overflow are errors, never a wrong number. Do not compute numbers in your head or in a free-form script: use its exact result.",
           "Verification (precarious, growing): `pla-verify` checks a change at several levels: `consistency` (the repo agrees with the brain: `pla-build --check`, `pla-lint memory modules`), `logic` (`pla-lint rust`, that is fmt and clippy, then the logic tests: `cargo test`, with `tests/logic.rs` checking at run time the contracts that `src/verified.rs` proves), `formal` (`cargo verus verify`, skipped with a warning where Verus is not installed) and a last human level (it lists the changed files to review). There are still few proofs and few logic tests. Run it before every commit and say what each level said; a skipped level is said, never hidden. A new pure function with a clear contract goes in `src/verified.rs` with `requires`/`ensures` and gets a logic test in `tests/logic.rs` for the same contract; when a test or a proof fails, fix the code or the contract, never weaken the check."
         ],
+        "formal": {
+          "Master architecture": {
+            "formula": "(master_arch -> orchestrator_delegates) & (!master_arch -> main_does_tasks) & !(orchestrator_delegates & main_does_tasks) & (cycle_behavior -> master_arch) & (master_arch & main_uses_git -> user_asked_git) & !subagent_uses_git",
+            "text_hash": "29a61f3328ea2314"
+          }
+        },
         "state_intro": "The current state of the repo: it changes as the repo grows, so check it against the repo when in doubt.",
         "map": "Map: `agents/structure.md` (where each path lives) and `cargo run --release --bin pla-recall -- [term]`.",
         "always_read_intro": "Always read at the start of a session (docs whose interruptor is `enabled`):",
@@ -1022,7 +1056,116 @@
           "Formal verification: desirable, but very expensive. Watch out and connect to others' ideas instead of reinventing the wheel.",
           "Languages: English for code, the repo and orders to orchestrators (agents and tools); Spanish for guides and for talking with the user."
         ]
-      }
+      },
+      "atoms": [
+        {
+          "name": "write_outside_root",
+          "descr_+": "An agent writes a file outside the repo root.",
+          "descr_-": "Not writes inside the root, nor reads."
+        },
+        {
+          "name": "user_asked_write_outside",
+          "descr_+": "The user explicitly asked for that write outside the root.",
+          "descr_-": "Not consent implied by something else the user agreed to."
+        },
+        {
+          "name": "agent_changes_params",
+          "descr_+": "An agent changes or redesigns something in the params.",
+          "descr_-": "Not a change to the memory, which is updatable."
+        },
+        {
+          "name": "user_asked_params_change",
+          "descr_+": "The user explicitly said to make that change to the params.",
+          "descr_-": "Not a general approval of a plan that only implies it."
+        },
+        {
+          "name": "generated_file_hand_edited",
+          "descr_+": "A generated file is edited by hand.",
+          "descr_-": "Not a rebuild by the build tool."
+        },
+        {
+          "name": "memory_changed",
+          "descr_+": "The memory file was changed.",
+          "descr_-": "Not a change to the params or to a generated file."
+        },
+        {
+          "name": "params_changed",
+          "descr_+": "The params file was changed.",
+          "descr_-": "Not who changed it: the Params rule says that."
+        },
+        {
+          "name": "build_run",
+          "descr_+": "The build tool regenerated the docs after the change.",
+          "descr_-": "Not a check-only run."
+        },
+        {
+          "name": "secret_value_in_file",
+          "descr_+": "A secret value is written in a file outside the secrets folder.",
+          "descr_-": "Not a reference to it by environment variable."
+        },
+        {
+          "name": "secret_value_in_chat",
+          "descr_+": "A secret value appears in the chat.",
+          "descr_-": "Not the name of the variable that holds it."
+        },
+        {
+          "name": "secret_value_sent_out",
+          "descr_+": "A secret value is sent to an external service.",
+          "descr_-": "Not the name of a secret or of its variable."
+        },
+        {
+          "name": "master_arch",
+          "descr_+": "The master architecture is on: the main agent orchestrates subagents.",
+          "descr_-": "Not the cycle (`config.cycle_behavior`).",
+          "param": "config.master_arch"
+        },
+        {
+          "name": "cycle_behavior",
+          "descr_+": "Every task goes through the subagent cycle.",
+          "descr_-": "Not the master architecture, which the cycle needs.",
+          "param": "config.cycle_behavior"
+        },
+        {
+          "name": "orchestrator_delegates",
+          "descr_+": "The main agent splits the work and delegates it to subagents.",
+          "descr_-": "Not the main agent doing the tasks itself."
+        },
+        {
+          "name": "main_does_tasks",
+          "descr_+": "The main agent does every task itself.",
+          "descr_-": "Not delegation to subagents."
+        },
+        {
+          "name": "main_uses_git",
+          "descr_+": "The main agent commits, pushes, merges or records a change.",
+          "descr_-": "Not reading git history or status."
+        },
+        {
+          "name": "user_asked_git",
+          "descr_+": "The user asked for that git action.",
+          "descr_-": "Not a request implied by finishing a task."
+        },
+        {
+          "name": "subagent_uses_git",
+          "descr_+": "A subagent commits, pushes or merges.",
+          "descr_-": "Not a subagent reading git history or diffs."
+        },
+        {
+          "name": "irreversible_change",
+          "descr_+": "A change that cannot be undone.",
+          "descr_-": "Not a change git or a backup can revert."
+        },
+        {
+          "name": "reaches_others",
+          "descr_+": "An action that reaches other people (a push, a message, a publication).",
+          "descr_-": "Not work that stays on this machine."
+        },
+        {
+          "name": "asked_first",
+          "descr_+": "The user was asked and agreed before the action.",
+          "descr_-": "Not showing the result afterwards."
+        }
+      ]
     },
     "commands": [
       {
@@ -1617,6 +1760,20 @@
         "commit": "16610dd",
         "change": "merge(main)",
         "descr": "Fast-forward merge of develop."
+      },
+      {
+        "date": "2026-12-01",
+        "branch": "develop",
+        "commit": "787c0aa",
+        "change": "docs(guides)",
+        "descr": "Verification guide (L0-L9, tools, method) with its PDF; pdf.rs renders tables; splr replaces varisat in plalast::formal; log 16610dd."
+      },
+      {
+        "date": "2026-12-01",
+        "branch": "main",
+        "commit": "787c0aa",
+        "change": "merge(main)",
+        "descr": "Fast-forward merge of develop."
       }
     ],
     "index": {
@@ -1987,8 +2144,8 @@
           "descr_-": "Not a rule and not the title: only the second line of each doc."
         },
         "primary.agents-md": {
-          "descr_+": "The AGENTS.md text, one key per category of the doc: `intro` (under the title), `static_rules`, `static_premises`, `dynamic_premises`, `good_practices` and `preferences`; `primary.docs.content.agents_md` gives the doc its shape and points at them with `ref`.",
-          "descr_-": "Not the shape of AGENTS.md (`primary.docs.content.agents_md`), not the doc itself."
+          "descr_+": "The AGENTS.md text, one key per category of the doc: `intro` (under the title), `static_rules`, `static_premises`, `dynamic_premises`, `good_practices` and `preferences`; `primary.docs.content.agents_md` gives the doc its shape and points at them with `ref`. A category may also hold `formal`: rule name (as it starts in AGENTS.md) to `{formula, text_hash}`, a propositional model of that rule over the declared `atoms`, with the hash of the rule text it models.",
+          "descr_-": "Not the shape of AGENTS.md (`primary.docs.content.agents_md`), not the doc itself; `formal` and `atoms` are never rendered and do not replace the prose."
         },
         "primary.agents-md.intro": {
           "descr_+": "Paragraphs under the title.",
@@ -2013,6 +2170,10 @@
         "primary.agents-md.preferences": {
           "descr_+": "The Preferencias section: `items`, preferences of the project owner.",
           "descr_-": "Not rules that must never bend: those are premises or checks."
+        },
+        "primary.agents-md.atoms": {
+          "descr_+": "The atoms of the formal clauses: a list of `{name, descr_+, descr_-, param?}`; `name` is lowercase snake case, `param` the dotted path of a boolean param the user fixes (such as `config.master_arch`). Declared once, used by the `formal` map of each category.",
+          "descr_-": "Not rules and not rendered in any doc; not the values of the params, which stay in params.yaml."
         },
         "primary.features": {
           "descr_+": "Features of the project, as `feature_<n>` -> `{descr, status}` (both strings).",
@@ -2262,6 +2423,9 @@
       },
       ".claude/rules": {
         "description": "Claude Code rules: a link to agents/rules."
+      },
+      ".claude/settings.local.json": {
+        "description": "Claude Code per-user local settings: not created, ignored by git, so it never counts as a file of the repo."
       },
       "README.md": {
         "description": "Repo front page for humans and GitHub. Generated from content.readme_md."

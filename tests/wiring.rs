@@ -302,3 +302,37 @@ fn bad_arguments_exit_with_2() {
         assert_eq!(run(bin, &[arg]).status.code(), Some(2), "{bin} {arg}");
     }
 }
+
+/// The links-only check applies to what is versioned: a non-link file in `.claude/` is
+/// reported, unless git ignores it (per-user local files such as `settings.local.json`).
+#[test]
+fn audit_links_only_skips_git_ignored_entries() {
+    use std::fs;
+    let src = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let tmp = std::env::temp_dir().join(format!("pla-links-only-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&tmp);
+    fs::create_dir_all(tmp.join(".claude")).unwrap();
+    for f in ["memory.json", "params.yaml"] {
+        fs::copy(src.join(f), tmp.join(f)).unwrap();
+    }
+    let git = |args: &[&str]| {
+        Command::new("git")
+            .args(args)
+            .current_dir(&tmp)
+            .output()
+            .expect("git runs")
+    };
+    git(&["init", "-q"]);
+    fs::write(tmp.join(".git/info/exclude"), ".claude/local.json\n").unwrap();
+    fs::write(tmp.join(".claude/local.json"), "{}").unwrap();
+    fs::write(tmp.join(".claude/stray.json"), "{}").unwrap();
+    let o = Command::new(AUDIT)
+        .arg("repo")
+        .current_dir(&tmp)
+        .output()
+        .expect("tool runs");
+    let out = stdout(&o);
+    let _ = fs::remove_dir_all(&tmp);
+    assert!(out.contains(".claude/stray.json: not a symlink"), "{out}");
+    assert!(!out.contains("local.json"), "{out}");
+}

@@ -2,9 +2,14 @@
 //! `solve` (the smallest model under fixed atoms) and `conflict` (a minimal set of rules that
 //! cannot hold together), pure and without side effects. Syntax: atoms `[a-z][a-z0-9_]*`, `true`, `false`, `!`, `&`, `|`, `->`,
 //! `<->` and parentheses; precedence `!` > `&` > `|` > `->` > `<->`, with `->` right associative.
+//!
+//! The memory holds them as clauses: `primary.agents-md.atoms` declares the atoms and each
+//! category may hold a `formal` map (rule name to `{formula, text_hash}`). [`load_atoms`] and
+//! [`load_clauses`] read and check them, collecting every error; [`text_hash`] hashes a rule text.
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use serde_json::Value;
 use splr::{Certificate, Config, SolveIF, Solver, SolverError};
 
 /// A literal in DIMACS style: variable number from 1, negative for the negation.
@@ -371,6 +376,281 @@ pub fn conflict<'a>(rules: &'a [(String, Formula)], fixed: &Assignment) -> Vec<&
         .collect()
 }
 
+// ---------- clauses and atoms in the memory ----------
+
+/// The hash of a rule text: FNV-1a 64 over the text with its whitespace normalized (runs of
+/// whitespace become one space, the ends are trimmed), as 16 lowercase hex digits. A clause
+/// stores it to tell, later, that the rule it models has changed.
+#[must_use]
+pub fn text_hash(text: &str) -> String {
+    let norm = text.split_whitespace().collect::<Vec<_>>().join(" ");
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+    for b in norm.bytes() {
+        h ^= u64::from(b);
+        h = h.wrapping_mul(0x0000_0100_0000_01b3);
+    }
+    format!("{h:016x}")
+}
+
+/// One clause: the propositional model of one rule of a category of AGENTS.md, with the hash of
+/// the rule text it models.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Clause {
+    pub category: &'static str,
+    pub rule: String,
+    pub formula: Formula,
+    pub text_hash: String,
+}
+
+/// The atoms declared in `primary.agents-md.atoms`: their names, the `(atom, param path)` pairs
+/// of those tied to a boolean param, and the groups of `primary.agents-md.atom_groups` if any.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Atoms {
+    pub names: BTreeSet<String>,
+    pub params: Vec<(String, String)>,
+    pub groups: Vec<Vec<String>>,
+}
+
+const ATOMS_PATH: &str = "primary.agents-md.atoms";
+const GROUPS_PATH: &str = "primary.agents-md.atom_groups";
+
+fn is_atom_name(n: &str) -> bool {
+    let mut cs = n.chars();
+    cs.next().is_some_and(|c| c.is_ascii_lowercase())
+        && cs.all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_')
+        && n != "true"
+        && n != "false"
+}
+
+fn nonblank<'a>(v: &'a Value, key: &str) -> Option<&'a str> {
+    v.get(key)
+        .and_then(Value::as_str)
+        .filter(|t| !t.trim().is_empty())
+}
+
+/// Reads `primary.agents-md.atoms` (and `atom_groups`, if present) from the joined brain,
+/// collecting every error. Absent atoms give the empty set.
+///
+/// # Errors
+/// Every malformed declaration, each message starting with the path it is about.
+pub fn load_atoms(cfg: &Value) -> Result<Atoms, Vec<String>> {
+    let (out, errs) = read_atoms(cfg);
+    if errs.is_empty() {
+        Ok(out)
+    } else {
+        Err(errs)
+    }
+}
+
+/// The atoms that loaded and every error found: the names stay usable for other checks even
+/// when some declaration is bad.
+fn read_atoms(cfg: &Value) -> (Atoms, Vec<String>) {
+    let mut out = Atoms::default();
+    let mut errs = Vec::new();
+    let md = &cfg["primary"]["agents-md"];
+    match md.get("atoms") {
+        None => {}
+        Some(Value::Array(list)) => {
+            for (i, a) in list.iter().enumerate() {
+                read_atom(cfg, i, a, &mut out, &mut errs);
+            }
+        }
+        Some(_) => errs.push(format!("{ATOMS_PATH}: must be a list of objects")),
+    }
+    match md.get("atom_groups") {
+        None => {}
+        Some(Value::Array(gs)) => {
+            for (i, g) in gs.iter().enumerate() {
+                let names: Vec<String> = g
+                    .as_array()
+                    .map(|l| {
+                        l.iter()
+                            .filter_map(Value::as_str)
+                            .map(String::from)
+                            .collect()
+                    })
+                    .unwrap_or_default();
+                if names.len() < 2 || g.as_array().is_none_or(|l| l.len() != names.len()) {
+                    errs.push(format!(
+                        "{GROUPS_PATH}[{i}]: a group is a list of at least 2 atom names"
+                    ));
+                    continue;
+                }
+                for n in &names {
+                    if !out.names.contains(n) {
+                        errs.push(format!(
+                            "{GROUPS_PATH}[{i}]: atom `{n}` is not declared in {ATOMS_PATH}"
+                        ));
+                    }
+                }
+                out.groups.push(names);
+            }
+        }
+        Some(_) => errs.push(format!(
+            "{GROUPS_PATH}: must be a list of lists of atom names"
+        )),
+    }
+    (out, errs)
+}
+
+fn read_atom(cfg: &Value, i: usize, a: &Value, out: &mut Atoms, errs: &mut Vec<String>) {
+    if !a.is_object() {
+        errs.push(format!("{ATOMS_PATH}[{i}]: must be an object"));
+        return;
+    }
+    let Some(name) = a.get("name").and_then(Value::as_str) else {
+        errs.push(format!("{ATOMS_PATH}[{i}]: `name` is missing"));
+        return;
+    };
+    if !is_atom_name(name) {
+        errs.push(format!(
+            "{ATOMS_PATH}[{i}]: name `{name}` must be lowercase snake case ([a-z][a-z0-9_]*) and not true or false"
+        ));
+        return;
+    }
+    if !out.names.insert(name.to_string()) {
+        errs.push(format!("{ATOMS_PATH}: atom `{name}` is declared twice"));
+        return;
+    }
+    for d in ["descr_+", "descr_-"] {
+        if nonblank(a, d).is_none() {
+            errs.push(format!("{ATOMS_PATH}: atom `{name}` has no `{d}`"));
+        }
+    }
+    if let Some(p) = a.get("param") {
+        let Some(p) = p.as_str() else {
+            errs.push(format!(
+                "{ATOMS_PATH}: param of atom `{name}` must be a string"
+            ));
+            return;
+        };
+        match crate::lookup(cfg, p) {
+            None => errs.push(format!(
+                "{ATOMS_PATH}: param `{p}` of atom `{name}` does not resolve"
+            )),
+            Some(v) if !v.is_boolean() => {
+                errs.push(format!(
+                    "{ATOMS_PATH}: param `{p}` of atom `{name}` is not a boolean"
+                ));
+            }
+            Some(_) => {
+                if let Some((other, _)) = out.params.iter().find(|(_, q)| q == p) {
+                    errs.push(format!(
+                        "{ATOMS_PATH}: param `{p}` is set by atoms `{other}` and `{name}`"
+                    ));
+                } else {
+                    out.params.push((name.to_string(), p.to_string()));
+                }
+            }
+        }
+    }
+}
+
+/// Reads the `formal` map of every category of AGENTS.md (`primary.agents-md.<key>.formal`):
+/// rule name to `{formula, text_hash}`. Output order: category order, then the rule's position
+/// in `items`. Every error is collected, none panics. The stored hash is not compared with the
+/// rule text here.
+///
+/// # Errors
+/// Atom errors (see [`load_atoms`]) and every malformed clause.
+pub fn load_clauses(cfg: &Value) -> Result<Vec<Clause>, Vec<String>> {
+    let (atoms, mut errs) = read_atoms(cfg);
+    let mut out = Vec::new();
+    for key in crate::fantastic::CATEGORIES {
+        let Some(formal) = cfg["primary"]["agents-md"][key].get("formal") else {
+            continue;
+        };
+        let base = format!("{}.formal", crate::fantastic::path_of(key));
+        let Some(map) = formal.as_object() else {
+            errs.push(format!("{base}: must be an object of rule name to clause"));
+            continue;
+        };
+        let names: Vec<&str> = crate::fantastic::get(cfg, key)
+            .rules
+            .iter()
+            .map(|r| r.name)
+            .collect();
+        let mut found = Vec::new();
+        for (rule, v) in map {
+            let at = format!("{base}.`{rule}`");
+            if !names.contains(&rule.as_str()) {
+                let other = crate::fantastic::CATEGORIES.into_iter().find(|c| {
+                    crate::fantastic::get(cfg, c)
+                        .rules
+                        .iter()
+                        .any(|r| r.name == rule)
+                });
+                errs.push(match other {
+                    Some(c) => {
+                        format!("{at}: `{rule}` is not a rule of {key}, it is a rule of {c}")
+                    }
+                    None => format!("{at}: `{rule}` is not a rule of {key}"),
+                });
+                continue;
+            }
+            if let Some(c) = read_clause(key, rule, v, &at, &atoms, &mut errs) {
+                found.push(c);
+            }
+        }
+        found.sort_by_key(|c| names.iter().position(|n| *n == c.rule));
+        out.extend(found);
+    }
+    if errs.is_empty() {
+        Ok(out)
+    } else {
+        Err(errs)
+    }
+}
+
+fn read_clause(
+    key: &'static str,
+    rule: &str,
+    v: &Value,
+    at: &str,
+    atoms_decl: &Atoms,
+    errs: &mut Vec<String>,
+) -> Option<Clause> {
+    if !v.is_object() {
+        errs.push(format!(
+            "{at}: must be an object with `formula` and `text_hash`"
+        ));
+        return None;
+    }
+    let mut ok = true;
+    let hash = v.get("text_hash").and_then(Value::as_str).unwrap_or("");
+    if hash.len() != 16 || !hash.chars().all(|c| matches!(c, '0'..='9' | 'a'..='f')) {
+        errs.push(format!(
+            "{at}: `text_hash` must be exactly 16 lowercase hex digits"
+        ));
+        ok = false;
+    }
+    let formula = match v.get("formula").and_then(Value::as_str) {
+        None => {
+            errs.push(format!("{at}: `formula` is missing or not a string"));
+            return None;
+        }
+        Some(src) => match parse(src) {
+            Ok(f) => f,
+            Err(e) => {
+                errs.push(format!("{at}: formula does not parse: {e}"));
+                return None;
+            }
+        },
+    };
+    for n in atoms(&formula) {
+        if !atoms_decl.names.contains(&n) {
+            errs.push(format!("{at}: atom `{n}` is not declared in {ATOMS_PATH}"));
+            ok = false;
+        }
+    }
+    ok.then(|| Clause {
+        category: key,
+        rule: rule.to_string(),
+        formula,
+        text_hash: hash.to_string(),
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -522,5 +802,224 @@ mod tests {
             assert!(solve(&rest, &none).is_some(), "without {skip}");
         }
         assert!(conflict(&rules[..2], &none).is_empty());
+    }
+
+    // ---------- clauses and atoms in the memory ----------
+
+    use serde_json::{json, Value};
+
+    fn atom(name: &str) -> Value {
+        json!({"name": name, "descr_+": "It is on.", "descr_-": "It is not off."})
+    }
+
+    fn brain(atoms: Value, formal: Value) -> Value {
+        json!({
+            "config": {"master_arch": true, "name": "x"},
+            "primary": {"agents-md": {
+                "atoms": atoms,
+                "static_rules": {
+                    "items": ["Alpha: first rule. More.", "Beta: second rule."],
+                    "formal": formal
+                },
+                "static_premises": {"items": ["Alpha: other."]},
+                "dynamic_premises": {"items": ["Gamma: third."]},
+                "good_practices": {"items": ["Delta: fourth."]},
+                "preferences": {"items": ["Pref: a preference."]}
+            }}
+        })
+    }
+
+    const H: &str = "0123456789abcdef";
+
+    fn err_text(r: Result<Vec<Clause>, Vec<String>>) -> String {
+        r.unwrap_err().join("\n")
+    }
+
+    #[test]
+    fn text_hash_vectors() {
+        assert_eq!(text_hash(""), "cbf29ce484222325");
+        assert_eq!(text_hash("a"), "af63dc4c8601ec8c");
+        assert_eq!(text_hash("foobar"), "85944171f73967e8");
+        assert_eq!(text_hash("  a \n\t b  "), "e63f991904833892");
+        assert_eq!(text_hash("a b"), "e63f991904833892");
+        for t in ["", "x", "long text here"] {
+            let h = text_hash(t);
+            assert_eq!(h.len(), 16);
+            assert!(h.chars().all(|c| matches!(c, '0'..='9' | 'a'..='f')));
+        }
+    }
+
+    #[test]
+    fn load_atoms_reads_fixture() {
+        let mut b = atom("b");
+        b["param"] = json!("config.master_arch");
+        let mut cfg = brain(json!([atom("a"), b, atom("c")]), json!({}));
+        cfg["primary"]["agents-md"]["atom_groups"] = json!([["a", "c"]]);
+        let at = load_atoms(&cfg).unwrap();
+        assert_eq!(at.names.into_iter().collect::<Vec<_>>(), ["a", "b", "c"]);
+        assert_eq!(
+            at.params,
+            [("b".to_string(), "config.master_arch".to_string())]
+        );
+        assert_eq!(at.groups, [vec!["a".to_string(), "c".to_string()]]);
+    }
+
+    #[test]
+    fn load_atoms_absent_is_default() {
+        let cfg = json!({"primary": {"agents-md": {}}});
+        assert_eq!(load_atoms(&cfg), Ok(Atoms::default()));
+    }
+
+    #[test]
+    fn load_atoms_rejects_bad_declarations() {
+        let bad = |atoms: Value, groups: Option<Value>| {
+            let mut cfg = brain(atoms, json!({}));
+            if let Some(g) = groups {
+                cfg["primary"]["agents-md"]["atom_groups"] = g;
+            }
+            load_atoms(&cfg).unwrap_err().join("\n")
+        };
+        let e = bad(json!([atom("dup"), atom("dup")]), None);
+        assert!(
+            e.contains("dup") && e.contains("primary.agents-md.atoms"),
+            "{e}"
+        );
+        for n in ["Master", "true"] {
+            let e = bad(json!([atom(n)]), None);
+            assert!(e.contains(n), "{e}");
+        }
+        let mut blank = atom("blanky");
+        blank["descr_-"] = json!("  ");
+        assert!(bad(json!([blank]), None).contains("blanky"));
+        let e = bad(json!([atom("a")]), Some(json!([["a", "ghost"]])));
+        assert!(e.contains("ghost") && e.contains("atom_groups"), "{e}");
+        let e = bad(json!([atom("a")]), Some(json!([["a"]])));
+        assert!(e.contains("atom_groups"), "{e}");
+        let mut p = atom("pa");
+        p["param"] = json!("config.nope");
+        let e = bad(json!([p]), None);
+        assert!(e.contains("`pa`") && e.contains("does not resolve"), "{e}");
+        let mut p = atom("pb");
+        p["param"] = json!("config.name");
+        let e = bad(json!([p]), None);
+        assert!(e.contains("`pb`") && e.contains("is not a boolean"), "{e}");
+        let mut p1 = atom("p1");
+        p1["param"] = json!("config.master_arch");
+        let mut p2 = atom("p2");
+        p2["param"] = json!("config.master_arch");
+        assert!(bad(json!([p1, p2]), None).contains("config.master_arch"));
+    }
+
+    fn entry(formula: &str) -> Value {
+        json!({"formula": formula, "text_hash": H})
+    }
+
+    #[test]
+    fn load_clauses_reads_fixture() {
+        let mut cfg = brain(
+            json!([atom("a"), atom("b")]),
+            json!({"Beta": entry("a -> b"), "Alpha": entry("a")}),
+        );
+        cfg["primary"]["agents-md"]["static_premises"]["formal"] = json!({"Alpha": entry("!b")});
+        let cl = load_clauses(&cfg).unwrap();
+        let got: Vec<(&str, &str)> = cl.iter().map(|c| (c.category, c.rule.as_str())).collect();
+        assert_eq!(
+            got,
+            [
+                ("static_rules", "Alpha"),
+                ("static_rules", "Beta"),
+                ("static_premises", "Alpha")
+            ]
+        );
+        assert_eq!(cl[1].formula, parse("a -> b").unwrap());
+        assert_eq!(cl[1].text_hash, H);
+    }
+
+    #[test]
+    fn load_clauses_rejects_undeclared_atom() {
+        let cfg = brain(json!([atom("a")]), json!({"Alpha": entry("a & zed")}));
+        let e = err_text(load_clauses(&cfg));
+        assert!(
+            e.contains("atom `zed` is not declared in primary.agents-md.atoms"),
+            "{e}"
+        );
+        assert!(e.contains("Alpha"), "{e}");
+    }
+
+    #[test]
+    fn load_clauses_rejects_unknown_rule_name() {
+        let cfg = brain(json!([atom("a")]), json!({"Pref": entry("a")}));
+        let e = err_text(load_clauses(&cfg));
+        assert!(e.contains("`Pref` is not a rule of static_rules"), "{e}");
+        assert!(e.contains("preferences"), "{e}");
+    }
+
+    #[test]
+    fn load_clauses_rejects_unparsable_formula() {
+        for f in ["a ->", "(a"] {
+            let cfg = brain(json!([atom("a")]), json!({"Alpha": entry(f)}));
+            let e = err_text(load_clauses(&cfg));
+            assert!(e.contains("Alpha") && e.contains("formula"), "{f}: {e}");
+        }
+    }
+
+    #[test]
+    fn load_clauses_rejects_bad_text_hash() {
+        let hashes = [None, Some("0123456789ABCDEF"), Some("0123456789abcde")];
+        for h in hashes {
+            let mut v = entry("a");
+            match h {
+                Some(h) => v["text_hash"] = json!(h),
+                None => {
+                    v.as_object_mut().unwrap().remove("text_hash");
+                }
+            }
+            let cfg = brain(json!([atom("a")]), json!({"Alpha": v}));
+            let e = err_text(load_clauses(&cfg));
+            assert!(e.contains("Alpha") && e.contains("text_hash"), "{h:?}: {e}");
+        }
+    }
+
+    #[test]
+    fn load_clauses_collects_every_error() {
+        let cfg = brain(
+            json!([atom("a"), atom("a")]),
+            json!({"Alpha": entry("a & zed"), "Beta": entry("a ->"), "Nope": entry("a")}),
+        );
+        let errs = load_clauses(&cfg).unwrap_err();
+        let e = errs.join("\n");
+        assert!(errs.len() >= 3, "{e}");
+        for k in ["`a`", "Beta", "Nope"] {
+            assert!(e.contains(k), "{k}: {e}");
+        }
+    }
+
+    #[test]
+    fn load_clauses_checks_atoms_even_when_a_declaration_is_bad() {
+        let cfg = brain(
+            json!([atom("a"), atom("Bad")]),
+            json!({"Alpha": entry("a & zed")}),
+        );
+        let e = load_clauses(&cfg).unwrap_err().join("\n");
+        assert!(e.contains("name `Bad` must be lowercase"), "{e}");
+        assert!(e.contains("atom `zed` is not declared"), "{e}");
+        assert!(!e.contains("atom `a` is not declared"), "{e}");
+    }
+
+    #[test]
+    fn no_formal_is_empty() {
+        let cfg = json!({"primary": {"agents-md": {
+            "static_rules": {"items": ["Alpha: x."]}
+        }}});
+        assert_eq!(load_clauses(&cfg), Ok(Vec::new()));
+    }
+
+    #[test]
+    fn same_name_in_two_categories_is_two_clauses() {
+        let mut cfg = brain(json!([atom("a")]), json!({"Alpha": entry("a")}));
+        cfg["primary"]["agents-md"]["static_premises"]["formal"] = json!({"Alpha": entry("!a")});
+        let cl = load_clauses(&cfg).unwrap();
+        assert_eq!(cl.len(), 2);
+        assert_ne!(cl[0].formula, cl[1].formula);
     }
 }

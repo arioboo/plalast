@@ -3,3 +3,4 @@ target/
 !.secrets/.gitkeep
 agents/workspace/*
 !agents/workspace/.gitkeep
+.claude/settings.local.json

@@ -7,7 +7,7 @@
 //!            and anything committed inside a `secret` folder.
 //! `deps`:    known vulnerabilities in Cargo.lock (needs `cargo-audit`; skipped with a warning if absent).
 //! `repo`:    broken symlinks, links leaving the repo, large files, files in links-only folders
-//!            that are not links, duplicate files, git `core.hooksPath`, commits missing from
+//!            that are not links (unless git ignores them), duplicate files, git `core.hooksPath`, commits missing from
 //!            primary.changes, uncommitted changes and branches out of sync (against the last
 //!            fetch; it does not fetch).
 //!
@@ -193,6 +193,8 @@ fn audit_repo(root: &Path, cfg: &Value, f: &mut Findings) -> Result<(), String> 
 
     // Links-only folders (the Claude Code adapter): on disk, anything that is not a symlink
     // (such as a settings file a tool wrote there) breaks "One folder for every assistant".
+    // Entries git ignores (`git check-ignore -q`, exit 0: per-user local files such as
+    // `.claude/settings.local.json`) are not part of the repo, so the rule skips them.
     for e in plalast::structure(cfg) {
         if e.get("links_only").and_then(Value::as_bool) != Some(true) {
             continue;
@@ -202,7 +204,12 @@ fn audit_repo(root: &Path, cfg: &Value, f: &mut Findings) -> Result<(), String> 
         };
         let dir = dir.trim_end_matches('/');
         for name in plalast::visible_entries(&root.join(dir)) {
-            if !root.join(dir).join(&name).is_symlink() {
+            let path = format!("{dir}/{name}");
+            if !root.join(&path).is_symlink() {
+                let (ignored, _) = run(root, "git", &["check-ignore", "-q", "--", &path])?;
+                if ignored {
+                    continue;
+                }
                 f.warn(
                     A,
                     format!("{dir}/{name}: not a symlink; {dir}/ holds only links into agents/"),

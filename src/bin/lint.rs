@@ -228,6 +228,10 @@ fn lint_links_only(cfg: &Value, f: &mut Findings) {
             if !path.starts_with(&prefix) || path == prefix {
                 continue;
             }
+            // An ignored entry is never created (a per-user local file), so it holds nothing.
+            if str_of(e, "type") == Some("ignored") {
+                continue;
+            }
             let target = str_of(e, "target").unwrap_or("");
             let resolved = plalast::lexical_target(Path::new(&path), Path::new(target));
             if str_of(e, "type") != Some("symlink") || !resolved.starts_with("agents") {
@@ -537,6 +541,11 @@ fn lint_fantastic(cfg: &Value, f: &mut Findings) {
     }
     for (key, check, msg) in plalast::fantastic::check(cfg) {
         f.error(M, format!("primary.agents-md.{key} [{check}]: {msg}"));
+    }
+    if let Err(errs) = plalast::formal::load_clauses(cfg) {
+        for e in errs {
+            f.error(M, format!("primary.agents-md [clause-load]: {e}"));
+        }
     }
 }
 
@@ -1303,7 +1312,8 @@ mod tests {
             {"path": ".claude/", "type": "dir", "links_only": true},
             {"path": ".claude/CLAUDE.md", "type": "symlink", "target": "../agents/CLAUDE.md"},
             {"path": ".claude/settings.json", "type": "file", "build": "claude_settings"},
-            {"path": ".claude/x", "type": "symlink", "target": "../src/lib.rs"}
+            {"path": ".claude/x", "type": "symlink", "target": "../src/lib.rs"},
+            {"path": ".claude/settings.local.json", "type": "ignored"}
         ]}}));
         let mut f = Findings::default();
         lint_links_only(&cfg, &mut f);
@@ -1311,6 +1321,7 @@ mod tests {
         assert!(all.contains("`.claude/settings.json`"), "{all}");
         assert!(all.contains("`.claude/x`"), "{all}");
         assert!(!all.contains("CLAUDE.md"), "{all}");
+        assert!(!all.contains("settings.local.json"), "{all}");
     }
 
     #[test]

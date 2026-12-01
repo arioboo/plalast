@@ -4,6 +4,7 @@
 
 use plalast::calc::{eval, Rational};
 use plalast::fantastic::rule_name;
+use plalast::formal::text_hash;
 use plalast::verified::{heading_hashes, ordered_number};
 
 #[test]
@@ -208,5 +209,23 @@ mod formal_contracts {
         for src in bad {
             assert!(parse(src).is_err(), "`{src}` should be rejected");
         }
+    }
+}
+
+/// `text_hash` is FNV-1a 64 over the text with its whitespace normalized: known vectors, 16
+/// lowercase hex digits, and the same value however the whitespace is written.
+#[test]
+fn text_hash_keeps_its_contract() {
+    assert_eq!(text_hash(""), "cbf29ce484222325");
+    assert_eq!(text_hash("a"), "af63dc4c8601ec8c");
+    assert_eq!(text_hash("foobar"), "85944171f73967e8");
+    assert_eq!(text_hash("  a \n\t b  "), "e63f991904833892");
+    assert_eq!(text_hash("a b"), text_hash(" a\t\tb\n"));
+    for t in ["", "a", "Single source: x", "  spaced   out  "] {
+        let h = text_hash(t);
+        assert_eq!(h.len(), 16);
+        assert!(h
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)));
     }
 }
