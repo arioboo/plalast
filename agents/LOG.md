@@ -5,7 +5,10 @@ Warnings, errors and issues found in this repo, newest first, with their status.
 
 | Date | Level | Where | Status | Description |
 |---|---|---|---|---|
-| 2026-11-28 | warning | `pla-recall --session` | open | The cycle line names the roles verifier and debug whatever config.subagent_cycle holds. |
+| 2026-12-01 | issue | `agents/subagents` | open | `agents/subagents` and the Master architecture premise describe each role in several places (premise, front matter description, body, structure table); trim the premise to the cycle and the hand-off rule over time. |
+| 2026-12-01 | issue | `agents/lean/` | open | No Lean project yet, so the Lean duties cannot run. |
+| 2026-12-01 | warning | `src/formal.rs` | open | No Verus proof yet; only unit and logic tests (Verification premise). |
+| 2026-11-28 | warning | `pla-recall --session` | closed | The cycle line names the roles verifier and debug whatever config.subagent_cycle holds. |
 | 2026-11-28 | warning | `config.cycle_behavior` | open | The limit of 3 rounds of the cycle is only text (in the premise, the schema and pla-recall); nothing enforces it. |
 | 2026-11-28 | issue | `plalast::fantastic::CHECKS` | open | The battery of tests for the 4 fantásticos has only its first checks (one kind, unique names, solves a problem, rendered); the rest are still to be defined. |
 | 2026-11-28 | issue | `agents/guides` | closed | The guides were in English, but the Languages preference asks for Spanish; translated. |

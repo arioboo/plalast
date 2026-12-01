@@ -305,7 +305,7 @@ fn lint_structure(root: &Path, cfg: &Value, f: &mut Findings) {
     }
 }
 
-/// data.content and params.levers: every doc is built, carries the agent note, has unique
+/// primary.docs.content and the interruptors of params.yaml: every doc is built, carries the agent note, has unique
 /// kebab-case section ids with `title` and `when`, a valid lever each, and valid blocks.
 fn lint_docs(cfg: &Value, f: &mut Findings) {
     let schema = &primary(cfg)["schema"];
@@ -1047,6 +1047,39 @@ fn check_frontmatter(f: &mut Findings, file: &str, text: &str, expected: &str) {
     }
 }
 
+/// A subagent also needs `model` (haiku, sonnet or opus) and `tools`; returns its name when it is opus.
+fn check_subagent(f: &mut Findings, file: &str, text: &str) -> Option<String> {
+    let fm = frontmatter(text)?;
+    let get = |k: &str| fm.iter().find(|(x, _)| x == k).map(|(_, v)| v.as_str());
+    let model = get("model").filter(|m| !m.is_empty());
+    match model {
+        Some("haiku" | "sonnet" | "opus") => {}
+        Some(m) => f.error(
+            "modules",
+            format!("{file}: model `{m}` must be haiku, sonnet or opus"),
+        ),
+        None => f.error("modules", format!("{file}: frontmatter has no `model`")),
+    }
+    if blank(get("tools")) {
+        f.error("modules", format!("{file}: frontmatter has no `tools`"));
+    }
+    (model == Some("opus")).then(|| file.to_string())
+}
+
+/// At most one subagent may use `opus`.
+fn check_opus(f: &mut Findings, opus: &[String]) {
+    if opus.len() > 1 {
+        f.error(
+            "modules",
+            format!(
+                "only one subagent may have `model: opus`, found {}: {}",
+                opus.len(),
+                opus.join(", ")
+            ),
+        );
+    }
+}
+
 /// Reads `dir/name`, or reports it.
 fn read(f: &mut Findings, dir: &Path, name: &str, rel: &str) -> Option<String> {
     fs::read_to_string(dir.join(name))
@@ -1080,6 +1113,7 @@ fn lint_modules(root: &Path, cfg: &Value, f: &mut Findings) {
     }
     // Subagents: <dir>/<name>.md with frontmatter name == file name.
     let agents_dir = dir_of("agents");
+    let mut opus = Vec::new();
     for name in visible_entries(&root.join(&agents_dir)) {
         let rel = format!("{agents_dir}/{name}");
         let Some(stem) = name.strip_suffix(".md") else {
@@ -1091,8 +1125,10 @@ fn lint_modules(root: &Path, cfg: &Value, f: &mut Findings) {
         }
         if let Some(text) = read(f, &root.join(&agents_dir), &name, &rel) {
             check_frontmatter(f, &rel, &text, stem);
+            opus.extend(check_subagent(f, &rel, &text));
         }
     }
+    check_opus(f, &opus);
     // Rules: <dir>/<name>.md, not empty.
     let rules_dir = dir_of("rules");
     for name in visible_entries(&root.join(&rules_dir)) {
@@ -1383,6 +1419,35 @@ mod tests {
         assert_eq!(
             messages(&f),
             "x: name `other` must be `demo`\ny: frontmatter has no `description`"
+        );
+    }
+
+    #[test]
+    fn subagent_needs_model_and_tools() {
+        let mut f = Findings::default();
+        let ok = "---\nname: a\ndescription: d\nmodel: opus\ntools: Read\n---\n";
+        assert_eq!(check_subagent(&mut f, "ok", ok), Some("ok".into()));
+        assert_eq!(messages(&f), "");
+        let none = "---\nname: a\ndescription: d\n---\n";
+        assert_eq!(check_subagent(&mut f, "n", none), None);
+        let bad = "---\nname: a\ndescription: d\nmodel: gpt\ntools: Read\n---\n";
+        check_subagent(&mut f, "b", bad);
+        assert_eq!(
+            messages(&f),
+            "n: frontmatter has no `model`\nn: frontmatter has no `tools`\nb: model `gpt` must be haiku, sonnet or opus"
+        );
+    }
+
+    #[test]
+    fn at_most_one_opus_subagent() {
+        let mut f = Findings::default();
+        check_opus(&mut f, &["a.md".into()]);
+        assert_eq!(messages(&f), "");
+        check_opus(&mut f, &["a.md".into(), "b.md".into()]);
+        assert!(
+            messages(&f).contains("found 2: a.md, b.md"),
+            "{}",
+            messages(&f)
         );
     }
 

@@ -6,8 +6,10 @@
 //! `secrets`: keys, tokens, emails and home-folder paths in the files git would commit,
 //!            and anything committed inside a `secret` folder.
 //! `deps`:    known vulnerabilities in Cargo.lock (needs `cargo-audit`; skipped with a warning if absent).
-//! `repo`:    broken symlinks, links leaving the repo, large files, uncommitted changes and
-//!            branches out of sync (against the last fetch; it does not fetch).
+//! `repo`:    broken symlinks, links leaving the repo, large files, files in links-only folders
+//!            that are not links, duplicate files, git `core.hooksPath`, commits missing from
+//!            primary.changes, uncommitted changes and branches out of sync (against the last
+//!            fetch; it does not fetch).
 //!
 //! Exact strings listed in `config.audit.allow` are never reported.
 
@@ -230,7 +232,7 @@ fn audit_repo(root: &Path, cfg: &Value, f: &mut Findings) -> Result<(), String> 
         }
     }
 
-    // Log: every commit of the integration and stable branches is in primary.log, except HEAD
+    // Changes: every commit of `git log --branches` is in primary.changes, except HEAD
     // (a commit cannot hold its own hash, so it is logged by the next one).
     let logged: Vec<String> = arr(primary(cfg), "changes")
         .iter()

@@ -4,11 +4,12 @@
 //! - `pla-build`           applies the changes.
 //! - `pla-build --check`   changes nothing; fails if the repo drifted from the brain.
 //! - `pla-build --guard`   Claude Code `PreToolUse` hook: reads the payload on stdin and denies
-//!   Edit/Write on any file this build generates (see agents/hooks/protect-generated.sh).
+//!   Edit/Write on any file this build generates and on any write outside the repo root (see
+//!   agents/hooks/protect-generated.sh).
 //!
-//! Each document section is rendered according to its interruptor (memory lever,
-//! `params.levers.<doc>.<section id>`): `enabled`, `on_demand` (the default) or `disabled`.
-//! Each mode of `primary.mode` has one too (`params.levers.mode.<name>`): `enabled` puts its rules
+//! Each document section is rendered according to its interruptor (in params.yaml after
+//! `#---INTERRUPTORS---`, `primary.docs.content.<doc>.sections.<id>`): `enabled`, `on_demand` (the
+//! default) or `disabled`. Each mode of `primary.mode` has one too (`primary.mode.<name>`): `enabled` puts its rules
 //! in the `modes` block, `on_demand` writes them to their own file, `disabled` drops them.
 
 use plalast::{
@@ -191,7 +192,7 @@ fn items(cfg: &Value, b: &Value, kind: &str) -> Res<Vec<String>> {
     })
 }
 
-/// The note every generated doc carries on its second line (`params.agent_placeholder`).
+/// The note every generated doc carries on its second line (`primary.docs.agent_placeholder`).
 fn agent_note(cfg: &Value) -> Res<&str> {
     docs(cfg)["agent_placeholder"].as_str().ok_or_else(|| {
         "primary.docs.agent_placeholder is missing (set it in params.yaml)".to_string()
@@ -300,7 +301,7 @@ fn modes_block(cfg: &Value) -> Res<String> {
             "disabled" => {}
             other => {
                 return Err(format!(
-                    "params.levers.mode.{name}: `{other}` is not enabled, on_demand or disabled"
+                    "primary.mode.{name} (interruptor after #---INTERRUPTORS--- in params.yaml): `{other}` is not enabled, on_demand or disabled"
                 ))
             }
         }
@@ -426,7 +427,7 @@ fn render_doc(key: &str, doc: &Value, cfg: &Value) -> Res<(String, Vec<(String, 
         let state = lever(cfg, key, id);
         if !allowed.contains(&state) {
             return Err(format!(
-                "params.levers.{key}.{id}: `{state}` is not one of {allowed:?}"
+                "primary.docs.content.{key}.sections.{id} (interruptor after #---INTERRUPTORS--- in params.yaml): `{state}` is not one of {allowed:?}"
             ));
         }
         let body = render_blocks(arr(s, "blocks"), cfg)?;
@@ -789,12 +790,12 @@ fn guard_decision(rel: &str, generated: &[String]) -> Option<String> {
 }
 
 /// The denial reason when `resolved` lies outside the repo root: an agent never writes outside it
-/// (static premise "Write only inside the root"), whatever was agreed in the chat.
+/// (static rule "Write only inside the root"), whatever was agreed in the chat.
 fn outside_root(resolved: &Path, root: &Path) -> Option<String> {
     (!resolved.starts_with(root)).then(|| {
         format!(
             "{} is outside the plalast root ({}). An agent has no write permission outside it, in \
-             any case, even if the user agreed to something that implies it (static premise \
+             any case, even if the user agreed to something that implies it (static rule \
              \"Write only inside the root\").",
             resolved.display(),
             root.display()

@@ -87,18 +87,46 @@ fn session(root: &Path, cfg: &Value) -> bool {
             .iter()
             .filter_map(|n| n.strip_suffix(".md").map(String::from))
             .collect();
+    let steps = plalast::cycle(cfg);
     match config(cfg)["master_arch"].as_bool() {
-        Some(true) => println!(
-            "master architecture: on (config.master_arch); orchestrate, delegating each task to its subagent: {}",
-            subagents.join(", ")
-        ),
+        Some(true) => {
+            let cycle: Vec<&String> = steps.iter().filter(|s| subagents.contains(s)).collect();
+            let extra: Vec<&String> = subagents.iter().filter(|s| !steps.contains(s)).collect();
+            println!(
+                "master architecture: on (config.master_arch); orchestrate, delegating each task to its subagent: {}",
+                cycle
+                    .iter()
+                    .map(|s| s.as_str())
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            );
+            if !extra.is_empty() {
+                println!(
+                    "subagents on demand (outside the cycle): {}",
+                    extra
+                        .iter()
+                        .map(|s| s.as_str())
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                );
+            }
+        }
         _ => println!("master architecture: off (config.master_arch); work alone"),
     }
-    let steps = plalast::cycle(cfg);
     if plalast::cycle_on(cfg) {
+        let again = if steps.len() > 1 {
+            format!(", {} again", steps[1..].join(" and "))
+        } else {
+            String::new()
+        };
         println!(
-            "cycle: on (config.cycle_behavior): every task goes {}, verifier and debug again until it passes, at most 3 rounds; git stays with the orchestrator",
-            steps.join(" → ")
+            "cycle: on (config.cycle_behavior): every task goes {}{again} until it passes, at most 3 rounds; a formalization task skips the first step{}; git stays with the orchestrator",
+            steps.join(" → "),
+            if steps.len() > 1 {
+                format!(" and enters at {}, which plans it, then {} implements and {} checks", steps[1], steps.get(2).map_or("the next step", |s| s.as_str()), steps[1])
+            } else {
+                String::new()
+            }
         );
     } else {
         println!(

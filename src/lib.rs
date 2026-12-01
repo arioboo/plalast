@@ -1,11 +1,12 @@
 //! Shared helpers for the plalast tools. The brain of the repo is `memory.json` at its root, with
-//! exactly three primary keys (`config`, `primary`, `data`); `params.yaml` holds the
-//! interruptores (`levers`) and the agent placeholder (`agent_placeholder`). [`open`] joins them as one value, `{config, primary, data, params}`,
-//! so a dotted path such as `config.paths.modules.agent_zettelkasten` or
-//! `params.levers.agents_md.preferencias` works the same everywhere.
+//! exactly three primary keys (`config`, `primary`, `data`); `params.yaml` holds the settings, each
+//! named by the memory path it sets, and the interruptors after `#---INTERRUPTORS---`. [`open`]
+//! joins them as one value, `{config, primary, data, params}`, so a dotted path such as
+//! `config.paths.modules.agent_zettelkasten` works the same everywhere.
 
 pub mod calc;
 pub mod fantastic;
+pub mod formal;
 pub mod pdf;
 pub mod verified;
 
@@ -16,9 +17,9 @@ use std::path::{Component, Path, PathBuf};
 use std::process::ExitCode;
 
 /// The memory, the brain: what the tools need to run (`config`), what makes the docs (`primary`)
-/// and what gets built (`data`).
+/// and the external memory where what is not yet placed lands (`data`).
 pub const MEMORY: &str = "memory.json";
-/// The parameters: the interruptores (`levers`) and the note on line 2 of every doc (`agent_placeholder`).
+/// The parameters: the settings by memory path and, after `#---INTERRUPTORS---`, the interruptors.
 pub const PARAMS: &str = "params.yaml";
 
 /// The primary keys of the memory, in file order; each one has a `descr_+` and a `descr_-`.

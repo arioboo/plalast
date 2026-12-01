@@ -7,7 +7,8 @@
 //! `consistency`: the repo agrees with what is already known: `pla-build --check` and
 //!                `pla-lint memory modules`.
 //! `logic`:       the Rust code is well formed (`pla-lint rust`: fmt, clippy) and its logic tests
-//!                pass (`cargo test`: unit tests, `tests/logic.rs` and `tests/wiring.rs`).
+//!                pass (`cargo test`: unit tests, `tests/logic.rs`, `tests/wiring.rs` and
+//!                `tests/fantastic.rs`).
 //! `formal`:      formal verification of the `verus!` code: `cargo verus verify`; skipped with a
 //!                warning where Verus is not installed (see agents/guides/verus.md).
 //!
@@ -55,7 +56,25 @@ fn tail(out: &str) -> String {
 /// Runs one check of a level and records an error when it fails.
 fn step(root: &Path, f: &mut Findings, level: &str, label: &str, program: &str, args: &[&str]) {
     match run(root, program, args) {
-        Ok((true, _)) => println!("ok    [{level}] {label}"),
+        Ok((true, out)) => {
+            // A tool that succeeds may still report warnings ("<tool>: N error(s), M warning(s)"
+            // and one `warn ` line each): they must reach the summary, never be hidden.
+            let reports_warnings = out.lines().any(|l| {
+                l.split_once(" error(s), ")
+                    .and_then(|(_, rest)| rest.strip_suffix(" warning(s)"))
+                    .and_then(|n| n.parse::<u32>().ok())
+                    .is_some_and(|n| n > 0)
+            });
+            if reports_warnings {
+                let lines: Vec<&str> = out.lines().filter(|l| l.starts_with("warn ")).collect();
+                f.warn(
+                    level,
+                    format!("{label} passed with warnings:\n{}", lines.join("\n")),
+                );
+            } else {
+                println!("ok    [{level}] {label}");
+            }
+        }
         Ok((false, out)) => f.error(level, format!("{label} failed:\n{}", tail(&out))),
         Err(e) => f.error(level, format!("{label}: {e}")),
     }

@@ -655,8 +655,8 @@
                   "type": "ordered_list",
                   "items": [
                     "Fork the repo and create a branch from `develop` (`feat/<topic>`, `fix/<topic>`, `docs/<topic>`).",
-                    "Change only `memory.json` or `params.yaml` (or a hand-written module in an `agents/` subfolder), run `cargo run --release --bin pla-build`, and keep each change small: no duplication, Rust by default, markdown/json/yaml/bash formats.",
-                    "Run `pla-lint` and `pla-audit` (see *Premisas - dinámicas* in agents/AGENTS.md): both must finish with no errors.",
+                    "Change only `memory.json`, `params.yaml`, the hand-written Rust (`src/`, `tests/`) or a hand-written module in an `agents/` subfolder, run `cargo run --release --bin pla-build`, and keep each change small: no duplication, Rust by default, markdown/json/yaml formats and bash only for thin launchers.",
+                    "Run `pla-verify` and `pla-audit` (see *Premisas - dinámicas* in agents/AGENTS.md): both must finish with no errors.",
                     "Open a pull request against `develop` describing what changed and why. `main` only receives merges from `develop`."
                   ]
                 }
@@ -710,7 +710,7 @@
               "blocks": [
                 {
                   "type": "paragraph",
-                  "text": "The brain is `memory.json`, with exactly three primary keys: `config` (what the tools need to run: git, settings, paths, the structure), `primary` (what makes the docs: identity, texts, definitions, the shape of every doc) and `data` (external memory, nearly empty; Only migrate UP!); each starts with `descr_+` and `descr_-`, what it is and is not. `params.yaml` holds what only the user sets, every key named by the path of a field of the memory: a value `enabled`, `on_demand` or `disabled` is the interruptor of that field (after `#---INTERRUPTORS---`); any other value sets the field (such as `config.hooks.dir`), which then must not be in `memory.json` too. The tools join them as `config`, `primary`, `data` and `params` (`params.interruptors`, `params.by_level`), so a dotted path such as `config.paths.modules.agent_zettelkasten` works everywhere. Every field, with what it is and is not, is in `agents/INDEX.md`."
+                  "text": "The brain, its three primary keys and the rule on params are in `agents/AGENTS.md`. A param that is not an interruptor sets a field (such as `config.hooks.dir`), which then must not be in `memory.json` too. The tools join `memory.json` and `params.yaml` as `config`, `primary`, `data` and `params` (`params.interruptors`, `params.by_level`), so a dotted path such as `config.paths.modules.agent_zettelkasten` works everywhere. Every field, with what it is and is not, is in `agents/INDEX.md`."
                 }
               ]
             },
@@ -721,7 +721,7 @@
               "blocks": [
                 {
                   "type": "paragraph",
-                  "text": "Every doc section (`primary.docs.content.<doc>.sections.<id>`), whole doc (`primary.docs.content.<doc>`) and mode (`primary.mode.<name>`) can have an interruptor in `params.yaml`, after `#---INTERRUPTORS---`. An unset one is `on_demand`; one for something that does not exist, or a value outside this table, stops the build or fails `pla-lint`. A value written as `{low: …, mid: …, hard: …}` (for any param) takes the value of `config.mem_level`; a level left out means the default."
+                  "text": "The Interruptor good practice in `agents/AGENTS.md` says what can have one. An unset one is `on_demand`; one for something that does not exist, or a value outside this table, stops the build or fails `pla-lint`. A value written as `{low: …, mid: …, hard: …}` (for any param) takes the value of `config.mem_level`; a level left out means the default."
                 },
                 {
                   "type": "schema",
@@ -971,7 +971,7 @@
       "dynamic_premises": {
         "intro": "Dynamic premises are still to be verified: each one is the current state of how we solve a concrete problem (`primary.problems`, in `agents/PROBLEMS.md`), and it changes when a better solution is verified.",
         "items": [
-          "Master architecture: `config.master_arch` (set in `params.yaml`). When it is `false`, the main agent does every task itself. When it is `true`, the main agent is the orchestrator: it splits the work, delegates it to its subagents in `agents/subagents/` (linked for Claude Code as `.claude/agents`), checks what each reports, answers the user itself, and keeps git (commits, pushes, merges and `primary.changes`) for itself, only when the user asks. `config.subagent_cycle` names the subagents of the cycle in order, `-`-separated, each `x` being `plalast-x` (`writer-verifier-debug`: `plalast-writer` writes, `plalast-verifier` checks without editing, `plalast-debug` finds the cause of a failure and fixes it); with `config.cycle_behavior` `true`, every task goes through the cycle, verifier and debug again until the checks pass, at most 3 rounds, after which the orchestrator stops and reports; with `false`, there is no cycle and tasks are delegated one by one.",
+          "Master architecture: `config.master_arch` (set in `params.yaml`). When it is `false`, the main agent does every task itself. When it is `true`, the main agent is the orchestrator: it splits the work, delegates it to its subagents in `agents/subagents/` (linked for Claude Code as `.claude/agents`), checks what each reports, answers the user itself, and keeps git (commits, pushes, merges and `primary.changes`) for itself, only when the user asks. `config.subagent_cycle` names the subagents of the cycle in order, `-`-separated, each `x` being `plalast-x` (`writer-verifier-debug`: `plalast-writer` writes, `plalast-verifier` checks without editing, plans the Lean work and reviews the formalization of the premises, `plalast-debug` fixes failures, implements the formalization of the premises (`src/formal.rs`, the generated Lean, the lake project) and keeps the scripts and the docs saying the same; the Lean duties apply once the Lean project exists; formalization tasks enter the cycle at the verifier: it plans, the debugger implements, the verifier checks); with `config.cycle_behavior` `true`, every task goes through the cycle, verifier and debug again until the checks pass, at most 3 rounds, after which the orchestrator stops and reports; with `false`, there is no cycle and tasks are delegated one by one. `plalast-researcher` is outside the cycle: the orchestrator calls it on demand to consult sources on the Internet. Subagents cannot call each other: each hands back to the orchestrator, saying who should continue.",
           "Memory level: `config.mem_level` (`low`, `mid` or `hard`, set in `params.yaml`) chooses how much of the memory is always in context; `hard` holds most of it. A param written as `{low: …, mid: …, hard: …}` takes the value of the current level, so each level has its own set of interruptors, and AGENTS.md is generated at that level. Every session starts with `pla-recall --session` (a Claude Code hook): it checks the brain at run time and lists what is on demand; anything else comes into context only through `pla-recall --show <id>` or `pla-recall <term>`.",
           "Write order: delete > modify/edit > add. Before adding anything, first delete what is no longer needed, then modify or edit what exists, and add only what neither covers. This forces a kind of autonomous retraining of the memory, as long as the Pareto rule holds in each case.",
           "All-to-all compatible: every premise or rule added must be compatible with all the others (all_to_all) and, ideally, verified in software and formally, so the memory can feed back on itself in a wanted and controlled recursion.",
@@ -1058,12 +1058,12 @@
       {
         "cmd": "`cargo run --release --bin pla-verify -- [consistency] [logic] [formal]`",
         "summary": "verify a change at several levels: consistency with the brain, logic tests and formal proofs (Verus), then a human review",
-        "detail": "Runs the verification levels of a change and reports each one: `consistency` (`pla-build --check` and `pla-lint memory modules`), `logic` (`pla-lint rust`, then `cargo test`, including the logic tests of `tests/logic.rs`) and `formal` (`cargo verus verify`; skipped with a warning when Verus is not installed). It ends by listing the changed files for the human review. Pass `consistency`, `logic` or `formal` to run only some levels."
+        "detail": "Runs the levels of the Verification premise, reports each one and ends by listing the changed files for the human review. Pass `consistency`, `logic` or `formal` to run only some levels."
       },
       {
         "cmd": "`cargo run --release --bin pla-calc -- <expression>`",
         "summary": "the pure calculator: evaluate an expression exactly, isolated from everything else",
-        "detail": "Evaluates an arithmetic expression with `plalast::calc`: exact fractions (`0.1 + 0.2` is `3/10`), `+ - * /`, `^` with an integer exponent, unary minus and parentheses. Prints the exact value and, for a fraction, its decimal digits (marked `…` when cut). Exit 1 when the expression has no value (division by zero, overflow, a syntax error), 2 without an expression."
+        "detail": "Evaluates an expression as in the Pure calculator premise (`0.1 + 0.2` is `3/10`). Prints the exact value and, for a fraction, its decimal digits (marked `…` when cut). Exit 1 when the expression has no value (division by zero, overflow, a syntax error), 2 without an expression."
       },
       {
         "cmd": "`git config core.hooksPath agents/hooks`",
@@ -1138,6 +1138,27 @@
         "level": "warning",
         "where": "pla-recall --session",
         "descr": "The cycle line names the roles verifier and debug whatever config.subagent_cycle holds.",
+        "status": "closed"
+      },
+      {
+        "date": "2026-12-01",
+        "level": "warning",
+        "where": "src/formal.rs",
+        "descr": "No Verus proof yet; only unit and logic tests (Verification premise).",
+        "status": "open"
+      },
+      {
+        "date": "2026-12-01",
+        "level": "issue",
+        "where": "agents/lean/",
+        "descr": "No Lean project yet, so the Lean duties cannot run.",
+        "status": "open"
+      },
+      {
+        "date": "2026-12-01",
+        "level": "issue",
+        "where": "agents/subagents",
+        "descr": "`agents/subagents` and the Master architecture premise describe each role in several places (premise, front matter description, body, structure table); trim the premise to the cycle and the hand-off rule over time.",
         "status": "open"
       }
     ],
@@ -1575,6 +1596,13 @@
         "commit": "7c1d067",
         "change": "merge(main)",
         "descr": "Fast-forward merge of develop."
+      },
+      {
+        "date": "2026-12-01",
+        "branch": "develop",
+        "commit": "1e2389e",
+        "change": "fix(lint)",
+        "descr": "Skip the docs content in the repeated-sentence check; merge duplicate rules of AGENTS.md; log 7c1d067."
       }
     ],
     "index": {
@@ -1584,7 +1612,7 @@
       "definition": "Skills: reusable procedures an agent loads when its description matches the task. One folder per skill with an uppercase SKILL.md whose frontmatter has `name` (the folder name, kebab-case) and `description`. Hand-written."
     },
     "agents": {
-      "definition": "Subagents: one markdown file per subagent, whose body is its system prompt and whose frontmatter has `name` (the file name, kebab-case) and `description` (when to delegate to it). Hand-written."
+      "definition": "Subagents: one markdown file per subagent, whose body is its system prompt and whose frontmatter has `name` (the file name, kebab-case) and `description` (when to delegate to it), `model` (`haiku`, `sonnet` or `opus`; at most one subagent with `opus`) and `tools`. Hand-written."
     },
     "rules": {
       "definition": "Rules: modular instructions by topic, one non-empty markdown file each. Hand-written."
@@ -2036,6 +2064,10 @@
           "descr_+": "The repo's commands, each `{cmd, summary, detail}`: AGENTS.md lists the summaries and BUILD.md the details.",
           "descr_-": "Not the code commands of AGENTS.md (`primary.agents-md.dynamic_premises.commands`): only the repo's own tools and setup."
         },
+        "data.migrates_to": {
+          "descr_+": "In `primary.schema.keys`, on every field of `data` other than `descr_+` and `descr_-`: where it migrates, `config` or `primary`; `pla-lint` refuses a field without it.",
+          "descr_-": "Not a place to keep the field: it is where it moves up to (Only migrate UP!)."
+        },
         "data.descr_+": {
           "descr_+": "What `data` is (the positive way), in the essential 20% that carries 80% of the meaning (Pareto rule).",
           "descr_-": "Not a list of contents: one sentence, the essential 20%."
@@ -2098,7 +2130,7 @@
         "table": "Parameters only the user sets, each named by the path of its memory field; the interruptors go after `#---INTERRUPTORS---`"
       },
       "Cargo.toml": {
-        "description": "Crate manifest: binaries pla-build, pla-recall, pla-lint, pla-audit, pla-verify and pla-calc (src/bin/<name>.rs), the vstd dependency and the Verus settings. Hand-edited code.",
+        "description": "Crate manifest: binaries pla-build, pla-recall, pla-lint, pla-audit, pla-verify and pla-calc (src/bin/<name>.rs), the dependencies (regex, serde_json, serde_norway, vstd, varisat) and the Verus settings. Hand-edited code.",
         "table": "Rust crate with six tools: `pla-build`, `pla-recall`, `pla-lint`, `pla-audit`, `pla-verify` and `pla-calc`, plus Verus verification (see `agents/BUILD.md`, `agents/guides/verus.md`)"
       },
       "Cargo.lock": {
@@ -2106,7 +2138,7 @@
       },
       "src/": {
         "description": "Hand-edited Rust code.",
-        "table": "Rust code: `lib.rs` (shared memory access and checks), `calc.rs` (the pure calculator), `fantastic.rs` (the 4 fantásticos one by one, and their battery of checks), `pdf.rs` (guide renderer), `verified.rs` (Verus-verified code), `bin/build.rs`, `bin/recall.rs`, `bin/lint.rs`, `bin/audit.rs`, `bin/verify.rs`, `bin/calc.rs`"
+        "table": "Rust code: `lib.rs` (shared memory access and checks), `calc.rs` (the pure calculator), `formal.rs` (propositional formulas: parser, evaluator, SAT solve and minimal conflict), `fantastic.rs` (the 4 fantásticos one by one, and their battery of checks), `pdf.rs` (guide renderer), `verified.rs` (Verus-verified code), `bin/build.rs`, `bin/recall.rs`, `bin/lint.rs`, `bin/audit.rs`, `bin/verify.rs`, `bin/calc.rs`"
       },
       "src/plalast.png": {
         "description": "Project logo, shown in README.md. Its path lives in primary.project.plalast_logo."
@@ -2124,7 +2156,7 @@
       },
       "agents/": {
         "description": "Neutral source of all agent documentation and modules. Providers get symlinks into it.",
-        "table": "Single, provider-neutral source. Its `.md` files (`AGENTS.md`, `CLAUDE.md`, `PROCEDURES.md`, `PROBLEMS.md`, `BUILD.md`, `FEATURES.md`, `LOG.md`, `CHANGES.md`, `INDEX.md`, `user_guide.md` with its `.pdf`) are generated; its subfolders hold hand-written modules and the agent's scratch (`workspace/`)"
+        "table": "Single, provider-neutral source. Its `.md` files (`AGENTS.md`, `CLAUDE.md`, `PROCEDURES.md`, `PROBLEMS.md`, `BUILD.md`, `FEATURES.md`, `LOG.md`, `CHANGES.md`, `INDEX.md`, `user_guide.md` with its `.pdf`) are generated, and so are `structure.md` and `mode-ultra_conservative.md` when on_demand; its subfolders hold hand-written modules and the agent's scratch (`workspace/`)"
       },
       "agents/workspace/": {
         "description": "Agent workspace: scratch output of any assistant agent, git-ignored except .gitkeep.",
@@ -2164,7 +2196,7 @@
       },
       "agents/subagents/": {
         "description": "One markdown file per subagent; the body is its system prompt.",
-        "table": "Subagents of the master architecture (`config.master_arch`) and its cycle (`config.subagent_cycle`): `plalast-writer`, `plalast-verifier`, `plalast-debug`",
+        "table": "Subagents of the master architecture (`config.master_arch`) and its cycle (`config.subagent_cycle`): the cycle `plalast-writer`, `plalast-verifier`, `plalast-debug`; outside it, `plalast-researcher`, called on demand",
         "label": "{path}<name>.md"
       },
       "agents/rules/": {
@@ -2182,7 +2214,7 @@
         "table": "Hook scripts: `protect-generated.sh` and `session-recall.sh` (Claude Code), `pre-commit` (git), and the generated `claude-settings.json`; their config is `config.hooks`"
       },
       "agents/hooks/protect-generated.sh": {
-        "description": "Claude Code PreToolUse hook: runs `pla-build --guard`, which denies Edit/Write on generated files. Hand-written script."
+        "description": "Claude Code PreToolUse hook: runs `pla-build --guard`, which denies Edit/Write on generated files and writes outside the repo root. Hand-written script."
       },
       "agents/hooks/pre-commit": {
         "description": "git pre-commit hook (via core.hooksPath): refuses the commit while `pla-build --check` fails. Hand-written script."
@@ -2221,7 +2253,7 @@
         "description": "Repo front page for humans and GitHub. Generated from content.readme_md."
       },
       ".gitignore": {
-        "description": "Generated from the structure entries marked secret."
+        "description": "Generated from the structure entries marked secret or scratch (contents ignored, `.gitkeep` kept), ignored or local (path ignored)."
       },
       "modules/": {
         "description": "External modules, one symlink each.",

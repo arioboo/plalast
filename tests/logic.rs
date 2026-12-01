@@ -83,3 +83,130 @@ fn rule_names_stop_at_the_first_colon_or_full_stop() {
         "Verification (precarious, growing)"
     );
 }
+
+/// Contracts of `plalast::formal`: `solve`, `conflict` and `parse`, over fixed examples.
+mod formal_contracts {
+    use plalast::formal::{atoms, conflict, eval, parse, solve, Assignment, Formula};
+
+    fn fs(srcs: &[&str]) -> Vec<Formula> {
+        srcs.iter().map(|s| parse(s).unwrap()).collect()
+    }
+
+    fn fixed(pairs: &[(&str, bool)]) -> Assignment {
+        pairs.iter().map(|(n, v)| (n.to_string(), *v)).collect()
+    }
+
+    fn rules(srcs: &[&str]) -> Vec<(String, Formula)> {
+        srcs.iter()
+            .enumerate()
+            .map(|(i, s)| (format!("r{i}"), parse(s).unwrap()))
+            .collect()
+    }
+
+    const SETS: [&[&str]; 4] = [
+        &["a -> b", "b -> c", "a"],
+        &["a | b", "!a | !b", "a <-> !c"],
+        &["true", "x & (y | !z)"],
+        &["p <-> q", "q <-> r", "p & !r"],
+    ];
+
+    #[test]
+    fn solve_returns_models_that_satisfy_every_formula_and_fixed_atom() {
+        let fixes = [
+            vec![],
+            vec![("a", true)],
+            vec![("b", false)],
+            vec![("z", true), ("c", false)],
+        ];
+        for set in SETS {
+            let formulas = fs(set);
+            for fix in &fixes {
+                let fixed = fixed(fix);
+                if let Some(m) = solve(&formulas, &fixed) {
+                    for f in &formulas {
+                        assert!(eval(f, &m).unwrap(), "{set:?} {fix:?} -> {m:?}");
+                        for a in atoms(f) {
+                            assert!(m.contains_key(&a));
+                        }
+                    }
+                    for (n, v) in &fixed {
+                        assert_eq!(m.get(n), Some(v), "{set:?} {fix:?}");
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn solve_is_none_exactly_when_conflict_is_not_empty() {
+        let fixes = [vec![], vec![("a", false)], vec![("b", false), ("c", false)]];
+        for set in SETS {
+            let rs = rules(set);
+            let formulas: Vec<Formula> = rs.iter().map(|(_, f)| f.clone()).collect();
+            for fix in &fixes {
+                let fixed = fixed(fix);
+                assert_eq!(
+                    solve(&formulas, &fixed).is_none(),
+                    !conflict(&rs, &fixed).is_empty(),
+                    "{set:?} {fix:?}"
+                );
+            }
+        }
+        // At least one case really is unsatisfiable, so the check above is not vacuous.
+        let rs = rules(SETS[3]);
+        assert!(!conflict(&rs, &Assignment::new()).is_empty());
+        assert!(!conflict(&rules(SETS[0]), &fixed(&[("c", false)])).is_empty());
+    }
+
+    #[test]
+    fn removing_any_rule_of_a_conflict_leaves_the_rest_satisfiable() {
+        let cases = [
+            (SETS[3], vec![]),
+            (SETS[0], vec![("c", false)]),
+            (SETS[1], vec![("a", true), ("b", true)]),
+        ];
+        for (set, fix) in cases {
+            let rs = rules(set);
+            let fixed = fixed(&fix);
+            let names = conflict(&rs, &fixed);
+            assert!(!names.is_empty(), "{set:?} {fix:?}");
+            for name in &names {
+                let rest: Vec<Formula> = rs
+                    .iter()
+                    .filter(|(n, _)| n != name)
+                    .map(|(_, f)| f.clone())
+                    .collect();
+                assert!(solve(&rest, &fixed).is_some(), "{set:?} without {name}");
+            }
+        }
+    }
+
+    #[test]
+    fn parse_rejects_malformed_input_without_panicking() {
+        let bad = [
+            "",
+            "(",
+            ")",
+            "a &",
+            "& a",
+            "a b",
+            "a -> ",
+            "!",
+            "a <-> <-> b",
+            "(a | b",
+            "a | b)",
+            "A",
+            "1a",
+            "a ? b",
+            "a - b",
+            "a <- b",
+            "!!",
+            "()",
+            "a &| b",
+            "\u{e9}",
+        ];
+        for src in bad {
+            assert!(parse(src).is_err(), "`{src}` should be rejected");
+        }
+    }
+}
