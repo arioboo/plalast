@@ -5,6 +5,8 @@ What happened in each commit, merge and branch of this repo, newest first, as `t
 
 | Date | Branch | Commit | Change |
 |---|---|---|---|
+| 2026-11-28 | main | `7c1d067` | merge(main): Fast-forward merge of develop. |
+| 2026-11-28 | develop | `7c1d067` | docs(agents): User guide agents/user_guide.md and .pdf generated from the memory; pdf: true for config.structure; plalast-debug never uses git; the cycle needs config.master_arch. |
 | 2026-11-28 | main | `8e9410e` | merge(main): Fast-forward merge of develop. |
 | 2026-11-28 | develop | `8e9410e` | feat(agents): Subagents plalast-writer, plalast-verifier and plalast-debug; config.subagent_cycle and config.cycle_behavior. |
 | 2026-11-28 | main | `eae5d15` | merge(main): Fast-forward merge of develop. |

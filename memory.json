@@ -462,7 +462,7 @@
             },
             {
               "type": "paragraph",
-              "text": "Cada parte empieza por un problema, dice qué param de `params.yaml` lo resuelve y da un ejemplo. Cada param se llama por la ruta del campo de `memory.json` que fija; solo tú cambias `params.yaml`."
+              "text": "Cada parte empieza por un problema y, salvo la última, dice qué param de `params.yaml` lo resuelve y da un ejemplo. Cada param se llama por la ruta del campo de `memory.json` que fija; solo tú cambias `params.yaml`."
             },
             {
               "type": "heading",
@@ -949,7 +949,7 @@
       "static_rules": {
         "items": [
           "Single source: every `.md` in the repo root and in `agents/` is generated from `memory.json` and `params.yaml`: change `memory.json` (and `params.yaml` only as Params untouchable allows), then run `cargo run --release --bin pla-build` (see `agents/BUILD.md`); never edit a generated file by hand. Hand-written: the Rust code, the scripts and the modules in `agents/` subfolders.",
-          "Write only inside the root: an agent has no write permission outside the plalast root folder (the one that holds `memory.json`). Never write outside it, in any case, even when the user, distracted, says yes to something that would do it implicitly: refuse and say why. Two exceptions, only on the user's explicit request: installing tools in their standard system places (such as Verus with its Rust toolchain, or Lean 4), and deleting files the agent itself created outside the root (such as its own memory notes). The Claude Code hook (`pla-build --guard`) denies edits outside the root.",
+          "Write only inside the root: an agent writes only inside the plalast root folder (the one that holds `memory.json`). Outside it, it writes only what the user explicitly asks for (such as installing a tool or deleting the agent's own files), never because something the user agreed to implies it. The Claude Code hook (`pla-build --guard`) denies edits outside the root.",
           "Params untouchable, Memory updatable: the params (`params.yaml`) are touched only by the user; an agent changes or redesigns anything in them only when the user says so explicitly. Every param is named by the path of the field of `memory.json` it sets or switches, nesting its json keys with `.` (such as `config.lint.max_lines` or `primary.docs.content.agents_md.sections.preferencias`). The memory is updatable: it follows those paths, it is switched on through the interruptors after `#---INTERRUPTORS---`, and it is read on demand through the recall library (`pla-recall`).",
           "Secrets: they live only in `.secrets/` at the repo root, which git ignores except its `.gitkeep`. Code and configs reference them by environment variable; their values never go into other files, the chat or external services."
         ]
@@ -958,20 +958,19 @@
         "items": [
           "Only one brain: `memory.json`. There is no second memory, copy or parallel source of truth: everything is read from and written to it, and every generated file (every `.md` in the root and in `agents/`, `.gitignore`, the Claude Code settings) is rebuilt from it byte by byte with the params of `params.yaml` (a test rebuilds them all and compares).",
           "Only migrate UP!: information moves in one direction only, up, as it fits a higher field better: `data` > `primary` > `config` (config on top). `data` is external memory, nearly empty, where what is not yet placed lands; nothing moves down. Every move is well delimited (`descr_+`, `descr_-`), follows the Pareto rule and logical and formal rules; `pla-lint` refuses a field in `data` without a planned destination.",
-          "One folder for every assistant: `agents/` is the folder of any assistant agent. `.claude/` holds only symlinks into `agents/`; any other assistant with its own folders may read `agents/` or link to its files as it suits it. No assistant clutters the other folders, the root included.",
+          "One folder for every assistant: `agents/` is the folder of any assistant agent. `.claude/` holds only symlinks into `agents/`; any other assistant with its own folders may read `agents/` or link to its files as it suits it. No assistant clutters the other folders, the root included. Its own drafts, reports and scripts go to `agents/workspace/` (git-ignored except `.gitkeep`, never part of the brain).",
           "Specific formats: markdown for information, json for the memory (`memory.json`), yaml for the params (`params.yaml`), Rust for programs and scripts, and bash only for the thin launchers a system calls by path, such as the git and Claude Code hooks (see Premisas - dinámicas).",
           "No duplication. Only one way of functional working, one memory file and one params file, symbolic links where matters, only one zettelkasten vault, etc.",
           "Open source: everyone can collaborate with it (see `README.md` at the repo root for the contribution flow)",
           "Pareto rule: 20% of the effort gives 80% of the result; when unsure, assume a similar split. Propose that 20% first, and more when it is for best practices. It also rules every description: `descr_+` (what a key is, the positive way) and `descr_-` (what it is not, the negative way) each say the essential 20% that carries 80% of the meaning.",
-          "Conservative, in small verified steps: prefer what exists and is known to work over what is new; change little at a time, keep every step reversible, and when in doubt ask instead of acting. Knowledge too, not only git diffs: what the machine generates or learns on its own grows in small steps, and each step should pass a verification at several levels before it becomes part of the memory: consistent with what is already known, checked by machines (tests, linters, formal proofs) and reviewed by a human. The mode `ultra_conservative` makes this stricter when it is on.",
-          "Lean memory: always-on docs hold only what an agent cannot learn by reading the repo, within `config.lint.max_lines`; maps, overviews and reference material are on demand. A rule is added only when an agent repeats a mistake it could not avoid by reading the repo, and every rule solves a problem of `primary.problems`; `pla-lint` checks both."
+          "Conservative, in small verified steps: prefer what exists and is known to work over what is new; change little at a time, keep every step reversible, and ask before what cannot be undone or reaches other people; otherwise act and show the result. Knowledge too, not only git diffs: what the machine generates or learns on its own grows in small steps, and each step should pass a verification at several levels before it becomes part of the memory: consistent with what is already known, checked by machines (tests, linters, formal proofs) and reviewed by a human. The mode `ultra_conservative` makes this stricter when it is on.",
+          "Lean memory: always-on docs hold only what an agent cannot learn by reading the repo, within `config.lint.max_lines`; maps, overviews and reference material are on demand. Every rule solves a problem of `primary.problems`; `pla-lint` checks it."
         ],
         "brain_keys_intro": "The memory (`memory.json`) has exactly three primary keys, each saying what it is (`descr_+`) and what it is not (`descr_-`):"
       },
       "dynamic_premises": {
         "intro": "Dynamic premises are still to be verified: each one is the current state of how we solve a concrete problem (`primary.problems`, in `agents/PROBLEMS.md`), and it changes when a better solution is verified.",
         "items": [
-          "LLM agent has his folder, but one repo brain: the agent's folder is `agents/`. Its scripts, reports, `.md` and `.pdf` files go to `agents/workspace/` (git-ignored except `.gitkeep`, never part of the brain), without touching the rest of the repo; everything else follows AGENTS.md.",
           "Master architecture: `config.master_arch` (set in `params.yaml`). When it is `false`, the main agent does every task itself. When it is `true`, the main agent is the orchestrator: it splits the work, delegates it to its subagents in `agents/subagents/` (linked for Claude Code as `.claude/agents`), checks what each reports, answers the user itself, and keeps git (commits, pushes, merges and `primary.changes`) for itself, only when the user asks. `config.subagent_cycle` names the subagents of the cycle in order, `-`-separated, each `x` being `plalast-x` (`writer-verifier-debug`: `plalast-writer` writes, `plalast-verifier` checks without editing, `plalast-debug` finds the cause of a failure and fixes it); with `config.cycle_behavior` `true`, every task goes through the cycle, verifier and debug again until the checks pass, at most 3 rounds, after which the orchestrator stops and reports; with `false`, there is no cycle and tasks are delegated one by one.",
           "Memory level: `config.mem_level` (`low`, `mid` or `hard`, set in `params.yaml`) chooses how much of the memory is always in context; `hard` holds most of it. A param written as `{low: …, mid: …, hard: …}` takes the value of the current level, so each level has its own set of interruptors, and AGENTS.md is generated at that level. Every session starts with `pla-recall --session` (a Claude Code hook): it checks the brain at run time and lists what is on demand; anything else comes into context only through `pla-recall --show <id>` or `pla-recall <term>`.",
           "Write order: delete > modify/edit > add. Before adding anything, first delete what is no longer needed, then modify or edit what exists, and add only what neither covers. This forces a kind of autonomous retraining of the memory, as long as the Pareto rule holds in each case.",
@@ -980,7 +979,6 @@
           "Better deterministic and explained than interpreted: prefer a rule that a tool checks the same way every time, with its reason written next to it, over one that depends on how someone reads a text. When a rule can be a check, make it one: rules that must never bend (generated files, docs in sync with the brain) are hooks or checks, not just instructions; when a rule cannot be a check, explain it well enough to follow it without guessing.",
           "Rust-only: Rust for backend and scripts. TypeScript occasionally (web pages and user interfaces). Rust and C/C++ tools allowed. Something done in another language (a Python prototype, a one-off script) is ported to Rust before it stays in the repo.",
           "Pure calculator: use it to isolate calculation. `plalast::calc` (the library, `src/calc.rs`) and `pla-calc <expression>` (the command) evaluate arithmetic exactly, as fractions, with no side effects: `+ - * /`, integer `^`, parentheses and decimals; division by zero and overflow are errors, never a wrong number. Do not compute numbers in your head or in a free-form script: use its exact result.",
-          "Procedures: short instructions in human language for recurring situations, in `agents/PROCEDURES.md` (from `primary.procedures`). Read the one that fits before acting.",
           "Verification (precarious, growing): `pla-verify` checks a change at several levels: `consistency` (the repo agrees with the brain: `pla-build --check`, `pla-lint memory modules`), `logic` (`pla-lint rust`, that is fmt and clippy, then the logic tests: `cargo test`, with `tests/logic.rs` checking at run time the contracts that `src/verified.rs` proves), `formal` (`cargo verus verify`, skipped with a warning where Verus is not installed) and a last human level (it lists the changed files to review). There are still few proofs and few logic tests. Run it before every commit and say what each level said; a skipped level is said, never hidden. A new pure function with a clear contract goes in `src/verified.rs` with `requires`/`ensures` and gets a logic test in `tests/logic.rs` for the same contract; when a test or a proof fails, fix the code or the contract, never weaken the check."
         ],
         "state_intro": "The current state of the repo: it changes as the repo grows, so check it against the repo when in doubt.",
@@ -1563,6 +1561,20 @@
         "commit": "8e9410e",
         "change": "merge(main)",
         "descr": "Fast-forward merge of develop."
+      },
+      {
+        "date": "2026-11-28",
+        "branch": "develop",
+        "commit": "7c1d067",
+        "change": "docs(agents)",
+        "descr": "User guide agents/user_guide.md and .pdf generated from the memory; pdf: true for config.structure; plalast-debug never uses git; the cycle needs config.master_arch."
+      },
+      {
+        "date": "2026-11-28",
+        "branch": "main",
+        "commit": "7c1d067",
+        "change": "merge(main)",
+        "descr": "Fast-forward merge of develop."
       }
     ],
     "index": {
@@ -1664,7 +1676,6 @@
           "solved_by": [
             "Interruptor",
             "Lean memory",
-            "Procedures",
             "Memory level"
           ]
         },
@@ -1773,7 +1784,6 @@
           "title": "Agent clutter",
           "statement": "An agent at work leaves drafts, reports and scripts behind; spread through a project, they blur what is real and what is only a draft.",
           "solved_by": [
-            "LLM agent has his folder, but one repo brain",
             "One folder for every assistant"
           ]
         },

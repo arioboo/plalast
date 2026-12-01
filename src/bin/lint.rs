@@ -614,7 +614,8 @@ fn sentences(text: &str) -> Vec<&str> {
 /// The texts of the memory say each thing once and point at things that exist (deterministic
 /// checks of "No duplication" and of stale references; the log is history, so it is skipped):
 /// - a sentence of 40+ characters repeated in two places (outside the schema, whose rows share
-///   their phrasing on purpose);
+///   their phrasing on purpose, and the docs content, which may quote params or commands on
+///   purpose);
 /// - a backticked path whose first folder exists in the repo but the path does not;
 /// - a backticked dotted key (`config.…`, `primary.…`, `data.…`, `params.…`) that does not resolve;
 /// - a `--bin <name>` that is not a binary of Cargo.toml.
@@ -629,8 +630,13 @@ fn lint_texts(root: &Path, cfg: &Value, f: &mut Findings) {
         .collect();
 
     let mut seen: Vec<(String, String)> = Vec::new();
-    // The schema shares its phrasing on purpose, and `solved_by` names repeat rule names by design.
-    let prose = |p: &str| !p.starts_with("primary.schema.") && !p.contains(".solved_by.");
+    // The schema shares its phrasing on purpose, the docs content may quote params or commands
+    // on purpose, and `solved_by` names repeat rule names by design.
+    let prose = |p: &str| {
+        !p.starts_with("primary.schema.")
+            && !p.starts_with("primary.docs.content.")
+            && !p.contains(".solved_by.")
+    };
     for (path, text) in all.iter().filter(|(p, _)| prose(p)) {
         for s in sentences(text) {
             let n = normalize(s);
@@ -1282,7 +1288,8 @@ mod tests {
                 "y": "See `src/nowhere.rs`, `src/lib.rs`, `config.lint` and `config.missing`.",
                 "z": "Run `cargo run --bin pla-ghost` or `--bin pla-build`.",
                 "log": [{"descr": "Old `src/gone.rs`."}],
-                "schema": {"keys": {"k": long}}
+                "schema": {"keys": {"k": long}},
+                "docs": {"content": {"d": long}}
             },
             "data": {}
         });
@@ -1303,6 +1310,7 @@ mod tests {
             "gone.rs",
             "pla-build`",
             "primary.schema",
+            "primary.docs.content",
         ] {
             assert!(
                 !all.contains(unexpected),

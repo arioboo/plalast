@@ -13,7 +13,7 @@ Solved by: Single source; Only one brain; No duplication.
 
 An agent has limited attention: loading everything every time wastes it, and loading too little leaves it blind.
 
-Solved by: Interruptor; Lean memory; Procedures; Memory level.
+Solved by: Interruptor; Lean memory; Memory level.
 
 ## Rules that bend
 
@@ -97,7 +97,7 @@ Solved by: Write only inside the root.
 
 An agent at work leaves drafts, reports and scripts behind; spread through a project, they blur what is real and what is only a draft.
 
-Solved by: LLM agent has his folder, but one repo brain; One folder for every assistant.
+Solved by: One folder for every assistant.
 
 ## One copy per assistant
 
