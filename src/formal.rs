@@ -549,6 +549,18 @@ fn read_atom(cfg: &Value, i: usize, a: &Value, out: &mut Atoms, errs: &mut Vec<S
 /// # Errors
 /// Atom errors (see [`load_atoms`]) and every malformed clause.
 pub fn load_clauses(cfg: &Value) -> Result<Vec<Clause>, Vec<String>> {
+    let (out, errs) = read_clauses(cfg);
+    if errs.is_empty() {
+        Ok(out)
+    } else {
+        Err(errs)
+    }
+}
+
+/// The clauses that loaded and every error found (atom errors first): the good clauses stay
+/// usable for the checks even when others are bad.
+#[must_use]
+pub fn read_clauses(cfg: &Value) -> (Vec<Clause>, Vec<String>) {
     let (atoms, mut errs) = read_atoms(cfg);
     let mut out = Vec::new();
     for key in crate::fantastic::CATEGORIES {
@@ -576,10 +588,10 @@ pub fn load_clauses(cfg: &Value) -> Result<Vec<Clause>, Vec<String>> {
                         .any(|r| r.name == rule)
                 });
                 errs.push(match other {
-                    Some(c) => {
-                        format!("{at}: `{rule}` is not a rule of {key}, it is a rule of {c}")
-                    }
-                    None => format!("{at}: `{rule}` is not a rule of {key}"),
+                    Some(c) => format!(
+                        "{at}: orphan clause: `{rule}` is not a rule of {key}, it is a rule of {c}"
+                    ),
+                    None => format!("{at}: orphan clause: `{rule}` is not a rule of {key}"),
                 });
                 continue;
             }
@@ -590,11 +602,7 @@ pub fn load_clauses(cfg: &Value) -> Result<Vec<Clause>, Vec<String>> {
         found.sort_by_key(|c| names.iter().position(|n| *n == c.rule));
         out.extend(found);
     }
-    if errs.is_empty() {
-        Ok(out)
-    } else {
-        Err(errs)
-    }
+    (out, errs)
 }
 
 fn read_clause(
@@ -644,6 +652,479 @@ fn read_clause(
         formula,
         text_hash: hash.to_string(),
     })
+}
+
+// ---------- checks over the clauses ----------
+
+/// Most free atoms an UNSAT answer is re-checked by enumeration with (2^20 evaluations).
+const MAX_ENUM: usize = 20;
+/// Most config atoms (param atoms and group atoms) whose assignments are enumerated.
+const MAX_CONFIG_ATOMS: usize = 12;
+
+/// The declared atoms that loaded, as the checks read them.
+fn declared(cfg: &Value) -> Atoms {
+    read_atoms(cfg).0
+}
+
+/// Every error of reading the atoms (declarations and groups), as [`load_atoms`] words them.
+#[must_use]
+pub fn atom_errors(cfg: &Value) -> Vec<String> {
+    read_atoms(cfg).1
+}
+
+/// The errors of reading the clauses of category `key` (they start with its `.formal` path).
+#[must_use]
+pub fn wellformed(cfg: &Value, key: &str) -> Vec<String> {
+    let base = format!("{}.formal", crate::fantastic::path_of(key));
+    read_clauses(cfg)
+        .1
+        .into_iter()
+        .filter(|e| e.starts_with(&base))
+        .collect()
+}
+
+/// The top-level conjuncts of `f`: `a & (b & c)` gives `a`, `b`, `c`.
+fn conjuncts<'a>(f: &'a Formula, out: &mut Vec<&'a Formula>) {
+    if let Formula::And(x, y) = f {
+        conjuncts(x, out);
+        conjuncts(y, out);
+    } else {
+        out.push(f);
+    }
+}
+
+/// The config atoms: param atoms and group atoms, sorted by name.
+fn config_atoms(atoms: &Atoms) -> Vec<String> {
+    let mut set: BTreeSet<String> = atoms.params.iter().map(|(a, _)| a.clone()).collect();
+    set.extend(atoms.groups.iter().flatten().cloned());
+    set.into_iter().collect()
+}
+
+/// The configs the clauses allow, or why they cannot be listed (too many config atoms).
+///
+/// A config assigns every config atom (lexicographic order, false before true, the first name
+/// the most significant), with exactly one true atom per group. It is kept iff every top-level
+/// `&` conjunct of every loaded clause that mentions only config atoms (and at least one) is
+/// true under it. Only top-level conjuncts define the space: a constraint on params alone that
+/// sits inside `|` or `->` does not shrink it, and shows later as a contradiction under the
+/// configs it fails to exclude, which is the loud side. The space is never "the configs where
+/// everything is satisfiable".
+fn space(atoms: &Atoms, clauses: &[Clause]) -> Result<Vec<Assignment>, String> {
+    let names = config_atoms(atoms);
+    if names.is_empty() {
+        return Ok(vec![Assignment::new()]);
+    }
+    if names.len() > MAX_CONFIG_ATOMS {
+        return Err(format!(
+            "{} config atoms (params and groups) are more than the {MAX_CONFIG_ATOMS} that are enumerated",
+            names.len()
+        ));
+    }
+    let mut all = Vec::new();
+    for c in clauses {
+        conjuncts(&c.formula, &mut all);
+    }
+    let own: Vec<&Formula> = all
+        .into_iter()
+        .filter(|f| {
+            let a = atoms_of(f);
+            !a.is_empty() && a.iter().all(|n| names.contains(n))
+        })
+        .collect();
+    let n = names.len();
+    let mut out = Vec::new();
+    for bits in 0..(1u32 << n) {
+        let a: Assignment = names
+            .iter()
+            .enumerate()
+            .map(|(i, name)| (name.clone(), (bits >> (n - 1 - i)) & 1 == 1))
+            .collect();
+        let one_per_group = atoms
+            .groups
+            .iter()
+            .all(|g| g.iter().filter(|m| a.get(*m) == Some(&true)).count() == 1);
+        if one_per_group && own.iter().all(|f| eval(f, &a) == Ok(true)) {
+            out.push(a);
+        }
+    }
+    Ok(out)
+}
+
+fn atoms_of(f: &Formula) -> BTreeSet<String> {
+    atoms(f)
+}
+
+/// The configs of the params the clauses allow (see [`space`]); empty when there are none or
+/// when there are too many config atoms to list them.
+#[must_use]
+pub fn configs(atoms: &Atoms, clauses: &[Clause]) -> Vec<Assignment> {
+    space(atoms, clauses).unwrap_or_default()
+}
+
+/// One formula per group saying exactly one of its atoms is true.
+fn background(atoms: &Atoms) -> Vec<Formula> {
+    let atom = |n: &str| Formula::Atom(n.to_string());
+    let mut out = Vec::new();
+    for g in &atoms.groups {
+        let mut names: Vec<&String> = Vec::new();
+        for n in g {
+            if !names.contains(&n) {
+                names.push(n);
+            }
+        }
+        let mut parts: Vec<Formula> = Vec::new();
+        let some = names
+            .iter()
+            .map(|n| atom(n))
+            .reduce(|x, y| Formula::Or(Box::new(x), Box::new(y)));
+        parts.extend(some);
+        for (i, a) in names.iter().enumerate() {
+            for b in &names[i + 1..] {
+                parts.push(Formula::Not(Box::new(Formula::And(
+                    Box::new(atom(a)),
+                    Box::new(atom(b)),
+                ))));
+            }
+        }
+        if let Some(f) = parts
+            .into_iter()
+            .reduce(|x, y| Formula::And(Box::new(x), Box::new(y)))
+        {
+            out.push(f);
+        }
+    }
+    out
+}
+
+fn render_config(a: &Assignment) -> String {
+    if a.is_empty() {
+        return "no params".to_string();
+    }
+    a.iter()
+        .map(|(n, v)| format!("{n}={v}"))
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+fn quoted(names: &[String]) -> String {
+    names
+        .iter()
+        .map(|n| format!("`{n}`"))
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+/// Re-checks "`fs` has no model under `fixed`" by enumerating the free atoms. `None`: the
+/// enumeration found a model (the solver is wrong). `Some(suffix)`: nothing found; the suffix is
+/// empty, or says the check was too big to enumerate.
+fn unsat_confirmed(fs: &[Formula], fixed: &Assignment) -> Option<String> {
+    let mut names: BTreeSet<String> = BTreeSet::new();
+    for f in fs {
+        names.extend(atoms(f));
+    }
+    let free: Vec<String> = names
+        .into_iter()
+        .filter(|n| !fixed.contains_key(n))
+        .collect();
+    if free.len() > MAX_ENUM {
+        return Some(format!(
+            " (not confirmed by enumeration: {} free atoms)",
+            free.len()
+        ));
+    }
+    let mut a = fixed.clone();
+    for bits in 0..(1u32 << free.len()) {
+        for (i, n) in free.iter().enumerate() {
+            a.insert(n.clone(), (bits >> i) & 1 == 1);
+        }
+        if fs.iter().all(|f| eval(f, &a) == Ok(true)) {
+            return None;
+        }
+    }
+    Some(String::new())
+}
+
+fn clauses_of(cfg: &Value, key: &str) -> (Atoms, Vec<Clause>, Vec<Clause>) {
+    let atoms = declared(cfg);
+    let all = read_clauses(cfg).0;
+    let own = all.iter().filter(|c| c.category == key).cloned().collect();
+    (atoms, all, own)
+}
+
+/// Clauses that constrain nothing or can never hold: tautologies and unsatisfiable clauses,
+/// each judged alone, with the groups as background and no param fixed.
+#[must_use]
+pub fn non_vacuous(cfg: &Value, key: &str) -> Vec<String> {
+    let (atoms, _, own) = clauses_of(cfg, key);
+    let bg = background(&atoms);
+    let mut out = Vec::new();
+    for c in &own {
+        let rule = &c.rule;
+        let none = Assignment::new();
+        let mut neg = bg.clone();
+        neg.push(Formula::Not(Box::new(c.formula.clone())));
+        if solve(&neg, &none).is_none() {
+            match unsat_confirmed(&neg, &none) {
+                Some(s) => out.push(format!(
+                    "`{rule}`: the clause is a tautology (true in every world), so it constrains nothing{s}"
+                )),
+                None => out.push(format!(
+                    "solver disagrees with enumeration: the negation of `{rule}` has a model"
+                )),
+            }
+        }
+        let mut pos = bg.clone();
+        pos.push(c.formula.clone());
+        if solve(&pos, &none).is_none() {
+            match unsat_confirmed(&pos, &none) {
+                Some(s) => out.push(format!(
+                    "`{rule}`: the clause is unsatisfiable by itself (false in every world){s}"
+                )),
+                None => out.push(format!(
+                    "solver disagrees with enumeration: `{rule}` has a model"
+                )),
+            }
+        }
+    }
+    out
+}
+
+/// For every config, whether `rules` hold together; the contradictions found, grouped by the
+/// rules involved (in order of first appearance) with the configs they happen in.
+fn contradictions(rules: &[(String, Formula)], space: &[Assignment]) -> Vec<String> {
+    let formulas: Vec<Formula> = rules.iter().map(|(_, f)| f.clone()).collect();
+    let mut out = Vec::new();
+    let mut groups: Vec<(Vec<String>, Vec<String>, String)> = Vec::new();
+    for cfg in space {
+        let at = render_config(cfg);
+        if let Some(model) = solve(&formulas, cfg) {
+            for (n, f) in rules {
+                if eval(f, &model) != Ok(true) {
+                    out.push(format!(
+                        "solver model fails the evaluator for `{n}` (config {at})"
+                    ));
+                }
+            }
+            continue;
+        }
+        let Some(suffix) = unsat_confirmed(&formulas, cfg) else {
+            out.push(format!(
+                "solver disagrees with enumeration: the rules have a model (config {at})"
+            ));
+            continue;
+        };
+        let names: Vec<String> = conflict(rules, cfg).into_iter().map(String::from).collect();
+        if let Some(g) = groups.iter_mut().find(|g| g.0 == names) {
+            g.1.push(at);
+        } else {
+            groups.push((names, vec![at], suffix));
+        }
+    }
+    for (names, at, suffix) in groups {
+        out.push(format!(
+            "contradiction between {} (configs: {}){suffix}",
+            quoted(&names),
+            at.join("; ")
+        ));
+    }
+    out
+}
+
+fn named(clauses: &[Clause], with_category: bool) -> Vec<(String, Formula)> {
+    clauses
+        .iter()
+        .map(|c| {
+            let n = if with_category {
+                format!("{}/{}", c.category, c.rule)
+            } else {
+                c.rule.clone()
+            };
+            (n, c.formula.clone())
+        })
+        .collect()
+}
+
+/// The clauses of category `key` cannot all hold in some allowed config of the params.
+#[must_use]
+pub fn category_consistent(cfg: &Value, key: &str) -> Vec<String> {
+    let (atoms, all, own) = clauses_of(cfg, key);
+    if own.is_empty() {
+        return Vec::new();
+    }
+    match space(&atoms, &all) {
+        Err(e) => vec![format!("not checked: {e}")],
+        Ok(s) if s.is_empty() => vec![
+            "not checked: no config of the params is allowed (see union-consistent)".to_string(),
+        ],
+        Ok(s) => contradictions(&named(&own, false), &s),
+    }
+}
+
+/// All the clauses of every category cannot hold together in some allowed config; or no config
+/// is allowed at all. Errors only (see [`warnings`] for the rest).
+#[must_use]
+pub fn union_consistent(cfg: &Value) -> Vec<String> {
+    let atoms = declared(cfg);
+    let all = read_clauses(cfg).0;
+    if all.is_empty() {
+        return Vec::new();
+    }
+    let s = match space(&atoms, &all) {
+        Ok(s) => s,
+        Err(e) => return vec![format!("not checked: {e}")],
+    };
+    if !s.is_empty() {
+        return contradictions(&named(&all, true), &s);
+    }
+    // No config: find the clauses whose param-only conjuncts exclude every config.
+    let names = config_atoms(&atoms);
+    let mut own: Vec<(String, Formula)> = Vec::new();
+    for c in &all {
+        let mut cs = Vec::new();
+        conjuncts(&c.formula, &mut cs);
+        let mine = cs
+            .into_iter()
+            .filter(|f| {
+                let a = atoms_of(f);
+                !a.is_empty() && a.iter().all(|n| names.contains(n))
+            })
+            .cloned()
+            .reduce(|x, y| Formula::And(Box::new(x), Box::new(y)));
+        if let Some(f) = mine {
+            own.push((format!("{}/{}", c.category, c.rule), f));
+        }
+    }
+    let mut fs: Vec<Formula> = own.iter().map(|(_, f)| f.clone()).collect();
+    fs.extend(background(&atoms));
+    let none = Assignment::new();
+    let what = match conflict(&own, &none)
+        .into_iter()
+        .map(String::from)
+        .collect::<Vec<_>>()
+    {
+        v if v.is_empty() => "the atom groups and the clauses".to_string(),
+        v => format!("contradiction between {}", quoted(&v)),
+    };
+    let suffix = match unsat_confirmed(&fs, &none) {
+        Some(s) => s,
+        None => {
+            return vec![
+                "solver disagrees with enumeration: the params-only clauses have a model"
+                    .to_string(),
+            ]
+        }
+    };
+    vec![format!(
+        "no config of the params satisfies the clauses that only mention params: {what}{suffix}"
+    )]
+}
+
+/// How many rules have a loaded clause, out of all the rules of AGENTS.md.
+#[must_use]
+pub fn coverage(cfg: &Value) -> (usize, usize) {
+    (
+        read_clauses(cfg).0.len(),
+        crate::fantastic::rules(cfg).len(),
+    )
+}
+
+/// What is odd but not wrong, in a fixed order: coverage, stale clauses, params forced by the
+/// clauses, current params outside the allowed configs, unused atoms, and a union check that
+/// adds nothing over the category checks.
+#[must_use]
+pub fn warnings(cfg: &Value) -> Vec<String> {
+    let atoms = declared(cfg);
+    let all = read_clauses(cfg).0;
+    let mut out = Vec::new();
+    let (n, m) = coverage(cfg);
+    if n < m {
+        out.push(format!(
+            "formal coverage: {n} of {m} rules have a clause ({} are prose only)",
+            m - n
+        ));
+    }
+    for c in &all {
+        let text = crate::fantastic::get(cfg, c.category)
+            .rules
+            .into_iter()
+            .find(|r| r.name == c.rule)
+            .map(|r| r.text);
+        if let Some(t) = text {
+            let now = text_hash(t);
+            if now != c.text_hash {
+                out.push(format!(
+                    "{}.formal.`{}` [clause-stale]: the rule text changed since the clause was written (text_hash {}, now {now}); review the clause, then store the new hash",
+                    crate::fantastic::path_of(c.category),
+                    c.rule,
+                    c.text_hash
+                ));
+            }
+        }
+    }
+    let space = space(&atoms, &all).unwrap_or_default();
+    if !space.is_empty() {
+        for (a, path) in &atoms.params {
+            let first = space[0][a];
+            if space.iter().all(|c| c[a] == first) {
+                out.push(format!(
+                    "param atom `{a}` ({path}) is forced to {first} by the clauses: no allowed config sets it to {}",
+                    !first
+                ));
+            }
+        }
+        let mut now: Vec<(&String, bool)> = atoms
+            .params
+            .iter()
+            .filter_map(|(a, p)| {
+                crate::lookup(cfg, p)
+                    .and_then(Value::as_bool)
+                    .map(|v| (a, v))
+            })
+            .collect();
+        now.sort();
+        if !now.is_empty() && !space.iter().any(|c| now.iter().all(|(a, v)| c[*a] == *v)) {
+            let shown: Vec<String> = now.iter().map(|(a, v)| format!("{a}={v}")).collect();
+            out.push(format!(
+                "the params set now ({}) are outside the configs the clauses allow",
+                shown.join(", ")
+            ));
+        }
+    }
+    let used: BTreeSet<String> = all.iter().flat_map(|c| atoms_of(&c.formula)).collect();
+    for n in atoms.names.iter().filter(|n| !used.contains(*n)) {
+        out.push(format!(
+            "atom `{n}` is declared in {ATOMS_PATH} but no clause uses it"
+        ));
+    }
+    let categories: BTreeSet<&str> = all.iter().map(|c| c.category).collect();
+    if categories.len() >= 2
+        && union_consistent(cfg).is_empty()
+        && !union_adds_something(&atoms, &all)
+    {
+        out.push("union-consistent adds nothing beyond the category checks: no atom outside the params is shared by the clauses of two categories".to_string());
+    }
+    out
+}
+
+/// Whether some atom that is not a param atom (its group mates counted) appears in the clauses
+/// of two or more categories: then the union check can find what the category checks miss.
+fn union_adds_something(atoms: &Atoms, all: &[Clause]) -> bool {
+    let is_param = |n: &String| atoms.params.iter().any(|(a, _)| a == n);
+    let mut seen: BTreeMap<String, BTreeSet<&str>> = BTreeMap::new();
+    for c in all {
+        for n in atoms_of(&c.formula) {
+            let mut family = vec![n.clone()];
+            if let Some(g) = atoms.groups.iter().find(|g| g.contains(&n)) {
+                family.extend(g.iter().cloned());
+            }
+            for m in family {
+                if !is_param(&m) {
+                    seen.entry(m).or_default().insert(c.category);
+                }
+            }
+        }
+    }
+    seen.values().any(|cats| cats.len() >= 2)
 }
 
 #[cfg(test)]
@@ -1112,5 +1593,352 @@ mod tests {
         let cl = load_clauses(&cfg).unwrap();
         assert_eq!(cl.len(), 2);
         assert_ne!(cl[0].formula, cl[1].formula);
+    }
+
+    // ---------- checks over the clauses ----------
+
+    /// A brain with the given atoms (`master_arch` and `cycle_behavior` carry their param) and
+    /// the `(category, [(rule, formula)])` clauses, each with a placeholder hash.
+    fn world(atom_names: &[&str], formals: &[(&str, &[(&str, &str)])]) -> Value {
+        let list: Vec<Value> = atom_names
+            .iter()
+            .map(|n| {
+                let mut a = atom(n);
+                if matches!(*n, "master_arch" | "cycle_behavior") {
+                    a["param"] = json!(format!("config.{n}"));
+                }
+                a
+            })
+            .collect();
+        let mut cfg = brain(json!(list), json!({}));
+        cfg["config"]["cycle_behavior"] = json!(false);
+        for (cat, rules) in formals {
+            let map: serde_json::Map<String, Value> = rules
+                .iter()
+                .map(|(r, f)| ((*r).to_string(), entry(f)))
+                .collect();
+            cfg["primary"]["agents-md"][*cat]["formal"] = Value::Object(map);
+        }
+        cfg
+    }
+
+    fn category_errors(cfg: &Value) -> Vec<String> {
+        crate::fantastic::CATEGORIES
+            .iter()
+            .flat_map(|k| category_consistent(cfg, k))
+            .collect()
+    }
+
+    fn loaded(cfg: &Value) -> (Atoms, Vec<Clause>) {
+        (read_atoms(cfg).0, read_clauses(cfg).0)
+    }
+
+    #[test]
+    fn contradiction_names_both_rules() {
+        let cfg = world(
+            &["x"],
+            &[("static_rules", &[("Alpha", "x"), ("Beta", "!x")])],
+        );
+        let m = category_consistent(&cfg, "static_rules");
+        assert_eq!(m.len(), 1, "{m:?}");
+        assert!(m[0].contains("contradiction between"), "{m:?}");
+        assert!(m[0].contains("`Alpha`") && m[0].contains("`Beta`"), "{m:?}");
+    }
+
+    #[test]
+    fn contradiction_across_categories() {
+        let cfg = world(
+            &["x"],
+            &[
+                ("static_rules", &[("Alpha", "x")]),
+                ("preferences", &[("Pref", "!x")]),
+            ],
+        );
+        assert!(category_errors(&cfg).is_empty());
+        let u = union_consistent(&cfg);
+        assert_eq!(u.len(), 1, "{u:?}");
+        assert!(u[0].contains("`static_rules/Alpha`"), "{u:?}");
+        assert!(u[0].contains("`preferences/Pref`"), "{u:?}");
+    }
+
+    #[test]
+    fn tautology_is_flagged() {
+        let cfg = world(
+            &["a"],
+            &[("static_rules", &[("Alpha", "a | !a"), ("Beta", "true")])],
+        );
+        let m = non_vacuous(&cfg, "static_rules");
+        assert_eq!(m.len(), 2, "{m:?}");
+        assert!(m.iter().all(|x| x.contains("is a tautology")), "{m:?}");
+        assert!(m[0].contains("`Alpha`") && m[1].contains("`Beta`"), "{m:?}");
+    }
+
+    #[test]
+    fn unsat_clause_is_flagged() {
+        let cfg = world(
+            &["a"],
+            &[("static_rules", &[("Alpha", "a & !a"), ("Beta", "false")])],
+        );
+        let m = non_vacuous(&cfg, "static_rules");
+        assert_eq!(m.len(), 2, "{m:?}");
+        assert!(
+            m.iter().all(|x| x.contains("unsatisfiable by itself")),
+            "{m:?}"
+        );
+    }
+
+    #[test]
+    fn param_combo_excluded_by_clause() {
+        let cfg = world(
+            &["cycle_behavior", "master_arch", "y"],
+            &[(
+                "static_rules",
+                &[("Alpha", "(cycle_behavior -> master_arch) & y")],
+            )],
+        );
+        let (at, cl) = loaded(&cfg);
+        let want: Vec<Assignment> = [(false, false), (false, true), (true, true)]
+            .iter()
+            .map(|(c, m)| asg(&[("cycle_behavior", *c), ("master_arch", *m)]))
+            .collect();
+        assert_eq!(configs(&at, &cl), want);
+        assert!(union_consistent(&cfg).is_empty());
+        assert!(category_errors(&cfg).is_empty());
+    }
+
+    #[test]
+    fn contradiction_under_one_param_value_is_not_excluded() {
+        let cfg = world(
+            &["master_arch", "x"],
+            &[(
+                "static_rules",
+                &[("Alpha", "master_arch -> x"), ("Beta", "!x")],
+            )],
+        );
+        let (at, cl) = loaded(&cfg);
+        assert_eq!(configs(&at, &cl).len(), 2);
+        let m = category_consistent(&cfg, "static_rules");
+        assert_eq!(m.len(), 1, "{m:?}");
+        assert!(m[0].contains("`Alpha`") && m[0].contains("`Beta`"), "{m:?}");
+        assert!(m[0].contains("master_arch=true"), "{m:?}");
+        assert!(!m[0].contains("master_arch=false"), "{m:?}");
+    }
+
+    #[test]
+    fn empty_config_space_is_an_error() {
+        let cfg = world(
+            &["master_arch"],
+            &[(
+                "static_rules",
+                &[("Alpha", "master_arch"), ("Beta", "!master_arch")],
+            )],
+        );
+        let u = union_consistent(&cfg);
+        assert_eq!(u.len(), 1, "{u:?}");
+        assert!(u[0].contains("no config"), "{u:?}");
+        assert!(u[0].contains("static_rules/Alpha"), "{u:?}");
+        assert!(u[0].contains("static_rules/Beta"), "{u:?}");
+        let c = category_consistent(&cfg, "static_rules");
+        assert_eq!(c.len(), 1, "{c:?}");
+        assert!(c[0].contains("not checked"), "{c:?}");
+    }
+
+    #[test]
+    fn no_clauses_is_ok() {
+        let cfg = world(&[], &[]);
+        for k in crate::fantastic::CATEGORIES {
+            assert!(wellformed(&cfg, k).is_empty());
+            assert!(non_vacuous(&cfg, k).is_empty());
+            assert!(category_consistent(&cfg, k).is_empty());
+        }
+        assert!(atom_errors(&cfg).is_empty());
+        assert!(union_consistent(&cfg).is_empty());
+        assert_eq!(coverage(&cfg), (0, 6));
+        let w = warnings(&cfg);
+        assert!(
+            w.iter()
+                .any(|x| x == "formal coverage: 0 of 6 rules have a clause (6 are prose only)"),
+            "{w:?}"
+        );
+        assert!(
+            w.iter()
+                .all(|x| !x.contains("union-consistent adds nothing")),
+            "{w:?}"
+        );
+    }
+
+    #[test]
+    fn too_many_config_atoms_is_not_checked() {
+        let n = MAX_CONFIG_ATOMS + 1;
+        let names: Vec<String> = (0..n).map(|i| format!("p{i:02}")).collect();
+        let list: Vec<Value> = names
+            .iter()
+            .map(|a| {
+                let mut v = atom(a);
+                v["param"] = json!(format!("config.{a}"));
+                v
+            })
+            .collect();
+        let mut cfg = brain(json!(list), json!({"Alpha": entry("p00 | p01")}));
+        cfg["primary"]["agents-md"]["static_premises"]["formal"] =
+            json!({"Alpha": entry("p02 | !p03")});
+        for a in &names {
+            cfg["config"][a] = json!(true);
+        }
+        let (at, cl) = loaded(&cfg);
+        assert!(configs(&at, &cl).is_empty());
+        let c = category_consistent(&cfg, "static_rules");
+        assert_eq!(c.len(), 1, "{c:?}");
+        assert!(c[0].contains("not checked"), "{c:?}");
+        let u = union_consistent(&cfg);
+        assert_eq!(u.len(), 1, "{u:?}");
+        assert!(u[0].contains("not checked"), "{u:?}");
+    }
+
+    #[test]
+    fn params_outside_configs_warns() {
+        let mut cfg = world(
+            &["cycle_behavior", "master_arch"],
+            &[(
+                "static_rules",
+                &[("Alpha", "cycle_behavior -> master_arch")],
+            )],
+        );
+        cfg["config"]["cycle_behavior"] = json!(true);
+        cfg["config"]["master_arch"] = json!(false);
+        let w = warnings(&cfg);
+        let out: Vec<&String> = w
+            .iter()
+            .filter(|x| x.contains("outside the configs"))
+            .collect();
+        assert_eq!(out.len(), 1, "{w:?}");
+        assert!(
+            out[0].contains("cycle_behavior=true") && out[0].contains("master_arch=false"),
+            "{w:?}"
+        );
+    }
+
+    #[test]
+    fn orphan_message_text() {
+        let mut cfg = brain(json!([atom("a")]), json!({}));
+        cfg["primary"]["agents-md"]["static_premises"]["formal"] = json!({"Beta": entry("a")});
+        let e = load_clauses(&cfg).unwrap_err().join("\n");
+        assert!(e.contains("orphan clause"), "{e}");
+        assert!(e.contains("it is a rule of static_rules"), "{e}");
+    }
+
+    #[test]
+    fn forced_param_atom_warns() {
+        let cfg = world(
+            &["master_arch", "x"],
+            &[("static_rules", &[("Alpha", "master_arch"), ("Beta", "!x")])],
+        );
+        let w = warnings(&cfg);
+        let forced: Vec<&String> = w.iter().filter(|x| x.contains("forced to")).collect();
+        assert_eq!(forced.len(), 1, "{w:?}");
+        assert!(forced[0].contains("master_arch") && forced[0].contains("forced to true"));
+        assert!(w.iter().all(|x| !x.contains("`x`")), "{w:?}");
+    }
+
+    #[test]
+    fn union_trivial_is_said() {
+        let said = |cfg: &Value| {
+            warnings(cfg)
+                .iter()
+                .any(|x| x.contains("union-consistent adds nothing"))
+        };
+        let apart = world(
+            &["a", "b"],
+            &[
+                ("static_rules", &[("Alpha", "a")]),
+                ("preferences", &[("Pref", "b")]),
+            ],
+        );
+        assert!(said(&apart));
+        let shared = world(
+            &["a", "b"],
+            &[
+                ("static_rules", &[("Alpha", "a")]),
+                ("preferences", &[("Pref", "a | b")]),
+            ],
+        );
+        assert!(!said(&shared));
+    }
+
+    #[test]
+    fn stale_clause_warns() {
+        let mut cfg = world(
+            &["a"],
+            &[("static_rules", &[("Alpha", "a"), ("Beta", "a")])],
+        );
+        cfg["primary"]["agents-md"]["static_rules"]["formal"]["Alpha"]["text_hash"] =
+            json!(text_hash("Alpha: first rule. More."));
+        let w = warnings(&cfg);
+        let stale: Vec<&String> = w.iter().filter(|x| x.contains("[clause-stale]")).collect();
+        assert_eq!(stale.len(), 1, "{w:?}");
+        assert!(stale[0].contains("`Beta`"), "{w:?}");
+    }
+
+    #[test]
+    fn every_load_error_is_reported_once() {
+        let mut cfg = world(
+            &["a", "a", "Bad"],
+            &[(
+                "static_rules",
+                &[("Alpha", "a & zed"), ("Beta", "a ->"), ("Nope", "a")],
+            )],
+        );
+        cfg["primary"]["agents-md"]["preferences"]["formal"] = json!({"Alpha": entry("a")});
+        let mut got: Vec<String> = crate::fantastic::CATEGORIES
+            .iter()
+            .flat_map(|k| wellformed(&cfg, k))
+            .chain(atom_errors(&cfg))
+            .collect();
+        let mut want = read_clauses(&cfg).1;
+        assert!(want.len() >= 5, "{want:?}");
+        got.sort();
+        want.sort();
+        assert_eq!(got, want);
+    }
+
+    #[test]
+    fn unused_atom_warns() {
+        let cfg = world(&["a", "b"], &[("static_rules", &[("Alpha", "a")])]);
+        let w = warnings(&cfg);
+        assert!(
+            w.iter()
+                .any(|x| x
+                    == "atom `b` is declared in primary.agents-md.atoms but no clause uses it"),
+            "{w:?}"
+        );
+        assert!(w.iter().all(|x| !x.contains("atom `a`")), "{w:?}");
+    }
+
+    #[test]
+    fn reports_are_deterministic() {
+        let cfg = world(
+            &["cycle_behavior", "master_arch", "x", "y"],
+            &[
+                (
+                    "static_rules",
+                    &[("Alpha", "master_arch -> x"), ("Beta", "!x | y")],
+                ),
+                ("preferences", &[("Pref", "master_arch & !y")]),
+            ],
+        );
+        let run = |c: &Value| {
+            let mut out = warnings(c);
+            out.extend(union_consistent(c));
+            out.extend(category_errors(c));
+            out.extend(
+                crate::fantastic::CATEGORIES
+                    .iter()
+                    .flat_map(|k| non_vacuous(c, k)),
+            );
+            out
+        };
+        let first = run(&cfg);
+        assert!(!first.is_empty());
+        assert_eq!(first, run(&cfg));
     }
 }

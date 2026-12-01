@@ -5,6 +5,9 @@ What happened in each commit, merge and branch of this repo, newest first, as `t
 
 | Date | Branch | Commit | Change |
 |---|---|---|---|
+| 2026-12-02 | develop | `2b3840d` | fix(formal): solve decides fixed atoms before the greedy search; splr debug assertions off; log the bug and the splr defects. |
+| 2026-12-02 | main | `161516a` | merge(main): Fast-forward merge of develop. |
+| 2026-12-02 | develop | `161516a` | feat(formal): Formal clauses and atoms for six rules with their loaders; pla-audit and pla-lint skip git-ignored files in links-only folders; .claude/settings.local.json ignored. |
 | 2026-12-01 | main | `787c0aa` | merge(main): Fast-forward merge of develop. |
 | 2026-12-01 | develop | `787c0aa` | docs(guides): Verification guide (L0-L9, tools, method) with its PDF; pdf.rs renders tables; splr replaces varisat in plalast::formal; log 16610dd. |
 | 2026-12-01 | main | `16610dd` | merge(main): Fast-forward merge of develop. |

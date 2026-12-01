@@ -53,21 +53,6 @@ fn real_brain_clauses_load() {
             ("dynamic_premises", "Master architecture"),
         ]
     );
-    for c in &clauses {
-        let text = plalast::fantastic::get(&cfg, c.category)
-            .rules
-            .into_iter()
-            .find(|r| r.name == c.rule)
-            .unwrap()
-            .text;
-        eprintln!(
-            "{} / {}: stored {} computed {}",
-            c.category,
-            c.rule,
-            c.text_hash,
-            plalast::formal::text_hash(text)
-        );
-    }
 }
 
 #[test]
@@ -84,4 +69,49 @@ fn real_brain_atoms_load() {
         );
     }
     assert!(atoms.groups.is_empty());
+}
+
+#[test]
+fn real_brain_union_is_consistent() {
+    let cfg = load(Path::new(env!("CARGO_MANIFEST_DIR"))).unwrap();
+    assert_eq!(
+        plalast::formal::union_consistent(&cfg),
+        Vec::<String>::new()
+    );
+}
+
+#[test]
+fn real_brain_configs() {
+    let cfg = load(Path::new(env!("CARGO_MANIFEST_DIR"))).unwrap();
+    let atoms = plalast::formal::load_atoms(&cfg).unwrap();
+    let clauses = plalast::formal::load_clauses(&cfg).unwrap();
+    let want: Vec<plalast::formal::Assignment> = [(false, false), (false, true), (true, true)]
+        .iter()
+        .map(|(c, m)| {
+            [
+                ("cycle_behavior".to_string(), *c),
+                ("master_arch".to_string(), *m),
+            ]
+            .into_iter()
+            .collect()
+        })
+        .collect();
+    assert_eq!(plalast::formal::configs(&atoms, &clauses), want);
+}
+
+#[test]
+fn real_brain_warnings() {
+    let cfg = load(Path::new(env!("CARGO_MANIFEST_DIR"))).unwrap();
+    let total = plalast::fantastic::rules(&cfg).len();
+    let w = plalast::formal::warnings(&cfg);
+    let all = w.join("\n");
+    assert!(
+        w.iter()
+            .any(|x| x.starts_with(&format!("formal coverage: 6 of {total} rules"))),
+        "{all}"
+    );
+    assert!(all.contains("union-consistent adds nothing"), "{all}");
+    for bad in ["is forced to", "are outside", "no clause uses it"] {
+        assert!(!all.contains(bad), "{bad}: {all}");
+    }
 }

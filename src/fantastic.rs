@@ -145,14 +145,32 @@ pub fn unknown_kinds(cfg: &Value) -> Vec<(&'static str, String)> {
 /// A check of one category: its failures, as messages (empty when it passes).
 pub type Check = fn(&Value, &Fantastic) -> Vec<String>;
 
-/// The battery of checks every category goes through, by name. Add a check here and every
-/// category runs it (in `pla-lint memory` and in `tests/fantastic.rs`).
-pub const CHECKS: [(&str, Check); 4] = [
+/// The battery of checks every category goes through, by name: the four about the text of its
+/// rules and, on its formal clauses (`crate::formal`), that they are well formed, that none is
+/// a tautology or unsatisfiable alone, and that they hold together in every allowed config of
+/// the params. Add a check here and every category runs it (in `pla-lint memory` and in
+/// `tests/fantastic.rs`).
+pub const CHECKS: [(&str, Check); 7] = [
     ("one-kind", one_kind),
     ("unique-names", unique_names),
     ("solves-a-problem", solves_a_problem),
     ("rendered", rendered),
+    ("clause-wellformed", clause_wellformed),
+    ("clause-non-vacuous", clause_non_vacuous),
+    ("category-consistent", category_consistent),
 ];
+
+fn clause_wellformed(cfg: &Value, f: &Fantastic) -> Vec<String> {
+    crate::formal::wellformed(cfg, f.key)
+}
+
+fn clause_non_vacuous(cfg: &Value, f: &Fantastic) -> Vec<String> {
+    crate::formal::non_vacuous(cfg, f.key)
+}
+
+fn category_consistent(cfg: &Value, f: &Fantastic) -> Vec<String> {
+    crate::formal::category_consistent(cfg, f.key)
+}
 
 /// Runs every check on every category: `(category key, check name, message)` per failure.
 #[must_use]

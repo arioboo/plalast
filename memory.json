@@ -1266,7 +1266,7 @@
         "date": "2026-11-28",
         "level": "issue",
         "where": "plalast::fantastic::CHECKS",
-        "descr": "The battery of tests for the 4 fantásticos has only its first checks (one kind, unique names, solves a problem, rendered); the rest are still to be defined.",
+        "descr": "The battery of tests for the 4 fantásticos has 7 checks (one kind, unique names, solves a problem, rendered, and the formal ones: clause well formed, clause non vacuous, category consistent); the rest are still to be defined.",
         "status": "open"
       },
       {
@@ -1308,8 +1308,8 @@
         "date": "2026-12-02",
         "level": "error",
         "where": "src/formal.rs (`formal::solve`)",
-        "descr": "Fixed atoms that sort after free atoms were ignored during the greedy search, so a satisfiable input returned no model (e.g. `!z -> a` with `z` false; the Master architecture clause with `master_arch` false). Being fixed in Task 0.",
-        "status": "open"
+        "descr": "Fixed atoms that sort after free atoms were ignored during the greedy search, so a satisfiable input returned no model (e.g. `!z -> a` with `z` false; the Master architecture clause with `master_arch` false). Fixed in 2b3840d.",
+        "status": "closed"
       },
       {
         "date": "2026-12-02",
@@ -1795,6 +1795,27 @@
         "commit": "787c0aa",
         "change": "merge(main)",
         "descr": "Fast-forward merge of develop."
+      },
+      {
+        "date": "2026-12-02",
+        "branch": "develop",
+        "commit": "161516a",
+        "change": "feat(formal)",
+        "descr": "Formal clauses and atoms for six rules with their loaders; pla-audit and pla-lint skip git-ignored files in links-only folders; .claude/settings.local.json ignored."
+      },
+      {
+        "date": "2026-12-02",
+        "branch": "main",
+        "commit": "161516a",
+        "change": "merge(main)",
+        "descr": "Fast-forward merge of develop."
+      },
+      {
+        "date": "2026-12-02",
+        "branch": "develop",
+        "commit": "2b3840d",
+        "change": "fix(formal)",
+        "descr": "solve decides fixed atoms before the greedy search; splr debug assertions off; log the bug and the splr defects."
       }
     ],
     "index": {

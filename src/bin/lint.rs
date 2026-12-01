@@ -542,10 +542,14 @@ fn lint_fantastic(cfg: &Value, f: &mut Findings) {
     for (key, check, msg) in plalast::fantastic::check(cfg) {
         f.error(M, format!("primary.agents-md.{key} [{check}]: {msg}"));
     }
-    if let Err(errs) = plalast::formal::load_clauses(cfg) {
-        for e in errs {
-            f.error(M, format!("primary.agents-md [clause-load]: {e}"));
-        }
+    for e in plalast::formal::atom_errors(cfg) {
+        f.error(M, format!("primary.agents-md [clause-atoms]: {e}"));
+    }
+    for e in plalast::formal::union_consistent(cfg) {
+        f.error(M, format!("primary.agents-md [union-consistent]: {e}"));
+    }
+    for w in plalast::formal::warnings(cfg) {
+        f.warn(M, format!("primary.agents-md [formal]: {w}"));
     }
 }
 
