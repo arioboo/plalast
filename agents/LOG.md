@@ -5,6 +5,9 @@ Warnings, errors and issues found in this repo, newest first, with their status.
 
 | Date | Level | Where | Status | Description |
 |---|---|---|---|---|
+| 2026-12-02 | warning | `src/formal.rs (splr 0.19)` | open | With its eliminator off, splr answered unsatisfiable to a satisfiable 18-variable clause set. The eliminator stays on, and every unsatisfiable answer is confirmed by enumeration before it becomes an error. |
+| 2026-12-02 | issue | `Cargo.toml (splr 0.19)` | open | splr debug assertions fail in its eliminator on valid clause sets; mitigated with debug-assertions off for the splr package. Dependency risk: replace splr if the cross-checks disagree. |
+| 2026-12-02 | error | `src/formal.rs (`formal::solve`)` | open | Fixed atoms that sort after free atoms were ignored during the greedy search, so a satisfiable input returned no model (e.g. `!z -> a` with `z` false; the Master architecture clause with `master_arch` false). Being fixed in Task 0. |
 | 2026-12-01 | issue | `agents/subagents` | open | `agents/subagents` and the Master architecture premise describe each role in several places (premise, front matter description, body, structure table); trim the premise to the cycle and the hand-off rule over time. |
 | 2026-12-01 | issue | `agents/lean/` | open | No Lean project yet, so the Lean duties cannot run. |
 | 2026-12-01 | warning | `src/formal.rs` | open | No Verus proof yet; only unit and logic tests (Verification premise). |

@@ -275,6 +275,7 @@ impl Encoder {
     fn sat(&self, fixed: &[Lit]) -> bool {
         let mut cnf = self.clauses.clone();
         cnf.extend(fixed.iter().map(|l| vec![*l]));
+        // Keep `enable_eliminator` on (the default): with it off splr returns a wrong UNSAT.
         let config = Config {
             quiet_mode: true,
             ..Config::default()
@@ -317,32 +318,26 @@ pub fn solve(fs: &[Formula], fixed: &Assignment) -> Option<Assignment> {
         let root = enc.encode(f);
         enc.clause(&[root]);
     }
+    // Every fixed literal goes in first, so the greedy choice of the free atoms sees all of them.
     let mut decided: Vec<Lit> = Vec::new();
-    for n in &names {
+    for (n, v) in fixed {
         let l = enc.vars[n];
-        let want = match fixed.get(n) {
-            Some(true) => l,
-            Some(false) => -l,
-            None => -l,
-        };
-        decided.push(want);
-        if !enc.sat(&decided) {
-            if fixed.contains_key(n) {
-                return None;
-            }
-            *decided.last_mut()? = l;
-        }
+        decided.push(if *v { l } else { -l });
     }
     if !enc.sat(&decided) {
         return None;
     }
-    Some(
-        names
-            .iter()
-            .zip(&decided)
-            .map(|(n, l)| (n.clone(), *l > 0))
-            .collect(),
-    )
+    let mut model: Assignment = fixed.clone();
+    for n in names.iter().filter(|n| !fixed.contains_key(*n)) {
+        let l = enc.vars[n];
+        decided.push(-l);
+        let value = enc.sat(&decided);
+        if !value {
+            *decided.last_mut()? = l;
+        }
+        model.insert(n.clone(), !value);
+    }
+    Some(model)
 }
 
 /// The names of a minimal set of `rules` that cannot hold together under `fixed` (deletion-based:
@@ -802,6 +797,102 @@ mod tests {
             assert!(solve(&rest, &none).is_some(), "without {skip}");
         }
         assert!(conflict(&rules[..2], &none).is_empty());
+    }
+
+    #[test]
+    fn solve_respects_fixed_after_free_atoms() {
+        let got = solve(&fs(&["!z -> a"]), &asg(&[("z", false)]));
+        assert_eq!(got, Some(asg(&[("a", true), ("z", false)])));
+    }
+
+    #[test]
+    fn solve_fixed_alone_unsat() {
+        assert!(solve(&fs(&["a"]), &asg(&[("a", false), ("b", true)])).is_none());
+    }
+
+    /// A tiny deterministic generator (an LCG), so the test needs no dependency.
+    struct Lcg(u64);
+
+    impl Lcg {
+        fn next(&mut self, n: u64) -> u64 {
+            self.0 = self
+                .0
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1_442_695_040_888_963_407);
+            (self.0 >> 33) % n
+        }
+    }
+
+    fn random_formula(g: &mut Lcg, names: &[String], depth: u32) -> Formula {
+        if depth == 0 || g.next(4) == 0 {
+            return if g.next(12) == 0 {
+                Formula::Const(g.next(2) == 1)
+            } else {
+                Formula::Atom(names[g.next(names.len() as u64) as usize].clone())
+            };
+        }
+        let sub = |g: &mut Lcg| Box::new(random_formula(g, names, depth - 1));
+        match g.next(5) {
+            0 => Formula::Not(sub(g)),
+            1 => Formula::And(sub(g), sub(g)),
+            2 => Formula::Or(sub(g), sub(g)),
+            3 => Formula::Implies(sub(g), sub(g)),
+            _ => Formula::Iff(sub(g), sub(g)),
+        }
+    }
+
+    #[test]
+    fn solve_matches_enumeration() {
+        let mut g = Lcg(0x5eed);
+        for case in 0..200 {
+            let n = 3 + g.next(6) as usize;
+            let names: Vec<String> = (0..n).map(|i| format!("v{i}")).collect();
+            let formulas: Vec<Formula> = (0..1 + g.next(3))
+                .map(|_| random_formula(&mut g, &names, 3))
+                .collect();
+            let mut fixed = Assignment::new();
+            for nm in &names {
+                if g.next(3) == 0 {
+                    fixed.insert(nm.clone(), g.next(2) == 1);
+                }
+            }
+            // Brute force: names are already in order; the first hit in numeric order with the
+            // first atom as the most significant bit is the lexicographically smallest.
+            let mut expected = None;
+            for bits in 0..1u32 << n {
+                let m: Assignment = names
+                    .iter()
+                    .enumerate()
+                    .map(|(i, nm)| (nm.clone(), bits >> (n - 1 - i) & 1 == 1))
+                    .collect();
+                let ok = fixed.iter().all(|(k, v)| m[k] == *v)
+                    && formulas.iter().all(|f| eval(f, &m) == Ok(true));
+                if ok {
+                    expected = Some(m);
+                    break;
+                }
+            }
+            let got = solve(&formulas, &fixed);
+            // `solve` only knows the atoms that occur; the others are absent from its model.
+            let got = got.map(|m| {
+                names
+                    .iter()
+                    .map(|nm| (nm.clone(), m.get(nm).copied().unwrap_or(false)))
+                    .collect::<Assignment>()
+            });
+            assert_eq!(got, expected, "case {case}: {formulas:?} fixed {fixed:?}");
+        }
+    }
+
+    #[test]
+    fn negated_master_arch_clause_has_a_model() {
+        let src = "(master_arch -> orchestrator_delegates) & (!master_arch -> main_does_tasks) & !(orchestrator_delegates & main_does_tasks) & (cycle_behavior -> master_arch) & (master_arch & main_uses_git -> user_asked_git) & !subagent_uses_git";
+        let f = parse(src).unwrap();
+        let negated = Formula::Not(Box::new(f.clone()));
+        let m = solve(std::slice::from_ref(&negated), &Assignment::new()).unwrap();
+        assert_eq!(eval(&negated, &m), Ok(true));
+        let m = solve(std::slice::from_ref(&f), &asg(&[("master_arch", false)])).unwrap();
+        assert_eq!(eval(&f, &m), Ok(true));
     }
 
     // ---------- clauses and atoms in the memory ----------

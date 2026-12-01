@@ -16,6 +16,10 @@ serde_norway = "0.9"
 # Pinned to the version of the installed Verus release (`verus --version`).
 vstd = "=0.0.0-2026-11-22-0344"
 
+# splr 0.19 has a debug_assert in its eliminator that panics on valid CNFs (processor/simplify.rs:333).
+[profile.dev.package.splr]
+debug-assertions = false
+
 # `cargo verus verify` checks the `verus!` code of this crate.
 [package.metadata.verus]
 verify = true
