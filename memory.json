@@ -13,6 +13,7 @@
         "agents"
       ],
       "on_demand": "agents",
+      "lean": "agents/lean",
       "modules": {
         "skills": {
           "dir": "agents/skills",
@@ -197,6 +198,42 @@
         "path_ref": "config.paths.modules.connectors.dir",
         "type": "dir",
         "gitkeep": true
+      },
+      {
+        "path_ref": "config.paths.lean",
+        "type": "dir"
+      },
+      {
+        "path": "agents/lean/lakefile.toml",
+        "type": "file",
+        "build": null
+      },
+      {
+        "path": "agents/lean/lean-toolchain",
+        "type": "file",
+        "build": null
+      },
+      {
+        "path": "agents/lean/Plalast.lean",
+        "type": "file",
+        "build": null
+      },
+      {
+        "path": "agents/lean/Plalast/",
+        "type": "dir"
+      },
+      {
+        "path": "agents/lean/Plalast/Clauses.lean",
+        "type": "file",
+        "build": "lean_clauses"
+      },
+      {
+        "path": "agents/lean/.lake/",
+        "type": "ignored"
+      },
+      {
+        "path": "agents/lean/lake-manifest.json",
+        "type": "ignored"
       },
       {
         "path": ".claude/",
@@ -1007,7 +1044,7 @@
           "Better deterministic and explained than interpreted: prefer a rule that a tool checks the same way every time, with its reason written next to it, over one that depends on how someone reads a text. When a rule can be a check, make it one: rules that must never bend (generated files, docs in sync with the brain) are hooks or checks, not just instructions; when a rule cannot be a check, explain it well enough to follow it without guessing.",
           "Rust-only: Rust for backend and scripts. TypeScript occasionally (web pages and user interfaces). Rust and C/C++ tools allowed. Something done in another language (a Python prototype, a one-off script) is ported to Rust before it stays in the repo.",
           "Pure calculator: use it to isolate calculation. `plalast::calc` (the library, `src/calc.rs`) and `pla-calc <expression>` (the command) evaluate arithmetic exactly, as fractions, with no side effects: `+ - * /`, integer `^`, parentheses and decimals; division by zero and overflow are errors, never a wrong number. Do not compute numbers in your head or in a free-form script: use its exact result.",
-          "Verification (precarious, growing): `pla-verify` checks a change at several levels: `consistency` (the repo agrees with the brain: `pla-build --check`, `pla-lint memory modules`), `logic` (`pla-lint rust`, that is fmt and clippy, then the logic tests: `cargo test`, with `tests/logic.rs` checking at run time the contracts that `src/verified.rs` proves), `formal` (`cargo verus verify`, skipped with a warning where Verus is not installed) and a last human level (it lists the changed files to review). There are still few proofs and few logic tests. Run it before every commit and say what each level said; a skipped level is said, never hidden. A new pure function with a clear contract goes in `src/verified.rs` with `requires`/`ensures` and gets a logic test in `tests/logic.rs` for the same contract; when a test or a proof fails, fix the code or the contract, never weaken the check."
+          "Verification (precarious, growing): `pla-verify` checks a change at several levels: `consistency` (the repo agrees with the brain: `pla-build --check`, `pla-lint memory modules`), `logic` (`pla-lint rust`, that is fmt and clippy, then the logic tests: `cargo test`, with `tests/logic.rs` checking at run time the contracts that `src/verified.rs` proves), `formal` (`cargo verus verify`, skipped with a warning where Verus is not installed; then `lake build` in `agents/lean/`, skipped with a warning without lake; then the star ladder per rule, computed every run and never stored) and a last human level (it lists the changed files to review). There are still few proofs and few logic tests. Run it before every commit and say what each level said; a skipped level is said, never hidden. A new pure function with a clear contract goes in `src/verified.rs` with `requires`/`ensures` and gets a logic test in `tests/logic.rs` for the same contract; when a test or a proof fails, fix the code or the contract, never weaken the check."
         ],
         "formal": {
           "Master architecture": {
@@ -1200,8 +1237,8 @@
       },
       {
         "cmd": "`cargo run --release --bin pla-verify -- [consistency] [logic] [formal]`",
-        "summary": "verify a change at several levels: consistency with the brain, logic tests and formal proofs (Verus), then a human review",
-        "detail": "Runs the levels of the Verification premise, reports each one and ends by listing the changed files for the human review. Pass `consistency`, `logic` or `formal` to run only some levels."
+        "summary": "verify a change at several levels: consistency with the brain, logic tests and formal proofs (Verus, Lean), then a human review",
+        "detail": "Runs the levels of the Verification premise, reports each one and ends by listing the changed files for the human review. The formal level runs `cargo verus verify`, then `lake build` in `agents/lean/` (skipped with a warning without lake), then prints the star ladder of each rule (1 declared, 2 formalized, 3 consistent in its category, 4 consistent with all, 5 certified by Lean). Pass `consistency`, `logic` or `formal` to run only some levels."
       },
       {
         "cmd": "`cargo run --release --bin pla-calc -- <expression>`",
@@ -1295,7 +1332,7 @@
         "level": "issue",
         "where": "agents/lean/",
         "descr": "No Lean project yet, so the Lean duties cannot run.",
-        "status": "open"
+        "status": "closed"
       },
       {
         "date": "2026-12-01",
@@ -1323,6 +1360,34 @@
         "level": "warning",
         "where": "src/formal.rs (splr 0.19)",
         "descr": "With its eliminator off, splr answered unsatisfiable to a satisfiable 18-variable clause set. The eliminator stays on, and every unsatisfiable answer is confirmed by enumeration before it becomes an error.",
+        "status": "open"
+      },
+      {
+        "date": "2026-12-09",
+        "level": "warning",
+        "where": "src/formal.rs",
+        "descr": "Contradictions are not certified in Lean (no DRAT/LRAT certificate): they rest on splr and a confirmation by enumeration up to 20 free atoms.",
+        "status": "open"
+      },
+      {
+        "date": "2026-12-09",
+        "level": "warning",
+        "where": "src/formal.rs",
+        "descr": "Lean certifies witnesses only for the configs Rust lists (`formal::configs`); later: for every param, allowed implies the clauses, with decide.",
+        "status": "open"
+      },
+      {
+        "date": "2026-12-09",
+        "level": "issue",
+        "where": "agents/guides/lean.md",
+        "descr": "The install section describes elan, but this machine uses the NixOS system Lean (declared in the system flake).",
+        "status": "open"
+      },
+      {
+        "date": "2026-12-09",
+        "level": "warning",
+        "where": "pla-audit deps",
+        "descr": "cargo-audit is not installed, so the dependency check is skipped.",
         "status": "open"
       }
     ],
@@ -1816,6 +1881,20 @@
         "commit": "2b3840d",
         "change": "fix(formal)",
         "descr": "solve decides fixed atoms before the greedy search; splr debug assertions off; log the bug and the splr defects."
+      },
+      {
+        "date": "2026-12-02",
+        "branch": "develop",
+        "commit": "2f0b64a",
+        "change": "feat(formal)",
+        "descr": "Check formal clauses with SAT: non-vacuity, category and union consistency (Task 4)."
+      },
+      {
+        "date": "2026-12-02",
+        "branch": "main",
+        "commit": "2f0b64a",
+        "change": "merge(main)",
+        "descr": "Fast-forward merge of develop."
       }
     ],
     "index": {
@@ -2110,7 +2189,7 @@
           "descr_-": "Not the hook scripts (they live in `agents/hooks/`), not git settings of the machine."
         },
         "config.paths": {
-          "descr_+": "Every path the tools use: `docs`, `on_demand` and `modules`.",
+          "descr_+": "Every path the tools use: `docs`, `on_demand`, `lean` and `modules`.",
           "descr_-": "Not file contents, not the structure of the repo (`config.structure`)."
         },
         "config.paths.docs": {
@@ -2120,6 +2199,10 @@
         "config.paths.on_demand": {
           "descr_+": "Folder where `on_demand` sections are written as `<id>.md` and `on_demand` modes as `mode-<name>.md`.",
           "descr_-": "Not where hand-written modules go (`config.paths.modules`)."
+        },
+        "config.paths.lean": {
+          "descr_+": "Folder of the Lean 4 project (`lakefile.toml`, `lean-toolchain`, `Plalast.lean` and the generated `Plalast/Clauses.lean`) that certifies the formal clauses with `lake build`.",
+          "descr_-": "Not the Lean installation, not the guide (`agents/guides/lean.md`)."
         },
         "config.paths.modules": {
           "descr_+": "Per module kind (skills, agents, rules, connectors, guides): `dir` (where its modules are written) and `links` (provider -> folder that gets one symlink per module). Per external module of `primary.modules` (such as `agent_zettelkasten`): its path, relative to `modules/` (or to the folder of a structure symlink whose `target_ref` points at it). Keep it relative: an absolute path leaks your home folder. It depends on where the repo and the module sit on the machine, so a machine with another layout changes the value.",
@@ -2355,14 +2438,14 @@
       },
       "src/": {
         "description": "Hand-edited Rust code.",
-        "table": "Rust code: `lib.rs` (shared memory access and checks), `calc.rs` (the pure calculator), `formal.rs` (propositional formulas: parser, evaluator, SAT solve and minimal conflict), `fantastic.rs` (the 4 fantásticos one by one, and their battery of checks), `pdf.rs` (guide renderer), `verified.rs` (Verus-verified code), `bin/build.rs`, `bin/recall.rs`, `bin/lint.rs`, `bin/audit.rs`, `bin/verify.rs`, `bin/calc.rs`"
+        "table": "Rust code: `lib.rs` (shared memory access and checks), `calc.rs` (the pure calculator), `formal.rs` (propositional formulas: parser, evaluator, SAT solve, minimal conflict, the clauses and the Lean text generated from them), `fantastic.rs` (the 4 fantásticos one by one, their battery of checks and the ladder of stars), `pdf.rs` (guide renderer), `verified.rs` (Verus-verified code), `bin/build.rs`, `bin/recall.rs`, `bin/lint.rs`, `bin/audit.rs`, `bin/verify.rs`, `bin/calc.rs`"
       },
       "src/plalast.png": {
         "description": "Project logo, shown in README.md. Its path lives in primary.project.plalast_logo."
       },
       "tests/": {
         "description": "Hand-edited Rust integration tests (cargo test).",
-        "table": "Tests: `tests/wiring.rs` runs the tools against this repo's memory; `tests/logic.rs` checks at run time the contracts of `src/verified.rs` and the laws of arithmetic in the pure calculator; `tests/fantastic.rs` runs every category of AGENTS.md through the battery of `plalast::fantastic`"
+        "table": "Tests: `tests/wiring.rs` runs the tools against this repo's memory; `tests/logic.rs` checks at run time the contracts of `src/verified.rs` and the laws of arithmetic in the pure calculator and the ladder of stars; `tests/fantastic.rs` runs every category of AGENTS.md through the battery of `plalast::fantastic`"
       },
       "target/": {
         "description": "Cargo build output, git-ignored."
@@ -2443,6 +2526,31 @@
         "description": "Neutral MCP server definitions: name, transport, command/args or url, env.",
         "table": "One MCP connector per file",
         "label": "{path}<server>.json"
+      },
+      "agents/lean/": {
+        "description": "The Lean 4 project that certifies the formal clauses (config.paths.lean).",
+        "table": "Lean 4 project: `lake build` here checks, by `decide`, the witnesses of the formal clauses of AGENTS.md (see `agents/guides/lean.md`); `pla-verify formal` runs it"
+      },
+      "agents/lean/lakefile.toml": {
+        "description": "Lake project file: one library, `Plalast`. Hand-written."
+      },
+      "agents/lean/lean-toolchain": {
+        "description": "The Lean release every machine uses for this project. Hand-written."
+      },
+      "agents/lean/Plalast.lean": {
+        "description": "Root of the Lean library: imports `Plalast.Clauses`. Hand-written."
+      },
+      "agents/lean/Plalast/": {
+        "description": "Modules of the Lean library."
+      },
+      "agents/lean/Plalast/Clauses.lean": {
+        "description": "The formal clauses as Lean definitions and theorems proved by `decide`. Generated by `plalast::formal::lean` from the formal clauses of AGENTS.md; never edited by hand."
+      },
+      "agents/lean/.lake/": {
+        "description": "Lake build output, git-ignored."
+      },
+      "agents/lean/lake-manifest.json": {
+        "description": "Lake dependency manifest, created by `lake build` and git-ignored."
       },
       ".claude/": {
         "description": "Claude Code reads this natively; it holds only symlinks into agents/.",

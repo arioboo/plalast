@@ -5,6 +5,8 @@ What happened in each commit, merge and branch of this repo, newest first, as `t
 
 | Date | Branch | Commit | Change |
 |---|---|---|---|
+| 2026-12-02 | main | `2f0b64a` | merge(main): Fast-forward merge of develop. |
+| 2026-12-02 | develop | `2f0b64a` | feat(formal): Check formal clauses with SAT: non-vacuity, category and union consistency (Task 4). |
 | 2026-12-02 | develop | `2b3840d` | fix(formal): solve decides fixed atoms before the greedy search; splr debug assertions off; log the bug and the splr defects. |
 | 2026-12-02 | main | `161516a` | merge(main): Fast-forward merge of develop. |
 | 2026-12-02 | develop | `161516a` | feat(formal): Formal clauses and atoms for six rules with their loaders; pla-audit and pla-lint skip git-ignored files in links-only folders; .claude/settings.local.json ignored. |

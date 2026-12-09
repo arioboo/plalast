@@ -1,0 +1,4 @@
+name = "plalast"
+defaultTargets = ["Plalast"]
+[[lean_lib]]
+name = "Plalast"

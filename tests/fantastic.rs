@@ -1,7 +1,7 @@
 //! The 4 fantásticos of this repo's real brain, one by one, through the whole battery of
 //! `plalast::fantastic::CHECKS`. A check added to the battery is run here on every category.
 
-use plalast::fantastic::{all, CATEGORIES, CHECKS};
+use plalast::fantastic::{all, stars, Lean, CATEGORIES, CHECKS};
 use plalast::load;
 use std::path::Path;
 
@@ -113,5 +113,38 @@ fn real_brain_warnings() {
     assert!(all.contains("union-consistent adds nothing"), "{all}");
     for bad in ["is forced to", "are outside", "no clause uses it"] {
         assert!(!all.contains(bad), "{bad}: {all}");
+    }
+}
+
+const FORMALIZED: [&str; 6] = [
+    "Single source",
+    "Write only inside the root",
+    "Params untouchable, Memory updatable",
+    "Secrets",
+    "Conservative, in small verified steps",
+    "Master architecture",
+];
+
+#[test]
+fn real_brain_stars_without_lean_stop_at_four() {
+    let cfg = load(Path::new(env!("CARGO_MANIFEST_DIR"))).unwrap();
+    let skipped = Lean::Skipped("lake not installed".to_string());
+    let s = stars(&cfg, &skipped);
+    assert_eq!(s.len(), plalast::fantastic::rules(&cfg).len());
+    for r in &s {
+        let want = if FORMALIZED.contains(&r.rule) { 4 } else { 1 };
+        assert_eq!(r.stars, want, "{}/{}: {}", r.category, r.rule, r.why);
+    }
+    assert_eq!(s.iter().filter(|r| r.stars == 4).count(), 6);
+    assert_eq!(s.iter().filter(|r| r.stars == 1).count(), s.len() - 6);
+}
+
+#[test]
+fn real_brain_stars_with_lean_passed_reach_five() {
+    let cfg = load(Path::new(env!("CARGO_MANIFEST_DIR"))).unwrap();
+    let s = stars(&cfg, &Lean::Passed);
+    for r in &s {
+        let want = if FORMALIZED.contains(&r.rule) { 5 } else { 1 };
+        assert_eq!(r.stars, want, "{}/{}: {}", r.category, r.rule, r.why);
     }
 }

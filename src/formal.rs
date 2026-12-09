@@ -620,6 +620,12 @@ fn read_clause(
         return None;
     }
     let mut ok = true;
+    if rule.contains(['«', '»', '\n', '\r']) {
+        errs.push(format!(
+            "{at}: a rule name with `«`, `»` or a line break cannot be written in the generated Lean"
+        ));
+        ok = false;
+    }
     let hash = v.get("text_hash").and_then(Value::as_str).unwrap_or("");
     if hash.len() != 16 || !hash.chars().all(|c| matches!(c, '0'..='9' | 'a'..='f')) {
         errs.push(format!(
@@ -662,7 +668,8 @@ const MAX_ENUM: usize = 20;
 const MAX_CONFIG_ATOMS: usize = 12;
 
 /// The declared atoms that loaded, as the checks read them.
-fn declared(cfg: &Value) -> Atoms {
+#[must_use]
+pub fn declared(cfg: &Value) -> Atoms {
     read_atoms(cfg).0
 }
 
@@ -851,42 +858,47 @@ fn clauses_of(cfg: &Value, key: &str) -> (Atoms, Vec<Clause>, Vec<Clause>) {
     (atoms, all, own)
 }
 
-/// Clauses that constrain nothing or can never hold: tautologies and unsatisfiable clauses,
-/// each judged alone, with the groups as background and no param fixed.
+/// What makes one clause vacuous: it is a tautology (constrains nothing) or unsatisfiable by
+/// itself, judged with the groups as background and no param fixed. Empty when it is neither.
 #[must_use]
-pub fn non_vacuous(cfg: &Value, key: &str) -> Vec<String> {
-    let (atoms, _, own) = clauses_of(cfg, key);
-    let bg = background(&atoms);
+pub fn vacuity(atoms: &Atoms, c: &Clause) -> Vec<String> {
+    let bg = background(atoms);
     let mut out = Vec::new();
-    for c in &own {
-        let rule = &c.rule;
-        let none = Assignment::new();
-        let mut neg = bg.clone();
-        neg.push(Formula::Not(Box::new(c.formula.clone())));
-        if solve(&neg, &none).is_none() {
-            match unsat_confirmed(&neg, &none) {
-                Some(s) => out.push(format!(
-                    "`{rule}`: the clause is a tautology (true in every world), so it constrains nothing{s}"
-                )),
-                None => out.push(format!(
-                    "solver disagrees with enumeration: the negation of `{rule}` has a model"
-                )),
-            }
+    let rule = &c.rule;
+    let none = Assignment::new();
+    let mut neg = bg.clone();
+    neg.push(Formula::Not(Box::new(c.formula.clone())));
+    if solve(&neg, &none).is_none() {
+        match unsat_confirmed(&neg, &none) {
+            Some(s) => out.push(format!(
+                "`{rule}`: the clause is a tautology (true in every world), so it constrains nothing{s}"
+            )),
+            None => out.push(format!(
+                "solver disagrees with enumeration: the negation of `{rule}` has a model"
+            )),
         }
-        let mut pos = bg.clone();
-        pos.push(c.formula.clone());
-        if solve(&pos, &none).is_none() {
-            match unsat_confirmed(&pos, &none) {
-                Some(s) => out.push(format!(
-                    "`{rule}`: the clause is unsatisfiable by itself (false in every world){s}"
-                )),
-                None => out.push(format!(
-                    "solver disagrees with enumeration: `{rule}` has a model"
-                )),
-            }
+    }
+    let mut pos = bg;
+    pos.push(c.formula.clone());
+    if solve(&pos, &none).is_none() {
+        match unsat_confirmed(&pos, &none) {
+            Some(s) => out.push(format!(
+                "`{rule}`: the clause is unsatisfiable by itself (false in every world){s}"
+            )),
+            None => out.push(format!(
+                "solver disagrees with enumeration: `{rule}` has a model"
+            )),
         }
     }
     out
+}
+
+/// Clauses that constrain nothing or can never hold: tautologies and unsatisfiable clauses,
+/// each judged alone (see [`vacuity`]).
+#[must_use]
+pub fn non_vacuous(cfg: &Value, key: &str) -> Vec<String> {
+    let (atoms, _, own) = clauses_of(cfg, key);
+    own.iter().flat_map(|c| vacuity(&atoms, c)).collect()
 }
 
 /// For every config, whether `rules` hold together; the contradictions found, grouped by the
@@ -1028,6 +1040,21 @@ pub fn coverage(cfg: &Value) -> (usize, usize) {
     )
 }
 
+/// The hash of the text the rule of `c` has now; None when the rule is gone.
+fn current_hash(cfg: &Value, c: &Clause) -> Option<String> {
+    crate::fantastic::get(cfg, c.category)
+        .rules
+        .into_iter()
+        .find(|r| r.name == c.rule)
+        .map(|r| text_hash(r.text))
+}
+
+/// The rule text changed since the clause was written (its stored hash is not the hash now).
+#[must_use]
+pub fn is_stale(cfg: &Value, c: &Clause) -> bool {
+    current_hash(cfg, c).is_some_and(|now| now != c.text_hash)
+}
+
 /// What is odd but not wrong, in a fixed order: coverage, stale clauses, params forced by the
 /// clauses, current params outside the allowed configs, unused atoms, and a union check that
 /// adds nothing over the category checks.
@@ -1044,21 +1071,13 @@ pub fn warnings(cfg: &Value) -> Vec<String> {
         ));
     }
     for c in &all {
-        let text = crate::fantastic::get(cfg, c.category)
-            .rules
-            .into_iter()
-            .find(|r| r.name == c.rule)
-            .map(|r| r.text);
-        if let Some(t) = text {
-            let now = text_hash(t);
-            if now != c.text_hash {
-                out.push(format!(
-                    "{}.formal.`{}` [clause-stale]: the rule text changed since the clause was written (text_hash {}, now {now}); review the clause, then store the new hash",
-                    crate::fantastic::path_of(c.category),
-                    c.rule,
-                    c.text_hash
-                ));
-            }
+        if let Some(now) = current_hash(cfg, c).filter(|_| is_stale(cfg, c)) {
+            out.push(format!(
+                "{}.formal.`{}` [clause-stale]: the rule text changed since the clause was written (text_hash {}, now {now}); review the clause, then store the new hash",
+                crate::fantastic::path_of(c.category),
+                c.rule,
+                c.text_hash
+            ));
         }
     }
     let space = space(&atoms, &all).unwrap_or_default();
@@ -1125,6 +1144,161 @@ fn union_adds_something(atoms: &Atoms, all: &[Clause]) -> bool {
         }
     }
     seen.values().any(|cats| cats.len() >= 2)
+}
+
+// ---------- the Lean certificate ----------
+
+/// A formula as a Lean `Bool` term over the world `w`.
+fn lean_term(f: &Formula) -> String {
+    match f {
+        Formula::Atom(n) => format!("w.«{n}»"),
+        Formula::Const(b) => b.to_string(),
+        Formula::Not(x) => format!("!({})", lean_term(x)),
+        Formula::And(x, y) => format!("({} && {})", lean_term(x), lean_term(y)),
+        Formula::Or(x, y) => format!("({} || {})", lean_term(x), lean_term(y)),
+        Formula::Implies(x, y) => format!("(!({}) || {})", lean_term(x), lean_term(y)),
+        Formula::Iff(x, y) => format!("({} == {})", lean_term(x), lean_term(y)),
+    }
+}
+
+/// The model completed with `false` for every declared atom it leaves out.
+fn complete(atoms: &Atoms, model: &Assignment) -> Assignment {
+    let mut a: Assignment = atoms.names.iter().map(|n| (n.clone(), false)).collect();
+    a.extend(model.iter().map(|(n, v)| (n.clone(), *v)));
+    a
+}
+
+/// A `World` literal of a complete assignment.
+fn lean_world(a: &Assignment) -> String {
+    let fields: Vec<String> = a.iter().map(|(n, v)| format!("«{n}» := {v}")).collect();
+    format!("{{ {} }}", fields.join(", "))
+}
+
+/// A Lean theorem that `expr` of the world `model` is `want`, proved by `decide`; a comment
+/// instead when the evaluator does not confirm the model (never an unchecked theorem).
+fn witness(
+    out: &mut String,
+    name: &str,
+    fs: &[&Formula],
+    atoms: &Atoms,
+    model: &Assignment,
+    want: bool,
+    expr: &str,
+) {
+    let full = complete(atoms, model);
+    let all = fs.iter().all(|f| eval(f, &full) == Ok(true));
+    let none = fs.iter().all(|f| eval(f, &full) == Ok(false));
+    if (want && !all) || (!want && !none) {
+        out.push_str(&format!(
+            "-- {name}: the solver model fails the evaluator; nothing certified\n"
+        ));
+        return;
+    }
+    out.push_str(&format!(
+        "theorem «{name}» : {expr} {} = {want} := by decide\n",
+        lean_world(&full)
+    ));
+}
+
+/// The Lean text of the formalization, from the clauses and atoms of the memory: a `World` with
+/// one `Bool` per declared atom, each clause as a function of it, and theorems proved by `decide`
+/// that name a world where each clause holds and one where it fails, and, for every allowed
+/// config, a world where the clauses of each category (and of all of them) hold together. Every
+/// model is checked by [`eval`] before it is written. Where there is no model, a comment says it:
+/// a contradiction is not certified in Lean (that needs a DRAT/LRAT certificate). Pure and
+/// deterministic: the same memory gives the same text.
+#[must_use]
+pub fn lean(cfg: &Value) -> String {
+    let (clauses, _) = read_clauses(cfg);
+    let atoms = declared(cfg);
+    let mut out = String::from(
+        "-- generated by pla-build from memory.json; do not edit\n\
+         -- each model below was checked by the Rust evaluator before it was written\n\
+         namespace Plalast\n\nstructure World where\n",
+    );
+    for n in &atoms.names {
+        out.push_str(&format!("  «{n}» : Bool\n"));
+    }
+    out.push('\n');
+    for key in crate::fantastic::CATEGORIES {
+        let own: Vec<&Clause> = clauses.iter().filter(|c| c.category == key).collect();
+        if own.is_empty() {
+            continue;
+        }
+        out.push_str(&format!("namespace «{key}»\n"));
+        for c in own {
+            out.push_str(&format!(
+                "-- text_hash {}\ndef «{}» (w : World) : Bool := {}\n",
+                c.text_hash,
+                c.rule,
+                lean_term(&c.formula)
+            ));
+        }
+        out.push_str(&format!("end «{key}»\n\n"));
+    }
+    let bg = background(&atoms);
+    for c in &clauses {
+        let (key, rule) = (c.category, &c.rule);
+        let def = format!("«{key}».«{rule}»");
+        for (want, tag) in [(true, "sat"), (false, "falsified")] {
+            let mut fs = bg.clone();
+            fs.push(if want {
+                c.formula.clone()
+            } else {
+                Formula::Not(Box::new(c.formula.clone()))
+            });
+            let name = format!("{key}/{rule}/{tag}");
+            match solve(&fs, &Assignment::new()) {
+                Some(m) => witness(&mut out, &name, &[&c.formula], &atoms, &m, want, &def),
+                None => out.push_str(&format!(
+                    "-- {name}: no model (the clause is {}); nothing certified\n",
+                    if want { "unsatisfiable" } else { "a tautology" }
+                )),
+            }
+        }
+    }
+    out.push('\n');
+    let space = configs(&atoms, &clauses);
+    let mut scopes: Vec<(String, Vec<&Clause>)> = crate::fantastic::CATEGORIES
+        .into_iter()
+        .map(|k| {
+            (
+                k.to_string(),
+                clauses.iter().filter(|c| c.category == k).collect(),
+            )
+        })
+        .filter(|(_, v): &(String, Vec<&Clause>)| !v.is_empty())
+        .collect();
+    if clauses.len() > 1 {
+        scopes.push(("all".to_string(), clauses.iter().collect()));
+    }
+    for (scope, own) in scopes {
+        if space.is_empty() {
+            out.push_str(&format!(
+                "-- {scope}: no allowed config listed; nothing certified\n"
+            ));
+        }
+        let fs: Vec<Formula> = own.iter().map(|c| c.formula.clone()).collect();
+        let refs: Vec<&Formula> = own.iter().map(|c| &c.formula).collect();
+        let body = own
+            .iter()
+            .map(|c| format!("«{}».«{}» w", c.category, c.rule))
+            .collect::<Vec<_>>()
+            .join(" && ");
+        let expr = format!("(fun (w : World) => {body})");
+        for cfg_a in &space {
+            let name = format!("{scope}/config {}", render_config(cfg_a));
+            match solve(&fs, cfg_a) {
+                Some(m) => witness(&mut out, &name, &refs, &atoms, &m, true, &expr),
+                None => out.push_str(&format!(
+                    "-- {scope} (config {}): no model; contradiction not certified in Lean (needs a DRAT/LRAT certificate)\n",
+                    render_config(cfg_a)
+                )),
+            }
+        }
+    }
+    out.push_str("\nend Plalast\n");
+    out
 }
 
 #[cfg(test)]
@@ -1940,5 +2114,100 @@ mod tests {
         let first = run(&cfg);
         assert!(!first.is_empty());
         assert_eq!(first, run(&cfg));
+    }
+
+    // ---------- the Lean certificate ----------
+
+    #[test]
+    fn lean_is_deterministic_and_every_clause_has_its_witnesses() {
+        let cfg = world(
+            &["x", "y", "end"],
+            &[
+                ("static_rules", &[("Alpha", "x -> y"), ("Beta", "!end | x")]),
+                ("dynamic_premises", &[("Gamma", "x <-> (y & true)")]),
+            ],
+        );
+        let text = lean(&cfg);
+        assert_eq!(text, lean(&cfg));
+        assert!(text.starts_with("-- generated by pla-build from memory.json; do not edit\n"));
+        assert!(text.contains("  «end» : Bool\n"), "{text}");
+        for (cat, rule) in [
+            ("static_rules", "Alpha"),
+            ("static_rules", "Beta"),
+            ("dynamic_premises", "Gamma"),
+        ] {
+            for tag in ["sat", "falsified"] {
+                assert!(
+                    text.contains(&format!("theorem «{cat}/{rule}/{tag}»")),
+                    "{cat}/{rule}/{tag}: {text}"
+                );
+            }
+            assert!(
+                text.contains(&format!("def «{rule}» (w : World)")),
+                "{text}"
+            );
+        }
+        assert!(text.contains("theorem «all/config no params»"), "{text}");
+        assert!(
+            text.contains("theorem «static_rules/config no params»"),
+            "{text}"
+        );
+        assert!(text.ends_with("end Plalast\n"));
+    }
+
+    #[test]
+    fn lean_says_a_contradiction_is_not_certified_and_writes_no_theorem_for_it() {
+        let cfg = world(
+            &["x"],
+            &[("static_rules", &[("Alpha", "x"), ("Beta", "!x")])],
+        );
+        let text = lean(&cfg);
+        assert!(
+            text.contains("-- static_rules (config no params): no model; contradiction not certified in Lean (needs a DRAT/LRAT certificate)"),
+            "{text}"
+        );
+        assert!(!text.contains("theorem «static_rules/config"), "{text}");
+        assert!(text.contains("theorem «static_rules/Alpha/sat»"), "{text}");
+    }
+
+    #[test]
+    fn lean_marks_vacuous_clauses_instead_of_proving_them() {
+        let cfg = world(&["x"], &[("static_rules", &[("Alpha", "x | !x")])]);
+        let text = lean(&cfg);
+        assert!(text.contains("theorem «static_rules/Alpha/sat»"), "{text}");
+        assert!(
+            text.contains("-- static_rules/Alpha/falsified: no model (the clause is a tautology)"),
+            "{text}"
+        );
+    }
+
+    #[test]
+    fn a_guillemet_in_a_rule_name_is_an_error() {
+        let mut cfg = world(&["x"], &[("static_rules", &[("Al«pha", "x")])]);
+        cfg["primary"]["agents-md"]["static_rules"]["items"] = json!(["Al«pha: first."]);
+        let e = load_clauses(&cfg).unwrap_err().join("\n");
+        assert!(e.contains("cannot be written in the generated Lean"), "{e}");
+        assert!(!lean(&cfg).contains("Al«pha"));
+    }
+
+    #[test]
+    fn vacuity_and_staleness_agree_with_the_checks_built_on_them() {
+        let mut cfg = world(
+            &["x"],
+            &[("static_rules", &[("Alpha", "x | !x"), ("Beta", "x & !x")])],
+        );
+        let (atoms, clauses) = loaded(&cfg);
+        let by_clause: Vec<String> = clauses.iter().flat_map(|c| vacuity(&atoms, c)).collect();
+        assert_eq!(by_clause, non_vacuous(&cfg, "static_rules"));
+        assert_eq!(by_clause.len(), 2, "{by_clause:?}");
+        assert!(
+            clauses.iter().all(|c| is_stale(&cfg, c)),
+            "placeholder hash"
+        );
+        cfg["primary"]["agents-md"]["static_rules"]["formal"]["Alpha"]["text_hash"] =
+            json!(text_hash("Alpha: first rule. More."));
+        let (_, clauses) = loaded(&cfg);
+        let alpha = clauses.iter().find(|c| c.rule == "Alpha").unwrap();
+        assert!(!is_stale(&cfg, alpha));
     }
 }

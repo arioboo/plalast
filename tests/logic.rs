@@ -5,7 +5,7 @@
 use plalast::calc::{eval, Rational};
 use plalast::fantastic::rule_name;
 use plalast::formal::text_hash;
-use plalast::verified::{heading_hashes, ordered_number};
+use plalast::verified::{heading_hashes, ladder, ordered_number};
 
 #[test]
 fn heading_hashes_keeps_its_contract() {
@@ -227,5 +227,22 @@ fn text_hash_keeps_its_contract() {
         assert!(h
             .bytes()
             .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)));
+    }
+}
+
+/// `ladder` over all 32 inputs: the stars are the number of leading `true`s, and each star
+/// holds iff it and every star below it hold.
+#[test]
+fn ladder_keeps_its_contract() {
+    for bits in 0..32u8 {
+        let b = |i: u8| (bits >> i) & 1 == 1;
+        let (d, f, c, u, l) = (b(0), b(1), b(2), b(3), b(4));
+        let r = ladder(d, f, c, u, l);
+        assert!(r <= 5);
+        assert_eq!(r >= 1, d);
+        assert_eq!(r >= 2, d && f);
+        assert_eq!(r >= 3, d && f && c);
+        assert_eq!(r >= 4, d && f && c && u);
+        assert_eq!(r >= 5, d && f && c && u && l);
     }
 }

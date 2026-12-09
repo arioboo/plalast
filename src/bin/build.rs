@@ -566,6 +566,7 @@ fn wanted(root: &Path, cfg: &Value) -> Res<Vec<Want>> {
                 Some("claude_settings") => {
                     add_file(&mut out, &path, render_claude_settings(cfg)?)?;
                 }
+                Some("lean_clauses") => add_file(&mut out, &path, plalast::formal::lean(cfg))?,
                 Some(key) if SPECIAL_BUILDS.contains(&key) => {
                     return Err(format!("{path}: special build `{key}` has no renderer"))
                 }
@@ -1229,6 +1230,25 @@ mod tests {
         assert_eq!(files[1].1, plalast::pdf::render(&files[0].1));
         c["structure"][0]["path"] = json!("agents/guide.txt");
         assert!(wanted(root, &c).is_err());
+    }
+
+    #[test]
+    fn lean_clauses_build_is_the_generated_lean() {
+        let c = view(json!({
+            "config": {},
+            "structure": [{"path": "agents/lean/Plalast/Clauses.lean", "type": "file", "build": "lean_clauses"}],
+            "primary": {"agents-md": {
+                "atoms": [{"name": "x", "descr_+": "It is on.", "descr_-": "It is off."}],
+                "static_rules": {"items": ["Alpha: a."], "formal": {"Alpha": {"formula": "x", "text_hash": "0123456789abcdef"}}}
+            }}
+        }));
+        let got = wanted(Path::new("/r"), &c).unwrap();
+        let text = got.iter().find_map(|w| match w {
+            Want::File(p, t) if p.ends_with("Clauses.lean") => Some(t.clone()),
+            _ => None,
+        });
+        assert_eq!(text, Some(plalast::formal::lean(&c)));
+        assert!(text.unwrap().contains("theorem «static_rules/Alpha/sat»"));
     }
 
     #[test]

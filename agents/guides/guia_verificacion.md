@@ -17,23 +17,23 @@ Del más barato al más fuerte. "Nivel pla-verify" dice dónde corre hoy cada ni
 | L4 Tests de contrato | Una función cumple en ejecución el contrato (`requires`/`ensures`) que la prueba formal declara | Contratos que aún no existen | `cargo test` + `src/verified.rs` | parcial: pocos contratos, `formal_contracts` en `tests/logic.rs` | logic | incluido en L3 |
 | L5 Propiedades, mutación y fuzzing | Una propiedad se cumple en miles de entradas al azar; los tests detectan fallos inyectados; entradas hostiles no rompen | Que valga para todas las entradas (no es prueba) | [proptest](https://github.com/proptest-rs/proptest), [cargo-mutants](https://github.com/sourcefrog/cargo-mutants), [cargo-fuzz](https://github.com/rust-fuzz/cargo-fuzz), [Miri](https://github.com/rust-lang/miri) | candidato: nada instalado | sin nivel (sería logic) | segundos a minutos (e) |
 | L6 Model checking acotado | Ninguna violación hasta una cota de tamaño o pasos | Nada más allá de la cota | [Kani](https://github.com/model-checking/kani) | candidato | sin nivel (sería formal) | segundos a minutos (e) |
-| L7 Consistencia de reglas por SAT | Las cláusulas de las reglas tienen un modelo; si no, qué reglas chocan. SAT se certifica con un testigo; UNSAT necesita certificado DRAT/LRAT | Que la cláusula diga lo mismo que la prosa; UNSAT sin certificado | [splr](https://github.com/shnarazk/splr), [CaDiCaL](https://github.com/arminbiere/cadical); UNSAT: [drat-trim](https://github.com/marijnheule/drat-trim), [cake_lpr](https://github.com/tanyongkiam/cake_lpr), el chequeador LRAT de `bv_decide` en [Lean 4](https://github.com/leanprover/lean4) | parcial: `src/formal.rs` usa splr (parser, SAT, conflicto), sin conectar a ninguna herramienta | sin nivel (sería consistency y formal) | 1-2 s todos los ámbitos (e) |
-| L8 Verificación deductiva de Rust | El código cumple su contrato para todas las entradas | Lo que el contrato no dice; código fuera de `verus!` | [Verus](https://github.com/verus-lang/verus); candidatos: [Creusot](https://github.com/creusot-rs/creusot), [Prusti](https://github.com/prusti/prusti), [Aeneas](https://github.com/AeneasVerif/aeneas) | parcial: `cargo verus verify` sobre 2 funciones de `src/verified.rs` | formal | 0,5 s (m) |
-| L9 Prueba en asistente | Un kernel pequeño comprueba el teorema, independiente del solver | Que el enunciado modele bien la regla | [Lean 4](https://github.com/leanprover/lean4) (Mathlib no hace falta) | planeado: Lean instalado, sin proyecto lake | sin nivel (sería formal) | 1-3 s caliente, 5-15 s la primera vez (e) |
+| L7 Consistencia de reglas por SAT | Las cláusulas de las reglas tienen un modelo; si no, qué reglas chocan. SAT se certifica con un testigo; UNSAT necesita certificado DRAT/LRAT | Que la cláusula diga lo mismo que la prosa; UNSAT sin certificado | [splr](https://github.com/shnarazk/splr), [CaDiCaL](https://github.com/arminbiere/cadical); UNSAT: [drat-trim](https://github.com/marijnheule/drat-trim), [cake_lpr](https://github.com/tanyongkiam/cake_lpr), el chequeador LRAT de `bv_decide` en [Lean 4](https://github.com/leanprover/lean4) | en uso: `pla-lint memory` (`src/formal.rs` con splr: parser, SAT, conflicto; modelos recomprobados por `formal::eval`, UNSAT por enumeración), sin certificado UNSAT | consistency | 1-2 s todos los ámbitos (e) |
+| L8 Verificación deductiva de Rust | El código cumple su contrato para todas las entradas | Lo que el contrato no dice; código fuera de `verus!` | [Verus](https://github.com/verus-lang/verus); candidatos: [Creusot](https://github.com/creusot-rs/creusot), [Prusti](https://github.com/prusti/prusti), [Aeneas](https://github.com/AeneasVerif/aeneas) | parcial: `cargo verus verify` sobre 3 funciones de `src/verified.rs`, ya dentro de `pla-verify formal` | formal | 0,5 s (m) |
+| L9 Prueba en asistente | Un kernel pequeño comprueba el teorema, independiente del solver | Que el enunciado modele bien la regla | [Lean 4](https://github.com/leanprover/lean4) (Mathlib no hace falta) | parcial: `agents/lean`, testigos SAT por `decide` (UNSAT sin certificado); `lake build` corre en `pla-verify formal` | formal | 1-3 s caliente, 5-15 s la primera vez (e) |
 | Revisión humana | Que una persona vio qué cambió y por qué | Nada por sí sola: es la última capa, no la primera | `git status` | en uso: `pla-verify` lista los ficheros cambiados | human | minutos |
 
 Z3 y Dafny no se usan: sus versiones actuales no están confirmadas.
 
 ## Dónde estamos
 
-Verde L0-L3, ámbar L4, L7 y L8, vacío L5 y L6, L9 planeado.
+Verde L0-L3 y L7, ámbar L4, L8 y L9, vacío L5 y L6.
 
 ```
-L0 [#]  L1 [#]  L2 [#*]  L3 [#]  L4 [~]  L5 [ ]  L6 [ ]  L7 [~]  L8 [~]  L9 [ ]  H [#]
+L0 [#]  L1 [#]  L2 [#*]  L3 [#]  L4 [~]  L5 [ ]  L6 [ ]  L7 [#]  L8 [~]  L9 [~]  H [#]
 # en uso   ~ parcial   [ ] candidato o planeado   * fuera de pla-verify
 ```
 
-Lo sólido es la parte baja. Lo formal es pequeño: dos funciones con prueba y pocos contratos con test. L2 funciona, pero hay que acordarse de lanzar `pla-audit` aparte.
+Lo sólido es la parte baja. Lo formal es pequeño: tres funciones con prueba, pocos contratos con test y seis reglas con cláusula certificada en Lean. L2 funciona, pero hay que acordarse de lanzar `pla-audit` aparte.
 
 ## El método
 
@@ -44,17 +44,17 @@ Antes de cada commit, en este orden (de lo barato a lo caro, parando en el prime
 3. `cargo run --release --bin pla-audit -- secrets deps` (L2), porque `pla-verify` no lo lanza.
 4. Si algo falla: corrige el código o el contrato. Nunca debilites el test, la prueba ni el lint para que pasen.
 5. Si añades una función pura con contrato claro: va en `src/verified.rs` con `requires`/`ensures` y su test en `tests/logic.rs` para el mismo contrato. Los números salen de `pla-calc`, no de la cabeza.
-6. Si cambias una regla o premisa: hoy basta L0 y la revisión humana. Cuando exista la cláusula formal (`formal` por regla, planeado), la escalera de estrellas de 1 a 5 se calcula en cada ejecución, sin guardarla:
+6. Si cambias una regla o premisa: `pla-verify formal` imprime la escalera de estrellas de 1 a 5 de cada regla (una línea por regla con más de una estrella y un resumen); se calcula en cada ejecución, sin guardarla:
 
 | Estrellas | Significa | Nivel |
 |---|---|---|
-| 1 | declarada: nombre, problema y renderizada | L0 |
-| 2 | formalizada: cláusula bien formada y no vacía | L0 |
+| 1 | declarada: nombre único, resuelve un problema, renderizada y con un tipo | L0 |
+| 2 | formalizada: cláusula cargada, no obsoleta (hash del texto) y no vacía | L0 |
 | 3 | consistente en su categoría | L7 |
 | 4 | consistente con todas, con el modelo recomprobado por otra implementación | L7 |
 | 5 | certificada por `lake build` | L9 |
 
-Una regla sin cláusula se queda en 1 estrella: es honesto, no un fallo. Sin Lean el máximo es 4 y se dice.
+Una regla sin cláusula se queda en 1 estrella: es honesto, no un fallo. Sin `lake` el máximo es 4 y se dice con su motivo.
 
 7. Pasadas 3 rondas del ciclo sin que los checks pasen, el orquestador para e informa.
 

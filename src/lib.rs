@@ -402,8 +402,9 @@ pub const PRIMARY_KEYS: [(&str, &str); 21] = [
 ];
 
 /// `build` values rendered from the brain itself rather than from `primary.docs.content`:
-/// `.gitignore` (from structure) and the Claude Code settings (from `config.hooks.claude`).
-pub const SPECIAL_BUILDS: [&str; 2] = ["gitignore", "claude_settings"];
+/// `.gitignore` (from structure), the Claude Code settings (from `config.hooks.claude`) and the
+/// Lean clauses (`plalast::formal::lean`, from the formal clauses of AGENTS.md).
+pub const SPECIAL_BUILDS: [&str; 3] = ["gitignore", "claude_settings", "lean_clauses"];
 
 /// Types of the `type(scope)` notation of a `primary.changes` entry.
 pub const CHANGE_TYPES: [&str; 8] = [

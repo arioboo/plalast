@@ -37,4 +37,32 @@ pub fn ordered_number(index: u64) -> (n: u64)
     index + 1
 }
 
+/// The stars of a rule on the ladder of `agents/guides/guia_verificacion.md`: the number of
+/// leading `true`s of declared, formalized, consistent in its category, consistent with all
+/// (union) and certified by Lean. A star is never given over a missing one.
+#[must_use]
+pub fn ladder(d: bool, f: bool, c: bool, u: bool, l: bool) -> (r: u8)
+    ensures
+        r <= 5,
+        (r >= 1) == d,
+        (r >= 2) == (d && f),
+        (r >= 3) == (d && f && c),
+        (r >= 4) == (d && f && c && u),
+        (r >= 5) == (d && f && c && u && l),
+{
+    if !d {
+        0
+    } else if !f {
+        1
+    } else if !c {
+        2
+    } else if !u {
+        3
+    } else if !l {
+        4
+    } else {
+        5
+    }
+}
+
 } // verus!

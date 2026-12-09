@@ -219,15 +219,18 @@ fn unique_names(cfg: &Value, f: &Fantastic) -> Vec<String> {
         .collect()
 }
 
+/// Whether the rule `name` is in the `solved_by` of some problem of `primary.problems`.
+fn solves(cfg: &Value, name: &str) -> bool {
+    problems(cfg)
+        .into_iter()
+        .any(|(_, p)| arr(p, "solved_by").iter().any(|v| v.as_str() == Some(name)))
+}
+
 /// Every rule of the category solves a problem of `primary.problems` (Lean memory).
 fn solves_a_problem(cfg: &Value, f: &Fantastic) -> Vec<String> {
-    let solved: Vec<&str> = problems(cfg)
-        .into_iter()
-        .flat_map(|(_, p)| arr(p, "solved_by").iter().filter_map(Value::as_str))
-        .collect();
     f.rules
         .iter()
-        .filter(|r| !solved.contains(&r.name))
+        .filter(|r| !solves(cfg, r.name))
         .map(|r| {
             format!(
                 "`{}` solves no problem in primary.problems (Lean memory)",
@@ -250,6 +253,110 @@ fn rendered(cfg: &Value, f: &Fantastic) -> Vec<String> {
     } else {
         vec![format!("no section of AGENTS.md shows `{items}`")]
     }
+}
+
+// ---------- the ladder of stars ----------
+
+/// What `lake build` said, passed in by the caller (this library runs no program).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Lean {
+    /// The Lean project builds: the witnesses are certified.
+    Passed,
+    /// It did not build, or it is out of date; the reason.
+    Failed(String),
+    /// It could not run (no lake, no project); the reason.
+    Skipped(String),
+}
+
+/// The stars of one rule (see [`stars`]) and what blocks the next one.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Stars<'a> {
+    pub category: &'static str,
+    pub rule: &'a str,
+    /// 0 to 5.
+    pub stars: u8,
+    /// What blocks the next star; empty at 5.
+    pub why: String,
+}
+
+/// The ladder of stars of every rule, in order, computed from the brain every time and never
+/// stored: 1 declared (a kind, a unique name, a problem solved, shown in AGENTS.md); 2
+/// formalized (a clause that is loaded, not stale and not vacuous); 3 consistent in its category;
+/// 4 consistent with all the clauses (union) and the atoms well declared; 5 certified by Lean.
+/// A "not checked" answer of a consistency check counts as a failure. No star is given over a
+/// missing one (`crate::verified::ladder`).
+#[must_use]
+pub fn stars<'a>(cfg: &'a Value, lean: &Lean) -> Vec<Stars<'a>> {
+    use crate::formal;
+    let atoms = formal::declared(cfg);
+    let clauses = formal::read_clauses(cfg).0;
+    let atom_errs = formal::atom_errors(cfg);
+    let union = formal::union_consistent(cfg);
+    let every_well_formed = CATEGORIES
+        .iter()
+        .all(|k| formal::wellformed(cfg, k).is_empty());
+    let mut out = Vec::new();
+    for f in all(cfg) {
+        let wf = formal::wellformed(cfg, f.key);
+        let cat = formal::category_consistent(cfg, f.key);
+        let shown = rendered(cfg, &f);
+        let kind = one_kind(cfg, &f);
+        for r in &f.rules {
+            let named = rules(cfg).iter().filter(|(_, n)| *n == r.name).count();
+            let mut why = Vec::new();
+            why.extend(kind.iter().cloned());
+            why.extend(shown.iter().cloned());
+            if named > 1 {
+                why.push(format!("rule name `{}` is used twice", r.name));
+            }
+            if !solves(cfg, r.name) {
+                why.push("it solves no problem in primary.problems".to_string());
+            }
+            let d = why.is_empty();
+            let clause = clauses
+                .iter()
+                .find(|c| c.category == f.key && c.rule == r.name);
+            let mut fw = Vec::new();
+            match clause {
+                None => fw.push("no formal clause (prose only)".to_string()),
+                Some(c) => {
+                    if formal::is_stale(cfg, c) {
+                        fw.push("the clause is stale: the rule text changed".to_string());
+                    }
+                    fw.extend(formal::vacuity(&atoms, c));
+                }
+            }
+            let fo = fw.is_empty();
+            let mut cw = wf.clone();
+            cw.extend(cat.iter().cloned());
+            let mut uw = atom_errs.clone();
+            uw.extend(union.iter().cloned());
+            if !every_well_formed {
+                uw.push("a clause of some category is malformed".to_string());
+            }
+            let (c3, u4) = (cw.is_empty(), uw.is_empty());
+            let l5 = *lean == Lean::Passed;
+            let n = crate::verified::ladder(d, fo, c3, u4, l5);
+            let blocked = match n {
+                0 => why,
+                1 => fw,
+                2 => cw,
+                3 => uw,
+                4 => match lean {
+                    Lean::Passed => Vec::new(),
+                    Lean::Failed(m) | Lean::Skipped(m) => vec![m.clone()],
+                },
+                _ => Vec::new(),
+            };
+            out.push(Stars {
+                category: f.key,
+                rule: r.name,
+                stars: n,
+                why: blocked.join("; "),
+            });
+        }
+    }
+    out
 }
 
 #[cfg(test)]
@@ -340,5 +447,123 @@ mod tests {
             unknown_kinds(&c),
             vec![("obligatory", "primary.nowhere".to_string())]
         );
+    }
+
+    // ---------- the ladder of stars ----------
+
+    type Rules<'a> = &'a [(&'a str, &'a str, bool)];
+
+    /// A brain with, per category, `(rule text, formula, fresh hash)` rules; every category is
+    /// obligatory and shown; `solved` names the rules some problem solves.
+    fn toy(cats: &[(&str, Rules)], solved: &[&str]) -> Value {
+        let mut agents = serde_json::Map::new();
+        let mut paths = Vec::new();
+        let mut blocks = Vec::new();
+        for (key, rules) in cats {
+            let items: Vec<&str> = rules.iter().map(|r| r.0).collect();
+            let formal: serde_json::Map<String, Value> = rules
+                .iter()
+                .filter(|r| !r.1.is_empty())
+                .map(|(text, f, fresh)| {
+                    let hash = if *fresh {
+                        crate::formal::text_hash(text)
+                    } else {
+                        "0123456789abcdef".to_string()
+                    };
+                    (
+                        rule_name(text).to_string(),
+                        json!({"formula": f, "text_hash": hash}),
+                    )
+                })
+                .collect();
+            agents.insert(
+                (*key).to_string(),
+                json!({"items": items, "formal": formal}),
+            );
+            paths.push(path_of(key));
+            blocks.push(json!({"type": "list", "ref": format!("{}.items", path_of(key))}));
+        }
+        agents.insert(
+            "atoms".to_string(),
+            json!([{"name": "x", "descr_+": "It is on.", "descr_-": "It is off."}]),
+        );
+        json!({
+            "config": {"obligatory": paths},
+            "primary": {
+                "agents-md": agents,
+                "problems": {"items": {"p": {"solved_by": solved}}},
+                "docs": {"content": {"agents_md": {"sections": [{"blocks": blocks}]}}}
+            }
+        })
+    }
+
+    fn star_of(cfg: &Value, lean: &Lean, rule: &str) -> (u8, String) {
+        let all = stars(cfg, lean);
+        let s = all.iter().find(|s| s.rule == rule).unwrap();
+        (s.stars, s.why.clone())
+    }
+
+    const SKIP: &str = "lake not installed";
+
+    #[test]
+    fn stars_climb_one_step_at_a_time() {
+        let skipped = Lean::Skipped(SKIP.to_string());
+        let good = &[("Alpha: a.", "x", true)][..];
+        let c = toy(&[("static_rules", good)], &["Alpha"]);
+        assert_eq!(star_of(&c, &skipped, "Alpha"), (4, SKIP.to_string()));
+        assert_eq!(star_of(&c, &Lean::Passed, "Alpha"), (5, String::new()));
+        let failed = Lean::Failed("lake build failed".to_string());
+        assert_eq!(
+            star_of(&c, &failed, "Alpha"),
+            (4, "lake build failed".to_string())
+        );
+        // No problem solved: not even declared.
+        let c = toy(&[("static_rules", good)], &[]);
+        let (n, why) = star_of(&c, &Lean::Passed, "Alpha");
+        assert_eq!(n, 0);
+        assert!(why.contains("solves no problem"), "{why}");
+        // No clause: declared only.
+        let c = toy(&[("static_rules", &[("Alpha: a.", "", true)])], &["Alpha"]);
+        let (n, why) = star_of(&c, &Lean::Passed, "Alpha");
+        assert_eq!((n, why.as_str()), (1, "no formal clause (prose only)"));
+        // Stale clause.
+        let c = toy(
+            &[("static_rules", &[("Alpha: a.", "x", false)])],
+            &["Alpha"],
+        );
+        let (n, why) = star_of(&c, &Lean::Passed, "Alpha");
+        assert_eq!(n, 1);
+        assert!(why.contains("stale"), "{why}");
+        // Tautology.
+        let c = toy(
+            &[("static_rules", &[("Alpha: a.", "x | !x", true)])],
+            &["Alpha"],
+        );
+        let (n, why) = star_of(&c, &Lean::Passed, "Alpha");
+        assert_eq!(n, 1);
+        assert!(why.contains("tautology"), "{why}");
+    }
+
+    #[test]
+    fn a_contradiction_in_the_category_stops_at_two_and_across_categories_at_three() {
+        let both = &[("Alpha: a.", "x", true), ("Beta: b.", "!x", true)][..];
+        let c = toy(&[("static_rules", both)], &["Alpha", "Beta"]);
+        for rule in ["Alpha", "Beta"] {
+            let (n, why) = star_of(&c, &Lean::Passed, rule);
+            assert_eq!(n, 2, "{rule}");
+            assert!(why.contains("contradiction between"), "{why}");
+        }
+        let c = toy(
+            &[
+                ("static_rules", &[("Alpha: a.", "x", true)][..]),
+                ("dynamic_premises", &[("Gamma: g.", "!x", true)][..]),
+            ],
+            &["Alpha", "Gamma"],
+        );
+        for rule in ["Alpha", "Gamma"] {
+            let (n, why) = star_of(&c, &Lean::Passed, rule);
+            assert_eq!(n, 3, "{rule}");
+            assert!(why.contains("contradiction between"), "{why}");
+        }
     }
 }
