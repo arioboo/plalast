@@ -49,8 +49,16 @@ fn real_brain_clauses_load() {
             ("static_rules", "Write only inside the root"),
             ("static_rules", "Params untouchable, Memory updatable"),
             ("static_rules", "Secrets"),
+            ("static_premises", "Only one brain"),
+            ("static_premises", "Specific formats"),
+            ("static_premises", "No duplication"),
+            ("static_premises", "Open source"),
             ("static_premises", "Conservative, in small verified steps"),
             ("dynamic_premises", "Master architecture"),
+            ("dynamic_premises", "Write order"),
+            ("dynamic_premises", "Rust-only"),
+            ("dynamic_premises", "Verification (precarious, growing)"),
+            ("good_practices", "Changes"),
         ]
     );
 }
@@ -107,22 +115,30 @@ fn real_brain_warnings() {
     let all = w.join("\n");
     assert!(
         w.iter()
-            .any(|x| x.starts_with(&format!("formal coverage: 6 of {total} rules"))),
+            .any(|x| x.starts_with(&format!("formal coverage: 14 of {total} rules"))),
         "{all}"
     );
-    assert!(all.contains("union-consistent adds nothing"), "{all}");
+    assert!(!all.contains("union-consistent adds nothing"), "{all}");
     for bad in ["is forced to", "are outside", "no clause uses it"] {
         assert!(!all.contains(bad), "{bad}: {all}");
     }
 }
 
-const FORMALIZED: [&str; 6] = [
+const FORMALIZED: [&str; 14] = [
     "Single source",
     "Write only inside the root",
     "Params untouchable, Memory updatable",
     "Secrets",
+    "Only one brain",
+    "No duplication",
+    "Open source",
+    "Specific formats",
     "Conservative, in small verified steps",
     "Master architecture",
+    "Write order",
+    "Rust-only",
+    "Verification (precarious, growing)",
+    "Changes",
 ];
 
 #[test]
@@ -135,8 +151,8 @@ fn real_brain_stars_without_lean_stop_at_four() {
         let want = if FORMALIZED.contains(&r.rule) { 4 } else { 1 };
         assert_eq!(r.stars, want, "{}/{}: {}", r.category, r.rule, r.why);
     }
-    assert_eq!(s.iter().filter(|r| r.stars == 4).count(), 6);
-    assert_eq!(s.iter().filter(|r| r.stars == 1).count(), s.len() - 6);
+    assert_eq!(s.iter().filter(|r| r.stars == 4).count(), 14);
+    assert_eq!(s.iter().filter(|r| r.stars == 1).count(), s.len() - 14);
 }
 
 #[test]
@@ -147,4 +163,32 @@ fn real_brain_stars_with_lean_passed_reach_five() {
         let want = if FORMALIZED.contains(&r.rule) { 5 } else { 1 };
         assert_eq!(r.stars, want, "{}/{}: {}", r.category, r.rule, r.why);
     }
+}
+
+/// The clauses of the premises with the TypeScript decision applied: a kept TypeScript web UI
+/// is allowed, so the premises hold together. With the old Specific formats it was not.
+fn premise_formulas(specific: Option<&str>) -> Vec<plalast::formal::Formula> {
+    let cfg = load(Path::new(env!("CARGO_MANIFEST_DIR"))).unwrap();
+    plalast::formal::load_clauses(&cfg)
+        .unwrap()
+        .into_iter()
+        .filter(|c| matches!(c.category, "static_premises" | "dynamic_premises"))
+        .map(|c| match (specific, c.rule.as_str()) {
+            (Some(old), "Specific formats") => plalast::formal::parse(old).unwrap(),
+            _ => c.formula,
+        })
+        .collect()
+}
+
+#[test]
+fn typescript_ui_conflict_stays_resolved() {
+    let fixed: plalast::formal::Assignment = [
+        ("other_lang_code_kept".to_string(), true),
+        ("web_ui_typescript".to_string(), true),
+    ]
+    .into_iter()
+    .collect();
+    assert!(plalast::formal::solve(&premise_formulas(None), &fixed).is_some());
+    let old = premise_formulas(Some("other_lang_code_kept -> thin_bash_launcher"));
+    assert!(plalast::formal::solve(&old, &fixed).is_none());
 }

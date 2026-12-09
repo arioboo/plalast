@@ -1018,7 +1018,7 @@
           "Only one brain: `memory.json`. There is no second memory, copy or parallel source of truth: everything is read from and written to it, and every generated file (every `.md` in the root and in `agents/`, `.gitignore`, the Claude Code settings) is rebuilt from it byte by byte with the params of `params.yaml` (a test rebuilds them all and compares).",
           "Only migrate UP!: information moves in one direction only, up, as it fits a higher field better: `data` > `primary` > `config` (config on top). `data` is external memory, nearly empty, where what is not yet placed lands; nothing moves down. Every move is well delimited (`descr_+`, `descr_-`), follows the Pareto rule and logical and formal rules; `pla-lint` refuses a field in `data` without a planned destination.",
           "One folder for every assistant: `agents/` is the folder of any assistant agent. `.claude/` holds only symlinks into `agents/`; any other assistant with its own folders may read `agents/` or link to its files as it suits it. No assistant clutters the other folders, the root included. Its own drafts, reports and scripts go to `agents/workspace/` (git-ignored except `.gitkeep`, never part of the brain).",
-          "Specific formats: markdown for information, json for the memory (`memory.json`), yaml for the params (`params.yaml`), Rust for programs and scripts, and bash only for the thin launchers a system calls by path, such as the git and Claude Code hooks (see Premisas - dinámicas).",
+          "Specific formats: markdown for information, json for the memory (`memory.json`), yaml for the params (`params.yaml`), Rust for programs and scripts, TypeScript for web pages and user interfaces (see Rust-only), and bash only for the thin launchers a system calls by path, such as the git and Claude Code hooks (see Premisas - dinámicas).",
           "No duplication. Only one way of functional working, one memory file and one params file, symbolic links where matters, only one zettelkasten vault, etc.",
           "Open source: everyone can collaborate with it (see `README.md` at the repo root for the contribution flow)",
           "Pareto rule: 20% of the effort gives 80% of the result; when unsure, assume a similar split. Propose that 20% first, and more when it is for best practices. It also rules every description: `descr_+` (what a key is, the positive way) and `descr_-` (what it is not, the negative way) each say the essential 20% that carries 80% of the meaning.",
@@ -1029,6 +1029,22 @@
           "Conservative, in small verified steps": {
             "formula": "(irreversible_change | reaches_others) -> asked_first",
             "text_hash": "4f977761ec5274d9"
+          },
+          "Only one brain": {
+            "formula": "!second_memory & generated_in_sync & (generated_file_hand_edited -> !generated_in_sync)",
+            "text_hash": "cd43c0a647aa8a0f"
+          },
+          "No duplication": {
+            "formula": "!second_memory & !duplicate_added",
+            "text_hash": "9a5463caa7037620"
+          },
+          "Open source": {
+            "formula": "repo_public & (secret_value_in_file & reaches_others -> secret_value_sent_out)",
+            "text_hash": "db5e50982fce9f9d"
+          },
+          "Specific formats": {
+            "formula": "other_lang_code_kept -> (thin_bash_launcher | web_ui_typescript)",
+            "text_hash": "fd5271f4cf185c2e"
           }
         },
         "brain_keys_intro": "The memory (`memory.json`) has exactly three primary keys, each saying what it is (`descr_+`) and what it is not (`descr_-`):"
@@ -1050,6 +1066,18 @@
           "Master architecture": {
             "formula": "(master_arch -> orchestrator_delegates) & (!master_arch -> main_does_tasks) & !(orchestrator_delegates & main_does_tasks) & (cycle_behavior -> master_arch) & (master_arch & main_uses_git -> user_asked_git) & !subagent_uses_git",
             "text_hash": "29a61f3328ea2314"
+          },
+          "Write order": {
+            "formula": "(adds_new -> !delete_or_modify_covers) & (duplicate_added -> adds_new & delete_or_modify_covers)",
+            "text_hash": "54f85e60307ddef2"
+          },
+          "Rust-only": {
+            "formula": "other_lang_code_kept -> (web_ui_typescript | thin_bash_launcher) & !(web_ui_typescript & thin_bash_launcher)",
+            "text_hash": "7f3b420ef2809ab1"
+          },
+          "Verification (precarious, growing)": {
+            "formula": "(git_commit_made -> verify_run) & (level_skipped -> skip_reported) & !check_weakened",
+            "text_hash": "daa378ebcb47f2ea"
           }
         },
         "state_intro": "The current state of the repo: it changes as the repo grows, so check it against the repo when in doubt.",
@@ -1084,7 +1112,13 @@
           "Log: write in `primary.log` every warning, error or issue found (by a tool or a person) that is not fixed in the same step: `{date, level, where, descr, status}`, with `level` warning, error or issue and `status` open or closed; close it when it is solved. `agents/LOG.md` shows them.",
           "Zettelkasten markdown spirit. A lot of things in the web are garbage, so notes in the agent-zettelkasten use CDU (Universal Decimal Classification) notation: the file name starts with the CDU code, then a kebab-case title, e.g. `004.8-llm-agents.md` (004.8 = artificial intelligence). The infrastructure will be up.",
           "Where things go: before saving anything in the memory, find the field whose `descr_+` fits it and whose `descr_-` does not exclude it (`primary.schema.keys`, or the three primary keys); if none fits, propose a new field with both, Pareto-short."
-        ]
+        ],
+        "formal": {
+          "Changes": {
+            "formula": "(git_commit_made -> change_recorded) & (change_recorded -> memory_changed)",
+            "text_hash": "5f8861290f578b8a"
+          }
+        }
       },
       "preferences": {
         "items": [
@@ -1147,7 +1181,7 @@
         },
         {
           "name": "secret_value_sent_out",
-          "descr_+": "A secret value is sent to an external service.",
+          "descr_+": "A secret value is sent to an external service. A secret in a file that reaches others has been sent out (a world fact the Open source clause uses).",
           "descr_-": "Not the name of a secret or of its variable."
         },
         {
@@ -1201,6 +1235,81 @@
           "name": "asked_first",
           "descr_+": "The user was asked and agreed before the action.",
           "descr_-": "Not showing the result afterwards."
+        },
+        {
+          "name": "second_memory",
+          "descr_+": "A second memory, copy or parallel source of truth exists beside memory.json and params.yaml.",
+          "descr_-": "Not a generated file, nor a symlink."
+        },
+        {
+          "name": "generated_in_sync",
+          "descr_+": "Every generated file equals its rebuild from memory.json and params.yaml. A hand-edited generated file is out of sync (a world fact the clauses use to link rules).",
+          "descr_-": "Not hand-written files."
+        },
+        {
+          "name": "duplicate_added",
+          "descr_+": "Something added duplicates what exists (a second way, file or vault for the same job).",
+          "descr_-": "Not a symlink to the one copy."
+        },
+        {
+          "name": "adds_new",
+          "descr_+": "An agent adds something new to the memory or the repo.",
+          "descr_-": "Not a deletion or an edit."
+        },
+        {
+          "name": "delete_or_modify_covers",
+          "descr_+": "Deleting what is obsolete or editing what exists would cover the need.",
+          "descr_-": "Not a need only an addition meets."
+        },
+        {
+          "name": "repo_public",
+          "descr_+": "Anyone can read the repo and propose changes.",
+          "descr_-": "Not who may merge."
+        },
+        {
+          "name": "other_lang_code_kept",
+          "descr_+": "Code in a language other than Rust stays in the repo.",
+          "descr_-": "Not outside Rust or C/C++ tools; not a one-off that is ported or deleted."
+        },
+        {
+          "name": "thin_bash_launcher",
+          "descr_+": "That code is a thin bash launcher a system calls by path.",
+          "descr_-": "Not logic in bash."
+        },
+        {
+          "name": "web_ui_typescript",
+          "descr_+": "That code is TypeScript for a web page or user interface.",
+          "descr_-": "Not backend or scripts."
+        },
+        {
+          "name": "git_commit_made",
+          "descr_+": "A commit, merge or new branch is made.",
+          "descr_-": "Not reading git."
+        },
+        {
+          "name": "change_recorded",
+          "descr_+": "Its entry is added to primary.changes (the hash goes in the next commit).",
+          "descr_-": "Not the commit message."
+        },
+        {
+          "name": "verify_run",
+          "descr_+": "pla-verify ran on the change before the commit.",
+          "descr_-": "Not a single tool run alone."
+        },
+        {
+          "name": "level_skipped",
+          "descr_+": "A verification level was skipped (its tool is missing).",
+          "descr_-": "Not a level that ran and failed."
+        },
+        {
+          "name": "skip_reported",
+          "descr_+": "The skipped level is said in the report.",
+          "descr_-": "Not hidden."
+        },
+        {
+          "name": "check_weakened",
+          "descr_+": "A test, proof or lint was weakened so that it passes.",
+          "descr_-": "Not a fix of the code or the contract."
         }
       ]
     },
@@ -1388,6 +1497,13 @@
         "level": "warning",
         "where": "pla-audit deps",
         "descr": "cargo-audit is not installed, so the dependency check is skipped. Solved by installing it system-wide.",
+        "status": "closed"
+      },
+      {
+        "date": "2026-12-09",
+        "level": "issue",
+        "where": "primary.agents-md",
+        "descr": "Formalizing found that Specific formats (only Rust and bash launchers) contradicted Rust-only on TypeScript for web pages and user interfaces; resolved by the user amending Specific formats.",
         "status": "closed"
       }
     ],
@@ -1907,6 +2023,20 @@
         "date": "2026-12-09",
         "branch": "main",
         "commit": "3a7b21a",
+        "change": "merge(main)",
+        "descr": "Fast-forward merge of develop."
+      },
+      {
+        "date": "2026-12-09",
+        "branch": "develop",
+        "commit": "54a95b9",
+        "change": "fix(deps)",
+        "descr": "serde_json 1.0.157 and serde 1.0.230 (RUSTSEC-2026-0649, -0650, -0659 and yanked serde); changes for 3a7b21a; cargo-audit log warning closed."
+      },
+      {
+        "date": "2026-12-09",
+        "branch": "main",
+        "commit": "54a95b9",
         "change": "merge(main)",
         "descr": "Fast-forward merge of develop."
       }

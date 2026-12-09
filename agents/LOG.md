@@ -5,6 +5,7 @@ Warnings, errors and issues found in this repo, newest first, with their status.
 
 | Date | Level | Where | Status | Description |
 |---|---|---|---|---|
+| 2026-12-09 | issue | `primary.agents-md` | closed | Formalizing found that Specific formats (only Rust and bash launchers) contradicted Rust-only on TypeScript for web pages and user interfaces; resolved by the user amending Specific formats. |
 | 2026-12-09 | warning | `pla-audit deps` | closed | cargo-audit is not installed, so the dependency check is skipped. Solved by installing it system-wide. |
 | 2026-12-09 | issue | `agents/guides/lean.md` | open | The install section describes elan, but this machine uses the NixOS system Lean (declared in the system flake). |
 | 2026-12-09 | warning | `src/formal.rs` | open | Lean certifies witnesses only for the configs Rust lists (`formal::configs`); later: for every param, allowed implies the clauses, with decide. |

@@ -5,6 +5,8 @@ What happened in each commit, merge and branch of this repo, newest first, as `t
 
 | Date | Branch | Commit | Change |
 |---|---|---|---|
+| 2026-12-09 | main | `54a95b9` | merge(main): Fast-forward merge of develop. |
+| 2026-12-09 | develop | `54a95b9` | fix(deps): serde_json 1.0.157 and serde 1.0.230 (RUSTSEC-2026-0649, -0650, -0659 and yanked serde); changes for 3a7b21a; cargo-audit log warning closed. |
 | 2026-12-09 | main | `3a7b21a` | merge(main): Fast-forward merge of develop. |
 | 2026-12-09 | develop | `3a7b21a` | feat(formal): Star ladder of formal verification per rule (stars 1-5, computed every run), with Lean certification: formal::lean generates agents/lean/Plalast/Clauses.lean and pla-verify formal runs lake build. |
 | 2026-12-02 | main | `2f0b64a` | merge(main): Fast-forward merge of develop. |

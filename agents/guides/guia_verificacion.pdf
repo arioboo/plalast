@@ -178,7 +178,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 9 0 R >>
 endobj
 9 0 obj
-<< /Length 8610 >>
+<< /Length 8613 >>
 stream
 BT /F1 8.0 Tf 59.0 774.8 Td (L6 Model) Tj ET
 BT /F1 8.0 Tf 59.0 763.6 Td (checking) Tj ET
@@ -325,7 +325,7 @@ BT /F1 11.0 Tf 56.0 262.8 Td (Verde L0-L3 y L7, \341mbar L4, L8 y L9, vac\355o L
 BT /F3 9.0 Tf 68.0 242.2 Td (L0 [#]  L1 [#]  L2 [#*]  L3 [#]  L4 [~]  L5 [ ]  L6 [ ]  L7 [#]  L8 [~]  L9 [~]  H [#]) Tj ET
 BT /F3 9.0 Tf 68.0 229.6 Td (# en uso   ~ parcial   [ ] candidato o planeado   * fuera de pla-verify) Tj ET
 BT /F1 11.0 Tf 56.0 206.2 Td (Lo s\363lido es la parte baja. Lo formal es peque\361o: tres funciones con prueba, pocos contratos con) Tj ET
-BT /F1 11.0 Tf 56.0 190.8 Td (test y seis reglas con cl\341usula certificada en Lean. L2 funciona, pero hay que acordarse de) Tj ET
+BT /F1 11.0 Tf 56.0 190.8 Td (test y catorce reglas con cl\341usula certificada en Lean. L2 funciona, pero hay que acordarse de) Tj ET
 BT /F1 11.0 Tf 56.0 175.4 Td (lanzar pla-audit aparte.) Tj ET
 BT /F2 15.0 Tf 56.0 139.4 Td (El m\351todo) Tj ET
 BT /F1 11.0 Tf 56.0 120.0 Td (Antes de cada commit, en este orden \(de lo barato a lo caro, parando en el primer fallo\):) Tj ET
@@ -422,10 +422,10 @@ xref
 0000000568 00000 n 
 0000008840 00000 n 
 0000008986 00000 n 
-0000017647 00000 n 
-0000017795 00000 n 
+0000017650 00000 n 
+0000017798 00000 n 
 trailer
 << /Size 12 /Root 1 0 R >>
 startxref
-22604
+22607
 %%EOF
