@@ -5,6 +5,8 @@ What happened in each commit, merge and branch of this repo, newest first, as `t
 
 | Date | Branch | Commit | Change |
 |---|---|---|---|
+| 2026-12-09 | main | `3a7b21a` | merge(main): Fast-forward merge of develop. |
+| 2026-12-09 | develop | `3a7b21a` | feat(formal): Star ladder of formal verification per rule (stars 1-5, computed every run), with Lean certification: formal::lean generates agents/lean/Plalast/Clauses.lean and pla-verify formal runs lake build. |
 | 2026-12-02 | main | `2f0b64a` | merge(main): Fast-forward merge of develop. |
 | 2026-12-02 | develop | `2f0b64a` | feat(formal): Check formal clauses with SAT: non-vacuity, category and union consistency (Task 4). |
 | 2026-12-02 | develop | `2b3840d` | fix(formal): solve decides fixed atoms before the greedy search; splr debug assertions off; log the bug and the splr defects. |

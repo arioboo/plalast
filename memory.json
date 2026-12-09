@@ -1387,8 +1387,8 @@
         "date": "2026-12-09",
         "level": "warning",
         "where": "pla-audit deps",
-        "descr": "cargo-audit is not installed, so the dependency check is skipped.",
-        "status": "open"
+        "descr": "cargo-audit is not installed, so the dependency check is skipped. Solved by installing it system-wide.",
+        "status": "closed"
       }
     ],
     "changes": [
@@ -1893,6 +1893,20 @@
         "date": "2026-12-02",
         "branch": "main",
         "commit": "2f0b64a",
+        "change": "merge(main)",
+        "descr": "Fast-forward merge of develop."
+      },
+      {
+        "date": "2026-12-09",
+        "branch": "develop",
+        "commit": "3a7b21a",
+        "change": "feat(formal)",
+        "descr": "Star ladder of formal verification per rule (stars 1-5, computed every run), with Lean certification: formal::lean generates agents/lean/Plalast/Clauses.lean and pla-verify formal runs lake build."
+      },
+      {
+        "date": "2026-12-09",
+        "branch": "main",
+        "commit": "3a7b21a",
         "change": "merge(main)",
         "descr": "Fast-forward merge of develop."
       }
