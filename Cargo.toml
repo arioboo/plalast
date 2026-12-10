@@ -7,18 +7,14 @@ publish = false
 
 [dependencies]
 regex = "1"
-# Pure-Rust SAT solver, actively maintained (varisat had no activity since 2022-11); no assumptions, so formal.rs fixes values as unit clauses.
-splr = "0.19"
+# CaDiCaL 1.9.5 vendored and built with cc (C++ compiler from the system flake); assumptions instead of unit clauses.
+cadical = "=0.1.16"
 serde_json = { version = "1", features = ["preserve_order"] }
 # Reads params.yaml. serde_yaml is unmaintained; RustSec (RUSTSEC-2025-0068) recommends this fork.
 serde_norway = "0.9"
 # Verus standard library: specs and proofs inside `verus! { ... }` (see agents/guides/verus.md).
 # Pinned to the version of the installed Verus release (`verus --version`).
 vstd = "=0.0.0-2026-11-22-0344"
-
-# splr 0.19 has a debug_assert in its eliminator that panics on valid CNFs (processor/simplify.rs:333).
-[profile.dev.package.splr]
-debug-assertions = false
 
 # `cargo verus verify` checks the `verus!` code of this crate.
 [package.metadata.verus]

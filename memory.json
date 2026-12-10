@@ -1696,15 +1696,15 @@
         "date": "2026-12-02",
         "level": "issue",
         "where": "Cargo.toml (splr 0.19)",
-        "descr": "splr debug assertions fail in its eliminator on valid clause sets; mitigated with debug-assertions off for the splr package. Dependency risk: replace splr if the cross-checks disagree.",
-        "status": "open"
+        "descr": "splr debug assertions fail in its eliminator on valid clause sets; mitigated with debug-assertions off for the splr package. Dependency risk: replace splr if the cross-checks disagree. Closed: splr replaced by CaDiCaL 1.9.5 (crate cadical 0.1.16).",
+        "status": "closed"
       },
       {
         "date": "2026-12-02",
         "level": "warning",
         "where": "src/formal.rs (splr 0.19)",
-        "descr": "With its eliminator off, splr answered unsatisfiable to a satisfiable 18-variable clause set. The eliminator stays on, and every unsatisfiable answer is confirmed by enumeration before it becomes an error.",
-        "status": "open"
+        "descr": "With its eliminator off, splr answered unsatisfiable to a satisfiable 18-variable clause set. The eliminator stays on, and every unsatisfiable answer is confirmed by enumeration before it becomes an error. Closed: splr replaced by CaDiCaL; UNSAT is still confirmed by the Verus-proven exhaustive search and certified in Lean.",
+        "status": "closed"
       },
       {
         "date": "2026-12-09",
@@ -1746,6 +1746,13 @@
         "level": "warning",
         "where": "src/formal.rs",
         "descr": "The parser and lean_term have no proof: a precedence or translation mistake would change a clause in Rust and Lean alike; guarded only by unit tests and by Lean re-checking the Rust-chosen witnesses.",
+        "status": "open"
+      },
+      {
+        "date": "2026-12-10",
+        "level": "warning",
+        "where": "Cargo.toml (cadical 0.1.16)",
+        "descr": "Vendors CaDiCaL 1.9.5 (2.x needs bindgen/libclang); building needs a C++ compiler; maintenance of the crate to watch with pla-audit deps.",
         "status": "open"
       }
     ],
@@ -2379,6 +2386,20 @@
         "commit": "0660ad9",
         "change": "merge(main)",
         "descr": "Fast-forward merge of develop."
+      },
+      {
+        "date": "2026-12-10",
+        "branch": "develop",
+        "commit": "28bdacd",
+        "change": "docs(agents)",
+        "descr": "Master architecture trimmed to the cycle and the hand-off rule (roles live in agents/subagents); feature_3 deleted; clause hash reviewed."
+      },
+      {
+        "date": "2026-12-10",
+        "branch": "main",
+        "commit": "28bdacd",
+        "change": "merge(main)",
+        "descr": "Fast-forward merge of develop."
       }
     ],
     "index": {
@@ -2917,8 +2938,8 @@
         "table": "Parameters only the user sets, each named by the path of its memory field; the interruptors go after `#---INTERRUPTORS---`"
       },
       "Cargo.toml": {
-        "description": "Crate manifest: binaries pla-build, pla-recall, pla-lint, pla-audit, pla-verify and pla-calc (src/bin/<name>.rs), the dependencies (regex, serde_json, serde_norway, vstd, splr) and the Verus settings. Hand-edited code.",
-        "table": "Rust crate with six tools: `pla-build`, `pla-recall`, `pla-lint`, `pla-audit`, `pla-verify` and `pla-calc`, plus Verus verification (see `agents/BUILD.md`, `agents/guides/verus.md`)"
+        "description": "Crate manifest: binaries pla-build, pla-recall, pla-lint, pla-audit, pla-verify and pla-calc (src/bin/<name>.rs), the dependencies (regex, serde_json, serde_norway, vstd, cadical) and the Verus settings. Hand-edited code.",
+        "table": "Rust crate with six tools: `pla-build`, `pla-recall`, `pla-lint`, `pla-audit`, `pla-verify` and `pla-calc`, plus Verus verification (see `agents/BUILD.md`, `agents/guides/verus.md`); building needs a C++ compiler (the SAT solver CaDiCaL is vendored in the `cadical` crate)"
       },
       "Cargo.lock": {
         "description": "Pinned dependency versions, managed by cargo."

@@ -51,6 +51,7 @@ La release tiene que coincidir con la versión fijada de `vstd` en `Cargo.toml`:
 ## Cómo lo usa este repo
 
 - `Cargo.toml` depende de `vstd`, la biblioteca estándar de Verus, fijada a la versión que corresponde a la release instalada.
+- Compilar el crate necesita un compilador de C++ (el solver SAT CaDiCaL del crate `cadical` se compila desde fuentes), además de Rust.
 - `[package.metadata.verus] verify = true` le dice a `cargo verus` que verifique este crate.
 - `[lints.rust]` declara `cfg(verus_only)`, una marca que Verus activa mientras verifica.
 - `src/verified.rs` guarda el código verificado. `heading_hashes` demuestra que un título de markdown siempre lleva de 1 a 6 `#`, y `ordered_number` que el número de un elemento de lista ordenada es su índice más uno; `pla-build` y el generador de PDF las usan.

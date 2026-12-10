@@ -5,6 +5,8 @@ What happened in each commit, merge and branch of this repo, newest first, as `t
 
 | Date | Branch | Commit | Change |
 |---|---|---|---|
+| 2026-12-10 | main | `28bdacd` | merge(main): Fast-forward merge of develop. |
+| 2026-12-10 | develop | `28bdacd` | docs(agents): Master architecture trimmed to the cycle and the hand-off rule (roles live in agents/subagents); feature_3 deleted; clause hash reviewed. |
 | 2026-12-10 | main | `0660ad9` | merge(main): Fast-forward merge of develop. |
 | 2026-12-10 | develop | `0660ad9` | feat(formal): The formula evaluator and the exhaustive search that confirms contradictions are proven in Verus (eval_v, holds, exists_model) and used by src/formal.rs. |
 | 2026-12-10 | main | `1ce8b93` | merge(main): Fast-forward merge of develop. |

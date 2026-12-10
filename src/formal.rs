@@ -11,7 +11,6 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use crate::verified::{eval_v, exists_model, VFormula};
 use serde_json::Value;
-use splr::{Certificate, Config, SolveIF, Solver, SolverError};
 
 /// A literal in DIMACS style: variable number from 1, negative for the negation.
 type Lit = i32;
@@ -287,29 +286,17 @@ impl Encoder {
         }
     }
 
-    /// Whether the clauses plus the `fixed` literals (each as a unit clause: splr has no
-    /// assumptions, and the sizes are tiny) have a model. A fresh solver per call.
+    /// Whether the clauses have a model under the `fixed` literals, which CaDiCaL takes as
+    /// assumptions. A fresh solver per call.
     fn sat(&self, fixed: &[Lit]) -> bool {
-        let mut cnf = self.clauses.clone();
-        cnf.extend(fixed.iter().map(|l| vec![*l]));
-        // Keep `enable_eliminator` on (the default): with it off splr returns a wrong UNSAT.
-        let config = Config {
-            quiet_mode: true,
-            ..Config::default()
-        };
-        // Loading may already settle the answer: then `try_from` returns it as its `Err`.
-        let answer = match Solver::try_from((config, cnf.as_slice())) {
-            Ok(mut solver) => solver.solve(),
-            Err(settled) => settled,
-        };
-        match answer {
-            Ok(Certificate::SAT(_)) => true,
-            Ok(Certificate::UNSAT) => false,
-            // splr reports a contradiction found at the root as an error.
-            Err(SolverError::EmptyClause | SolverError::RootLevelConflict(_)) => false,
-            // Any other error is a bug: panic, because `false` would report a false contradiction.
-            Err(e) => panic!("splr failed: {e:?}"),
+        let mut solver: cadical::Solver = cadical::Solver::new();
+        for c in &self.clauses {
+            solver.add_clause(c.iter().copied());
         }
+        // No answer is a bug: panic, because `false` would report a false contradiction.
+        solver
+            .solve_with(fixed.iter().copied())
+            .expect("cadical gave no answer")
     }
 }
 
