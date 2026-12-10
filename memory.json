@@ -1076,7 +1076,7 @@
       "dynamic_premises": {
         "intro": "Dynamic premises are still to be verified: each one is the current state of how we solve a concrete problem (`primary.problems`, in `agents/PROBLEMS.md`), and it changes when a better solution is verified.",
         "items": [
-          "Master architecture: `config.master_arch` (set in `params.yaml`). When it is `false`, the main agent does every task itself. When it is `true`, the main agent is the orchestrator: it splits the work, delegates it to its subagents in `agents/subagents/` (linked for Claude Code as `.claude/agents`), checks what each reports, answers the user itself, and keeps git (commits, pushes, merges and `primary.changes`) for itself, only when the user asks. `config.subagent_cycle` names the subagents of the cycle in order, `-`-separated, each `x` being `plalast-x` (`writer-verifier-debug`: `plalast-writer` writes, `plalast-verifier` checks without editing, plans the Lean work and reviews the formalization of the premises, `plalast-debug` fixes failures, implements the formalization of the premises (`src/formal.rs`, the generated Lean, the lake project) and keeps the scripts and the docs saying the same; the Lean duties apply once the Lean project exists; formalization tasks enter the cycle at the verifier: it plans, the debugger implements, the verifier checks); with `config.cycle_behavior` `true`, every task goes through the cycle, verifier and debug again until the checks pass, at most 3 rounds, after which the orchestrator stops and reports; with `false`, there is no cycle and tasks are delegated one by one. `plalast-researcher` is outside the cycle: the orchestrator calls it on demand to consult sources on the Internet. Subagents cannot call each other: each hands back to the orchestrator, saying who should continue.",
+          "Master architecture: `config.master_arch` (set in `params.yaml`). When it is `false`, the main agent does every task itself. When it is `true`, the main agent is the orchestrator: it splits the work, delegates it to its subagents in `agents/subagents/` (linked for Claude Code as `.claude/agents`, each file says what its role does), checks what each reports, answers the user itself, and keeps git (commits, pushes, merges and `primary.changes`) for itself, only when the user asks. `config.subagent_cycle` names the subagents of the cycle in order, `-`-separated, each `x` being `plalast-x` (such as `writer-verifier-debug`); formalization tasks enter the cycle at the verifier: it plans, the debugger implements, the verifier checks. With `config.cycle_behavior` `true`, every task goes through the cycle, verifier and debug again until the checks pass, at most 3 rounds, after which the orchestrator stops and reports; with `false`, there is no cycle and tasks are delegated one by one. `plalast-researcher` is outside the cycle: the orchestrator calls it on demand to consult sources on the Internet. Subagents cannot call each other: each hands back to the orchestrator, saying who should continue.",
           "Memory level: `config.mem_level` (`low`, `mid` or `hard`, set in `params.yaml`) chooses how much of the memory is always in context; `hard` holds most of it. A param written as `{low: …, mid: …, hard: …}` takes the value of the current level, so each level has its own set of interruptors, and AGENTS.md is generated at that level. Every session starts with `pla-recall --session` (a Claude Code hook): it checks the brain at run time and lists what is on demand; anything else comes into context only through `pla-recall --show <id>` or `pla-recall <term>`.",
           "Write order: delete > modify/edit > add. Before adding anything, first delete what is no longer needed, then modify or edit what exists, and add only what neither covers. This forces a kind of autonomous retraining of the memory, as long as the Pareto rule holds in each case.",
           "All-to-all compatible: every premise or rule added must be compatible with all the others (all_to_all) and, ideally, verified in software and formally, so the memory can feed back on itself in a wanted and controlled recursion.",
@@ -1089,7 +1089,7 @@
         "formal": {
           "Master architecture": {
             "formula": "(master_arch -> orchestrator_delegates) & (!master_arch -> main_does_tasks) & !(orchestrator_delegates & main_does_tasks) & (cycle_behavior -> master_arch) & (master_arch & main_uses_git -> user_asked_git) & !subagent_uses_git",
-            "text_hash": "29a61f3328ea2314"
+            "text_hash": "4b124f88db5309f8"
           },
           "Write order": {
             "formula": "(adds_new -> !delete_or_modify_covers) & (duplicate_added -> adds_new & delete_or_modify_covers)",
@@ -1612,10 +1612,6 @@
       "feature_2": {
         "descr": "agent-zettelkasten",
         "status": "pending"
-      },
-      "feature_3": {
-        "descr": "language support",
-        "status": "pending"
       }
     },
     "log": [
@@ -1637,8 +1633,8 @@
         "date": "2026-11-28",
         "level": "issue",
         "where": "primary.features.feature_3",
-        "descr": "language support is too vague to know which problem it solves or when it is done (Problem-first).",
-        "status": "open"
+        "descr": "language support is too vague to know which problem it solves or when it is done (Problem-first). Closed: deleted; Rust-only and the tools and candidates lists cover languages.",
+        "status": "closed"
       },
       {
         "date": "2026-11-28",
@@ -1687,7 +1683,7 @@
         "level": "issue",
         "where": "agents/subagents",
         "descr": "`agents/subagents` and the Master architecture premise describe each role in several places (premise, front matter description, body, structure table); trim the premise to the cycle and the hand-off rule over time.",
-        "status": "open"
+        "status": "closed"
       },
       {
         "date": "2026-12-02",
@@ -2369,6 +2365,20 @@
         "commit": "1ce8b93",
         "change": "merge(main)",
         "descr": "Fast-forward merge of develop."
+      },
+      {
+        "date": "2026-12-10",
+        "branch": "develop",
+        "commit": "0660ad9",
+        "change": "feat(formal)",
+        "descr": "The formula evaluator and the exhaustive search that confirms contradictions are proven in Verus (eval_v, holds, exists_model) and used by src/formal.rs."
+      },
+      {
+        "date": "2026-12-10",
+        "branch": "main",
+        "commit": "0660ad9",
+        "change": "merge(main)",
+        "descr": "Fast-forward merge of develop."
       }
     ],
     "index": {
@@ -2973,7 +2983,7 @@
       },
       "agents/subagents/": {
         "description": "One markdown file per subagent; the body is its system prompt.",
-        "table": "Subagents of the master architecture (`config.master_arch`) and its cycle (`config.subagent_cycle`): the cycle `plalast-writer`, `plalast-verifier`, `plalast-debug`; outside it, `plalast-researcher`, called on demand",
+        "table": "Subagents of the cycle (`config.subagent_cycle`) and, outside it, the researcher",
         "label": "{path}<name>.md"
       },
       "agents/rules/": {

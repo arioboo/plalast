@@ -106,7 +106,7 @@ def «Lean memory» (w : World) : Bool := (!(w.«always_on_over_budget») && !(w
 end «static_premises»
 
 namespace «dynamic_premises»
--- text_hash 29a61f3328ea2314
+-- text_hash 4b124f88db5309f8
 def «Master architecture» (w : World) : Bool := ((((((!(w.«master_arch») || w.«orchestrator_delegates») && (!(!(w.«master_arch»)) || w.«main_does_tasks»)) && !((w.«orchestrator_delegates» && w.«main_does_tasks»))) && (!(w.«cycle_behavior») || w.«master_arch»)) && (!((w.«master_arch» && w.«main_uses_git»)) || w.«user_asked_git»)) && !(w.«subagent_uses_git»))
 -- text_hash ec3f3876059f7df9
 def «Memory level» (w : World) : Bool := ((!(w.«session_started») || w.«session_recall_run») && (!(w.«on_demand_in_context») || w.«recalled_on_demand»))

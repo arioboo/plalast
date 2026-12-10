@@ -5,6 +5,8 @@ What happened in each commit, merge and branch of this repo, newest first, as `t
 
 | Date | Branch | Commit | Change |
 |---|---|---|---|
+| 2026-12-10 | main | `0660ad9` | merge(main): Fast-forward merge of develop. |
+| 2026-12-10 | develop | `0660ad9` | feat(formal): The formula evaluator and the exhaustive search that confirms contradictions are proven in Verus (eval_v, holds, exists_model) and used by src/formal.rs. |
 | 2026-12-10 | main | `1ce8b93` | merge(main): Fast-forward merge of develop. |
 | 2026-12-10 | develop | `1ce8b93` | feat(formal): The last rules formalized: 29 of 29 at 5 stars; glossary in AGENTS.md; solved_by may name a memory path. |
 | 2026-12-10 | main | `a28f9de` | merge(main): Fast-forward merge of develop. |
