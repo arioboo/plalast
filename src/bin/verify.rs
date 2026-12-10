@@ -189,6 +189,10 @@ fn lean(root: &Path, cfg: &Value, f: &mut Findings) -> Lean {
     match run(&dir, "lake", &["build"]) {
         Ok((true, _)) => {
             println!("ok    [formal] lake build");
+            let n = plalast::formal::certified_contradictions(&plalast::formal::lean(cfg));
+            if n > 0 {
+                println!("ok    [formal] contradictions certified in Lean: {n}");
+            }
             Lean::Passed
         }
         Ok((false, out)) => {

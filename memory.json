@@ -1679,8 +1679,8 @@
         "date": "2026-12-09",
         "level": "warning",
         "where": "src/formal.rs",
-        "descr": "Contradictions are not certified in Lean (no DRAT/LRAT certificate): they rest on splr and a confirmation by enumeration up to 20 free atoms.",
-        "status": "open"
+        "descr": "Contradictions are not certified in Lean (no DRAT/LRAT certificate): they rest on splr and a confirmation by enumeration up to 20 free atoms. Closed: each contradiction, tautology and unsatisfiable clause is a Lean theorem over its minimal set of conflicting rules, proved by decide in the kernel without axioms, up to 12 free atoms; larger cases stay uncertified (DRAT/LRAT via splr or cadical with drat-trim would be the next step)",
+        "status": "closed"
       },
       {
         "date": "2026-12-09",
@@ -2283,6 +2283,20 @@
         "date": "2026-12-10",
         "branch": "main",
         "commit": "1c98595",
+        "change": "merge(main)",
+        "descr": "Fast-forward merge of develop."
+      },
+      {
+        "date": "2026-12-10",
+        "branch": "develop",
+        "commit": "121061a",
+        "change": "feat(formal)",
+        "descr": "All-to-all compatible discharged by the union check (mark instead of a formula); 27 of 31 at 5 stars."
+      },
+      {
+        "date": "2026-12-10",
+        "branch": "main",
+        "commit": "121061a",
         "change": "merge(main)",
         "descr": "Fast-forward merge of develop."
       }

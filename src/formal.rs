@@ -1235,12 +1235,39 @@ pub fn union_adds_something(atoms: &Atoms, all: &[Clause]) -> bool {
 
 // ---------- the Lean certificate ----------
 
-/// A formula as a Lean `Bool` term. `env` is what an atom is read from: `w.` for a field of the
-/// world `w`, or empty for a bound variable named as the atom.
-fn lean_term(f: &Formula, env: &str) -> String {
+/// Where the atoms of a Lean term are read from: a `prefix` (`w.` for a field of the world `w`,
+/// empty for a bound variable named as the atom) and the atoms `fixed` to a constant.
+struct Env<'a> {
+    prefix: &'a str,
+    fixed: &'a Assignment,
+}
+
+static NOTHING_FIXED: Assignment = BTreeMap::new();
+
+impl Env<'static> {
+    fn world() -> Self {
+        Env {
+            prefix: "w.",
+            fixed: &NOTHING_FIXED,
+        }
+    }
+
+    fn bound() -> Self {
+        Env {
+            prefix: "",
+            fixed: &NOTHING_FIXED,
+        }
+    }
+}
+
+/// A formula as a Lean `Bool` term over `env`.
+fn lean_term(f: &Formula, env: &Env) -> String {
     let t = |x: &Formula| lean_term(x, env);
     match f {
-        Formula::Atom(n) => format!("{env}«{n}»"),
+        Formula::Atom(n) => env
+            .fixed
+            .get(n)
+            .map_or_else(|| format!("{}«{n}»", env.prefix), ToString::to_string),
         Formula::Const(b) => b.to_string(),
         Formula::Not(x) => format!("!({})", t(x)),
         Formula::And(x, y) => format!("({} && {})", t(x), t(y)),
@@ -1248,6 +1275,111 @@ fn lean_term(f: &Formula, env: &str) -> String {
         Formula::Implies(x, y) => format!("(!({}) || {})", t(x), t(y)),
         Formula::Iff(x, y) => format!("({} == {})", t(x), t(y)),
     }
+}
+
+/// Most atoms a Lean theorem that a set of formulas is unsatisfiable is written for (2^12 cases
+/// for `decide`); above it, a comment says it is not certified.
+const MAX_LEAN_UNSAT: usize = 12;
+
+/// A Lean theorem that `fs` cannot all hold, with the atoms in `fixed` as constants: for every
+/// value of the other atoms (and of the members of the groups they belong to) the conjunction
+/// is `false`, with the exactly-one constraint of each group that has a binder. Proved by
+/// `decide` in the kernel, without axioms. A comment instead when there are more than
+/// [`MAX_LEAN_UNSAT`] free atoms. Pure; the caller says why `fs` has no model.
+fn unsat_theorem(name: &str, fs: &[Formula], fixed: &Assignment, groups: &[Vec<String>]) -> String {
+    let mut vars: BTreeSet<String> = BTreeSet::new();
+    for f in fs {
+        vars.extend(atoms(f));
+    }
+    vars.retain(|v| !fixed.contains_key(v));
+    let mut extra: Vec<&Vec<String>> = Vec::new();
+    for g in groups.iter().filter(|g| g.iter().any(|m| vars.contains(m))) {
+        extra.push(g);
+    }
+    for g in &extra {
+        vars.extend(g.iter().filter(|m| !fixed.contains_key(*m)).cloned());
+    }
+    if vars.len() > MAX_LEAN_UNSAT {
+        return format!(
+            "-- {name}: not certified in Lean (more than {MAX_LEAN_UNSAT} atoms; needs a DRAT/LRAT certificate)\n"
+        );
+    }
+    let env = Env { prefix: "", fixed };
+    let mut parts: Vec<String> = fs.iter().map(|f| lean_term(f, &env)).collect();
+    for g in extra {
+        let sum: Vec<String> = g
+            .iter()
+            .map(|m| lean_term(&Formula::Atom(m.clone()), &env))
+            .map(|t| format!("({t}).toNat"))
+            .collect();
+        parts.push(format!("({} == 1)", sum.join(" + ")));
+    }
+    let body = parts.join(" && ");
+    if vars.is_empty() {
+        format!("theorem «{name}» : ({body}) = false := by decide\n")
+    } else {
+        let names: Vec<String> = vars.into_iter().collect();
+        format!(
+            "theorem «{name}» : ∀ {}, ({body}) = false := by decide\n",
+            binders(&names)
+        )
+    }
+}
+
+/// For a scope's config `cfg_a` that has no model: one theorem that a minimal set of its rules
+/// cannot hold together there (a comment when it has more than [`MAX_LEAN_UNSAT`] atoms).
+fn contradiction_theorem(
+    out: &mut String,
+    scope: &str,
+    own: &[&Clause],
+    atoms: &Atoms,
+    cfg_a: &Assignment,
+) {
+    let rules: Vec<(String, Formula)> = own
+        .iter()
+        .map(|c| {
+            let n = if scope == "all" {
+                format!("{}/{}", c.category, c.rule)
+            } else {
+                c.rule.clone()
+            };
+            (n, c.formula.clone())
+        })
+        .collect();
+    let core = conflict(&rules, cfg_a);
+    if core.is_empty() {
+        out.push_str(&format!(
+            "-- {scope} (config {}): no model and no conflicting rules found; nothing certified\n",
+            render_config(cfg_a)
+        ));
+        return;
+    }
+    let fs: Vec<Formula> = rules
+        .iter()
+        .filter(|(n, _)| core.contains(&n.as_str()))
+        .map(|(_, f)| f.clone())
+        .collect();
+    let name = format!(
+        "{scope}/contradiction {} (config {})",
+        core.join(" & "),
+        render_config(cfg_a)
+    );
+    out.push_str(&unsat_theorem(&name, &fs, cfg_a, &atoms.groups));
+}
+
+/// How many theorems and comments in `lean` certify a contradiction (a conflicting set of rules,
+/// a clause that is never true or never false, or no allowed config at all): the theorems only.
+#[must_use]
+pub fn certified_contradictions(lean: &str) -> usize {
+    lean.lines()
+        .filter(|l| l.starts_with("theorem «"))
+        .filter(|l| {
+            l.contains("/contradiction ")
+                || l.contains("/never true»")
+                || l.contains("/never false»")
+                || l.starts_with("theorem «no allowed config»")
+        })
+        .count()
 }
 
 /// The model completed with `false` for every declared atom it leaves out.
@@ -1298,7 +1430,7 @@ const MAX_LEAN_FORALL: usize = 8;
 fn lean_allowed(atoms: &Atoms, clauses: &[Clause], names: &[String]) -> String {
     let mut parts: Vec<String> = space_conjuncts(clauses, names)
         .into_iter()
-        .map(|f| lean_term(f, ""))
+        .map(|f| lean_term(f, &Env::bound()))
         .collect();
     for g in &atoms.groups {
         let sum: Vec<String> = g.iter().map(|m| format!("«{m}».toNat")).collect();
@@ -1332,13 +1464,12 @@ fn forall_section(
 ) {
     let fs: Vec<Formula> = own.iter().map(|c| c.formula.clone()).collect();
     let mut arms: Vec<Assignment> = Vec::new();
+    let mut certified = true;
     for cfg_a in space {
         let Some(m) = solve(&fs, cfg_a) else {
-            out.push_str(&format!(
-                "-- {scope} (config {}): no model; contradiction not certified in Lean (needs a DRAT/LRAT certificate)\n",
-                render_config(cfg_a)
-            ));
-            return;
+            contradiction_theorem(out, scope, own, atoms, cfg_a);
+            certified = false;
+            continue;
         };
         let full = complete(atoms, &m);
         if !fs.iter().all(|f| eval(f, &full) == Ok(true)) {
@@ -1346,9 +1477,13 @@ fn forall_section(
                 "-- {scope} (config {}): the solver model fails the evaluator; nothing certified\n",
                 render_config(cfg_a)
             ));
-            return;
+            certified = false;
+            continue;
         }
         arms.push(full);
+    }
+    if !certified {
+        return;
     }
     let wit = format!("«wit/{scope}»");
     if names.is_empty() {
@@ -1449,10 +1584,7 @@ fn per_config(out: &mut String, scope: &str, own: &[&Clause], atoms: &Atoms, spa
         let name = format!("{scope}/config {}", render_config(cfg_a));
         match solve(&fs, cfg_a) {
             Some(m) => witness(out, &name, &refs, atoms, &m, true, &expr),
-            None => out.push_str(&format!(
-                "-- {scope} (config {}): no model; contradiction not certified in Lean (needs a DRAT/LRAT certificate)\n",
-                render_config(cfg_a)
-            )),
+            None => contradiction_theorem(out, scope, own, atoms, cfg_a),
         }
     }
 }
@@ -1463,8 +1595,10 @@ fn per_config(out: &mut String, scope: &str, own: &[&Clause], atoms: &Atoms, spa
 /// category and all of them), one theorem that for every allowed config of the params
 /// (a `∀` over the config atoms, up to [`MAX_LEAN_FORALL`]) the clauses hold together in a
 /// witness world; above that limit, one theorem per allowed config. Every model is checked by
-/// [`eval`] before it is written. Where there is no model, a comment says it: a contradiction is
-/// not certified in Lean (that needs a DRAT/LRAT certificate). Limit: `allowed` is generated by
+/// [`eval`] before it is written. Where there is no model, a theorem says why: a minimal set of
+/// conflicting rules (or a clause that is a tautology or unsatisfiable, or no allowed config)
+/// has no model, proved by `decide` over its free atoms, without axioms (above
+/// [`MAX_LEAN_UNSAT`] atoms, a comment: that needs a DRAT/LRAT certificate). Limit: `allowed` is generated by
 /// the same rule as the Rust space of configs, so a wrong definition of that space would not be
 /// caught by Lean. Pure and deterministic: the same memory gives the same text.
 #[must_use]
@@ -1491,7 +1625,7 @@ pub fn lean(cfg: &Value) -> String {
                 "-- text_hash {}\ndef «{}» (w : World) : Bool := {}\n",
                 c.text_hash,
                 c.rule,
-                lean_term(&c.formula, "w.")
+                lean_term(&c.formula, &Env::world())
             ));
         }
         out.push_str(&format!("end «{key}»\n\n"));
@@ -1510,10 +1644,20 @@ pub fn lean(cfg: &Value) -> String {
             let name = format!("{key}/{rule}/{tag}");
             match solve(&fs, &Assignment::new()) {
                 Some(m) => witness(&mut out, &name, &[&c.formula], &atoms, &m, want, &def),
-                None => out.push_str(&format!(
-                    "-- {name}: no model (the clause is {}); nothing certified\n",
-                    if want { "unsatisfiable" } else { "a tautology" }
-                )),
+                None => {
+                    let (tag, f) = if want {
+                        ("never true", c.formula.clone())
+                    } else {
+                        ("never false", Formula::Not(Box::new(c.formula.clone())))
+                    };
+                    let name = format!("{key}/{rule}/{tag}");
+                    out.push_str(&unsat_theorem(
+                        &name,
+                        &[f],
+                        &Assignment::new(),
+                        &atoms.groups,
+                    ));
+                }
             }
         }
     }
@@ -1542,11 +1686,23 @@ pub fn lean(cfg: &Value) -> String {
             "-- more than {MAX_LEAN_FORALL} config atoms: certified per config, not for all\n"
         ));
     }
+    if space.is_empty() && !names.is_empty() && names.len() <= MAX_LEAN_FORALL {
+        out.push_str(&lean_allowed(&atoms, &clauses, &names));
+        out.push_str(&format!(
+            "theorem «no allowed config» : ∀ {}, allowed {} = false := by decide\n\n",
+            binders(&names),
+            args_of(&names)
+        ));
+    }
+    let none_allowed = space.is_empty() && !names.is_empty() && names.len() <= MAX_LEAN_FORALL;
     for (scope, own) in &scopes {
         if space.is_empty() {
-            out.push_str(&format!(
-                "-- {scope}: no allowed config listed; nothing certified\n"
-            ));
+            let why = if none_allowed {
+                "see «no allowed config»"
+            } else {
+                "no allowed config listed; nothing certified"
+            };
+            out.push_str(&format!("-- {scope}: {why}\n"));
         } else if forall {
             if scope == "all" {
                 for d in discharged(cfg) {
@@ -2435,9 +2591,10 @@ mod tests {
         );
         let text = lean(&cfg);
         assert!(
-            text.contains("-- static_rules (config no params): no model; contradiction not certified in Lean (needs a DRAT/LRAT certificate)"),
+            text.contains("theorem «static_rules/contradiction Alpha & Beta (config no params)» : ∀ «x» : Bool,"),
             "{text}"
         );
+        assert!(!text.contains("nothing certified"), "{text}");
         assert!(
             !text.contains("theorem «static_rules/every allowed config»"),
             "{text}"
@@ -2520,7 +2677,7 @@ mod tests {
         let text = lean(&cfg);
         assert!(text.contains("theorem «static_rules/Alpha/sat»"), "{text}");
         assert!(
-            text.contains("-- static_rules/Alpha/falsified: no model (the clause is a tautology)"),
+            text.contains("theorem «static_rules/Alpha/never false» : ∀ «x» : Bool, (!((«x» || !(«x»)))) = false := by decide"),
             "{text}"
         );
     }
@@ -2611,5 +2768,119 @@ mod tests {
         cfg["primary"]["agents-md"]["static_rules"]["formal"]["Nope"] = mark();
         let e = read_clauses(&cfg).1.join("\n");
         assert!(e.contains("orphan clause"), "{e}");
+    }
+
+    fn toy(atoms: &[&str], params: &[(&str, &str)], rules: &[(&str, &str, &str)]) -> Value {
+        let mut list: Vec<Value> = atoms.iter().map(|n| atom(n)).collect();
+        for (n, p) in params {
+            let mut a = atom(n);
+            a["param"] = json!(p);
+            list.push(a);
+        }
+        let mut cfg = json!({"config": {"master_arch": true}, "primary": {"problems": {}, "agents-md": {"atoms": list}}});
+        for (cat, name, f) in rules {
+            let text = format!("{name}: t.");
+            let md = &mut cfg["primary"]["agents-md"][*cat];
+            if md.is_null() {
+                *md = json!({"items": [], "formal": {}});
+            }
+            md["items"].as_array_mut().unwrap().push(json!(text));
+            md["formal"][*name] = json!({"formula": f, "text_hash": text_hash(&text)});
+        }
+        cfg
+    }
+
+    #[test]
+    fn lean_proves_tautologies_unsatisfiable_clauses_and_conflicts() {
+        let cfg = toy(
+            &["x", "y", "z"],
+            &[("m", "config.master_arch")],
+            &[
+                ("static_rules", "A", "x & y"),
+                ("static_rules", "T", "z | !z"),
+                ("static_rules", "U", "z & !z"),
+                ("dynamic_premises", "B", "m -> !x & y"),
+            ],
+        );
+        let text = lean(&cfg);
+        assert!(
+            text.contains("theorem «static_rules/T/never false»"),
+            "{text}"
+        );
+        assert!(
+            text.contains("theorem «static_rules/U/never true»"),
+            "{text}"
+        );
+        assert!(
+            text.contains("theorem «static_rules/contradiction U (config m=false)»"),
+            "{text}"
+        );
+        assert!(!text.contains("nothing certified"), "{text}");
+        assert!(!text.contains("DRAT"), "{text}");
+        assert_eq!(certified_contradictions(&text), 6, "{text}");
+        // Without the unsatisfiable clause, the conflict between two rules of two categories.
+        let cfg = toy(
+            &["x", "y"],
+            &[("m", "config.master_arch")],
+            &[
+                ("static_rules", "A", "x & y"),
+                ("dynamic_premises", "B", "m -> !x & y"),
+            ],
+        );
+        let text = lean(&cfg);
+        assert!(
+            text.contains("theorem «all/contradiction static_rules/A & dynamic_premises/B (config m=true)» : ∀ «x» «y» : Bool, ((«x» && «y») && (!(true) || (!(«x») && «y»))) = false := by decide"),
+            "{text}"
+        );
+        assert!(!text.contains("theorem «all/every allowed config»"));
+    }
+
+    #[test]
+    fn lean_does_not_certify_above_twelve_atoms() {
+        let names: Vec<String> = (1..=13).map(|i| format!("a{i}")).collect();
+        let refs: Vec<&str> = names.iter().map(String::as_str).collect();
+        let f = format!("{} & !a1", names.join(" & "));
+        let cfg = toy(&refs, &[], &[("static_rules", "U", f.as_str())]);
+        let text = lean(&cfg);
+        assert!(
+            text.contains("-- static_rules/U/never true: not certified in Lean (more than 12 atoms; needs a DRAT/LRAT certificate)"),
+            "{text}"
+        );
+        assert!(
+            !text.contains("theorem «static_rules/U/never true»"),
+            "{text}"
+        );
+    }
+
+    #[test]
+    fn lean_adds_the_group_constraint_and_the_empty_space() {
+        let mut cfg = toy(&["g1", "g2"], &[], &[("static_rules", "U", "g1 & g2")]);
+        cfg["primary"]["agents-md"]["atom_groups"] = json!([["g1", "g2"]]);
+        let text = lean(&cfg);
+        assert!(
+            text.contains("(((«g1»).toNat + («g2»).toNat) == 1)")
+                || text.contains("((«g1»).toNat + («g2»).toNat == 1)"),
+            "{text}"
+        );
+        assert!(
+            text.contains("theorem «static_rules/U/never true» : ∀ «g1» «g2» : Bool,"),
+            "{text}"
+        );
+        assert!(
+            text.contains("theorem «no allowed config» : ∀ «g1» «g2» : Bool, allowed «g1» «g2» = false := by decide"),
+            "{text}"
+        );
+        let cfg = toy(
+            &[],
+            &[("m", "config.master_arch")],
+            &[("static_rules", "U", "m & !m")],
+        );
+        let text = lean(&cfg);
+        assert!(
+            text.contains(
+                "theorem «no allowed config» : ∀ «m» : Bool, allowed «m» = false := by decide"
+            ),
+            "{text}"
+        );
     }
 }

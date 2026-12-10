@@ -290,6 +290,37 @@ pub enum Formal {
     Union,
 }
 
+/// Whether the generated Lean `text` has the theorem that proves what the failure `msg` says: a
+/// clause that is a tautology (`never false`) or unsatisfiable (`never true`), a contradiction
+/// between rules in every config it lists, or that no config is allowed.
+fn certified_by_lean(text: &str, scope: &str, rule: Option<&str>, msg: &str) -> bool {
+    let has = |name: String| text.contains(&format!("theorem «{name}»"));
+    if let (Some(r), true) = (rule, msg.contains("the clause is a tautology")) {
+        return has(format!("{scope}/{r}/never false"));
+    }
+    if let (Some(r), true) = (rule, msg.contains("the clause is unsatisfiable by itself")) {
+        return has(format!("{scope}/{r}/never true"));
+    }
+    if msg.starts_with("no config of the params satisfies") {
+        return has("no allowed config".to_string());
+    }
+    let Some((names, rest)) = msg
+        .strip_prefix("contradiction between ")
+        .and_then(|m| m.split_once(" (configs: "))
+    else {
+        return false;
+    };
+    let names = names
+        .trim_matches('`')
+        .split("`, `")
+        .collect::<Vec<_>>()
+        .join(" & ");
+    let configs = rest.split(')').next().unwrap_or("");
+    configs
+        .split("; ")
+        .all(|at| has(format!("{scope}/contradiction {names} (config {at})")))
+}
+
 /// The ladder of stars of every rule, in order, computed from the brain every time and never
 /// stored: 1 declared (a kind, a unique name, a problem solved, shown in AGENTS.md); 2
 /// formalized (a clause that is loaded, not stale and not vacuous); 3 consistent in its category;
@@ -307,7 +338,13 @@ pub fn stars<'a>(cfg: &'a Value, lean: &Lean) -> Vec<Stars<'a>> {
         .iter()
         .all(|k| formal::wellformed(cfg, k).is_empty());
     let marks = formal::discharged(cfg);
-    let union_lean = (!marks.is_empty()).then(|| formal::lean(cfg));
+    let union_lean = (!marks.is_empty() || *lean == Lean::Passed).then(|| formal::lean(cfg));
+    let certified = |scope: &str, rule: Option<&str>, msg: &str| {
+        *lean == Lean::Passed
+            && union_lean
+                .as_ref()
+                .is_some_and(|t| certified_by_lean(t, scope, rule, msg))
+    };
     let mut out = Vec::new();
     for f in all(cfg) {
         let wf = formal::wellformed(cfg, f.key);
@@ -365,11 +402,22 @@ pub fn stars<'a>(cfg: &'a Value, lean: &Lean) -> Vec<Stars<'a>> {
                     .is_some_and(|t| !t.contains("theorem «all/every allowed config»"));
             let l5 = *lean == Lean::Passed && !per_config_only;
             let n = crate::verified::ladder(d, fo, c3, u4, l5);
+            let note = |v: Vec<String>, scope: &str, rule: Option<&str>| -> Vec<String> {
+                v.into_iter()
+                    .map(|m| {
+                        if certified(scope, rule, &m) {
+                            format!("{m} (certified by Lean)")
+                        } else {
+                            m
+                        }
+                    })
+                    .collect()
+            };
             let blocked = match n {
                 0 => why,
-                1 => fw,
-                2 => cw,
-                3 => uw,
+                1 => note(fw, f.key, Some(r.name)),
+                2 => note(cw, f.key, None),
+                3 => note(uw, "all", None),
                 4 => match lean {
                     Lean::Passed if per_config_only => {
                         vec!["the union is certified per config only".to_string()]
@@ -654,5 +702,30 @@ mod tests {
         let (n, why) = star_of(&c, &Lean::Passed, "Mark");
         assert_eq!(n, 1);
         assert!(why.contains("the union check is vacuous"), "{why}");
+    }
+
+    #[test]
+    fn a_failure_is_certified_by_lean_only_when_lean_passed_and_the_theorem_exists() {
+        let both = &[("Alpha: a.", "x", true), ("Beta: b.", "!x", true)][..];
+        let c = toy(&[("static_rules", both)], &["Alpha", "Beta"]);
+        let (_, why) = star_of(&c, &Lean::Passed, "Alpha");
+        assert!(why.ends_with("(certified by Lean)"), "{why}");
+        let (_, why) = star_of(&c, &Lean::Skipped(SKIP.to_string()), "Alpha");
+        assert!(!why.contains("certified by Lean"), "{why}");
+        let c = toy(
+            &[("static_rules", &[("Alpha: a.", "x | !x", true)][..])],
+            &["Alpha"],
+        );
+        let (_, why) = star_of(&c, &Lean::Passed, "Alpha");
+        assert!(why.ends_with("(certified by Lean)"), "{why}");
+        let (_, why) = star_of(&c, &Lean::Failed("no".to_string()), "Alpha");
+        assert!(!why.contains("certified by Lean"), "{why}");
+        // The same failure without its theorem in the Lean text is not certified.
+        assert!(!certified_by_lean(
+            "",
+            "static_rules",
+            None,
+            "contradiction between `Alpha`, `Beta` (configs: no params)"
+        ));
     }
 }
