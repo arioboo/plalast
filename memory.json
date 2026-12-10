@@ -1607,7 +1607,7 @@
     "features": {
       "feature_1": {
         "descr": "Verus + Rust",
-        "status": "pending"
+        "status": "in progress"
       },
       "feature_2": {
         "descr": "agent-zettelkasten",
@@ -1672,8 +1672,8 @@
         "date": "2026-12-01",
         "level": "warning",
         "where": "src/formal.rs",
-        "descr": "No Verus proof yet; only unit and logic tests (Verification premise).",
-        "status": "open"
+        "descr": "No Verus proof yet; only unit and logic tests (Verification premise). Closed: eval and the exhaustive search that confirms 'no model' are proven in Verus (src/verified.rs: eval_v, holds, exists_model).",
+        "status": "closed"
       },
       {
         "date": "2026-12-01",
@@ -1744,6 +1744,13 @@
         "where": "primary.agents-md",
         "descr": "Formalizing found that Specific formats (only Rust and bash launchers) contradicted Rust-only on TypeScript for web pages and user interfaces; resolved by the user amending Specific formats.",
         "status": "closed"
+      },
+      {
+        "date": "2026-12-10",
+        "level": "warning",
+        "where": "src/formal.rs",
+        "descr": "The parser and lean_term have no proof: a precedence or translation mistake would change a clause in Rust and Lean alike; guarded only by unit tests and by Lean re-checking the Rust-chosen witnesses.",
+        "status": "open"
       }
     ],
     "changes": [
@@ -2348,6 +2355,20 @@
         "commit": "a28f9de",
         "change": "merge(main)",
         "descr": "Fast-forward merge of develop."
+      },
+      {
+        "date": "2026-12-10",
+        "branch": "develop",
+        "commit": "1ce8b93",
+        "change": "feat(formal)",
+        "descr": "The last rules formalized: 29 of 29 at 5 stars; glossary in AGENTS.md; solved_by may name a memory path."
+      },
+      {
+        "date": "2026-12-10",
+        "branch": "main",
+        "commit": "1ce8b93",
+        "change": "merge(main)",
+        "descr": "Fast-forward merge of develop."
       }
     ],
     "index": {
@@ -2894,7 +2915,7 @@
       },
       "src/": {
         "description": "Hand-edited Rust code.",
-        "table": "Rust code: `lib.rs` (shared memory access and checks), `calc.rs` (the pure calculator), `formal.rs` (propositional formulas: parser, evaluator, SAT solve, minimal conflict, the clauses and the Lean text generated from them), `fantastic.rs` (the 4 fantásticos one by one, their battery of checks and the ladder of stars), `pdf.rs` (guide renderer), `verified.rs` (Verus-verified code), `bin/build.rs`, `bin/recall.rs`, `bin/lint.rs`, `bin/audit.rs`, `bin/verify.rs`, `bin/calc.rs`"
+        "table": "Rust code: `lib.rs` (shared memory access and checks), `calc.rs` (the pure calculator), `formal.rs` (propositional formulas: parser, evaluator, SAT solve, minimal conflict, the clauses and the Lean text generated from them), `fantastic.rs` (the 4 fantásticos one by one, their battery of checks and the ladder of stars), `pdf.rs` (guide renderer), `verified.rs` (Verus-verified code: small helpers, the ladder, the formula evaluator and the exhaustive search), `bin/build.rs`, `bin/recall.rs`, `bin/lint.rs`, `bin/audit.rs`, `bin/verify.rs`, `bin/calc.rs`"
       },
       "src/plalast.png": {
         "description": "Project logo, shown in README.md. Its path lives in primary.project.plalast_logo."

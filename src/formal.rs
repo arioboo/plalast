@@ -9,6 +9,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use crate::verified::{eval_v, exists_model, VFormula};
 use serde_json::Value;
 use splr::{Certificate, Config, SolveIF, Solver, SolverError};
 
@@ -172,17 +173,33 @@ pub fn parse(src: &str) -> Result<Formula, String> {
     Ok(f)
 }
 
-/// The truth value of `f` under `a`; an atom missing from `a` is an `Err`.
-pub fn eval(f: &Formula, a: &Assignment) -> Result<bool, String> {
+/// The formula as the verified evaluator reads it (`crate::verified::VFormula`): each atom is
+/// its position in `index`. An atom with no position is an `Err`.
+fn indexed(f: &Formula, index: &BTreeMap<String, usize>) -> Result<VFormula, String> {
+    let b = |x: &Formula| indexed(x, index).map(Box::new);
     Ok(match f {
-        Formula::Atom(n) => *a.get(n).ok_or_else(|| format!("atom `{n}` has no value"))?,
-        Formula::Const(b) => *b,
-        Formula::Not(x) => !eval(x, a)?,
-        Formula::And(x, y) => eval(x, a)? && eval(y, a)?,
-        Formula::Or(x, y) => eval(x, a)? || eval(y, a)?,
-        Formula::Implies(x, y) => !eval(x, a)? || eval(y, a)?,
-        Formula::Iff(x, y) => eval(x, a)? == eval(y, a)?,
+        Formula::Atom(n) => VFormula::Atom(
+            *index
+                .get(n)
+                .ok_or_else(|| format!("atom `{n}` has no value"))?,
+        ),
+        Formula::Const(c) => VFormula::Const(*c),
+        Formula::Not(x) => VFormula::Not(b(x)?),
+        Formula::And(x, y) => VFormula::And(b(x)?, b(y)?),
+        Formula::Or(x, y) => VFormula::Or(b(x)?, b(y)?),
+        Formula::Implies(x, y) => VFormula::Implies(b(x)?, b(y)?),
+        Formula::Iff(x, y) => VFormula::Iff(b(x)?, b(y)?),
     })
+}
+
+/// The truth value of `f` under `a`; an atom missing from `a` is an `Err`. It runs the evaluator
+/// proven in Verus (`crate::verified::eval_v`).
+pub fn eval(f: &Formula, a: &Assignment) -> Result<bool, String> {
+    let index: BTreeMap<String, usize> =
+        a.keys().enumerate().map(|(i, n)| (n.clone(), i)).collect();
+    let values: Vec<bool> = a.values().copied().collect();
+    let v = indexed(f, &index)?;
+    eval_v(&v, &values).ok_or_else(|| "atom index out of range".to_string())
 }
 
 /// The names of the atoms of `f`.
@@ -910,16 +927,26 @@ fn unsat_confirmed(fs: &[Formula], fixed: &Assignment) -> Option<String> {
             free.len()
         ));
     }
-    let mut a = fixed.clone();
-    for bits in 0..(1u32 << free.len()) {
-        for (i, n) in free.iter().enumerate() {
-            a.insert(n.clone(), (bits >> i) & 1 == 1);
-        }
-        if fs.iter().all(|f| eval(f, &a) == Ok(true)) {
-            return None;
-        }
+    // Fixed atoms first (the prefix), then the free ones; the proven search extends the prefix.
+    let order: Vec<&String> = fixed.keys().chain(free.iter()).collect();
+    let index: BTreeMap<String, usize> = order
+        .iter()
+        .enumerate()
+        .map(|(i, n)| ((*n).clone(), i))
+        .collect();
+    let Ok(vs) = fs
+        .iter()
+        .map(|f| indexed(f, &index))
+        .collect::<Result<Vec<_>, _>>()
+    else {
+        return Some(" (not confirmed by enumeration: an atom has no position)".to_string());
+    };
+    let mut prefix: Vec<bool> = fixed.values().copied().collect();
+    if exists_model(&vs, &mut prefix, order.len()) {
+        None
+    } else {
+        Some(String::new())
     }
-    Some(String::new())
 }
 
 fn clauses_of(cfg: &Value, key: &str) -> (Atoms, Vec<Clause>, Vec<Clause>) {

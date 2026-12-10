@@ -5,7 +5,8 @@
 use plalast::calc::{eval, Rational};
 use plalast::fantastic::rule_name;
 use plalast::formal::text_hash;
-use plalast::verified::{heading_hashes, ladder, ordered_number};
+use plalast::formal::{eval as formula_eval, parse};
+use plalast::verified::{eval_v, exists_model, heading_hashes, ladder, ordered_number, VFormula};
 
 #[test]
 fn heading_hashes_keeps_its_contract() {
@@ -245,4 +246,107 @@ fn ladder_keeps_its_contract() {
         assert_eq!(r >= 4, d && f && c && u);
         assert_eq!(r >= 5, d && f && c && u && l);
     }
+}
+
+fn atom(i: usize) -> Box<VFormula> {
+    Box::new(VFormula::Atom(i))
+}
+
+/// `eval_v` keeps its contract: the truth tables of every connective, and `None` for an atom
+/// outside the values.
+#[test]
+fn eval_v_keeps_its_contract() {
+    type Make = fn(Box<VFormula>, Box<VFormula>) -> VFormula;
+    let table: [(Make, [bool; 4]); 4] = [
+        (VFormula::And, [false, false, false, true]),
+        (VFormula::Or, [false, true, true, true]),
+        (VFormula::Implies, [true, true, false, true]),
+        (VFormula::Iff, [true, false, false, true]),
+    ];
+    for (make, want) in table {
+        for (row, w) in want.iter().enumerate() {
+            let (p, q) = (row & 2 != 0, row & 1 != 0);
+            let f = make(atom(0), atom(1));
+            assert_eq!(eval_v(&f, &vec![p, q]), Some(*w), "row {row}");
+            assert_eq!(eval_v(&f, &vec![p]), None);
+        }
+    }
+    for p in [false, true] {
+        assert_eq!(eval_v(&VFormula::Not(atom(0)), &vec![p]), Some(!p));
+        assert_eq!(eval_v(&VFormula::Const(p), &vec![]), Some(p));
+    }
+    assert_eq!(eval_v(&VFormula::Atom(0), &vec![]), None);
+}
+
+struct Rng(u64);
+
+impl Rng {
+    fn next(&mut self, n: u64) -> u64 {
+        self.0 = self
+            .0
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        (self.0 >> 33) % n
+    }
+
+    fn formula(&mut self, depth: u32) -> VFormula {
+        if depth == 0 || self.next(4) == 0 {
+            return if self.next(8) == 0 {
+                VFormula::Const(self.next(2) == 1)
+            } else {
+                VFormula::Atom(self.next(4) as usize)
+            };
+        }
+        let x = Box::new(self.formula(depth - 1));
+        if self.next(5) == 0 {
+            return VFormula::Not(x);
+        }
+        let y = Box::new(self.formula(depth - 1));
+        match self.next(4) {
+            0 => VFormula::And(x, y),
+            1 => VFormula::Or(x, y),
+            2 => VFormula::Implies(x, y),
+            _ => VFormula::Iff(x, y),
+        }
+    }
+}
+
+/// `exists_model` agrees with brute force over 4 atoms on seeded random formulas, for prefixes of
+/// length 0 to 2, and leaves the prefix as it was.
+#[test]
+fn exists_model_matches_brute_force() {
+    let mut rng = Rng(7);
+    for _ in 0..200 {
+        let fs: Vec<VFormula> = (0..1 + rng.next(3)).map(|_| rng.formula(3)).collect();
+        let len = rng.next(3) as usize;
+        let prefix: Vec<bool> = (0..len).map(|_| rng.next(2) == 1).collect();
+        let brute = (0..16u32).any(|bits| {
+            let a: Vec<bool> = (0..4).map(|i| (bits >> i) & 1 == 1).collect();
+            a[..len] == prefix[..] && fs.iter().all(|f| eval_v(f, &a) == Some(true))
+        });
+        let mut a = prefix.clone();
+        assert_eq!(exists_model(&fs, &mut a, 4), brute, "{prefix:?}");
+        assert_eq!(a, prefix);
+    }
+}
+
+/// `formal::eval`, which runs `eval_v`, agrees with the truth tables on parsed formulas, and keeps
+/// its error for a missing atom.
+#[test]
+fn formal_eval_runs_the_verified_evaluator() {
+    let f = parse("a & (b -> !c) <-> d").unwrap();
+    for bits in 0..16u32 {
+        let v = |i: u32| (bits >> i) & 1 == 1;
+        let a = [("a", v(0)), ("b", v(1)), ("c", v(2)), ("d", v(3))]
+            .into_iter()
+            .map(|(n, b)| (n.to_string(), b))
+            .collect();
+        let want = (v(0) && (!v(1) || !v(2))) == v(3);
+        assert_eq!(formula_eval(&f, &a), Ok(want));
+    }
+    let a = [("a".to_string(), true)].into_iter().collect();
+    assert_eq!(
+        formula_eval(&parse("a & b").unwrap(), &a),
+        Err("atom `b` has no value".to_string())
+    );
 }

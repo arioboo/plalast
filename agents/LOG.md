@@ -5,6 +5,7 @@ Warnings, errors and issues found in this repo, newest first, with their status.
 
 | Date | Level | Where | Status | Description |
 |---|---|---|---|---|
+| 2026-12-10 | warning | `src/formal.rs` | open | The parser and lean_term have no proof: a precedence or translation mistake would change a clause in Rust and Lean alike; guarded only by unit tests and by Lean re-checking the Rust-chosen witnesses. |
 | 2026-12-09 | issue | `primary.agents-md` | closed | Formalizing found that Specific formats (only Rust and bash launchers) contradicted Rust-only on TypeScript for web pages and user interfaces; resolved by the user amending Specific formats. |
 | 2026-12-09 | warning | `pla-audit deps` | closed | cargo-audit is not installed, so the dependency check is skipped. Solved by installing it system-wide. |
 | 2026-12-09 | issue | `agents/guides/lean.md` | closed | The install section describes elan, but this machine uses the NixOS system Lean (declared in the system flake). Closed: the guide now covers Nix/NixOS first and elan for other machines. |
@@ -15,7 +16,7 @@ Warnings, errors and issues found in this repo, newest first, with their status.
 | 2026-12-02 | error | `src/formal.rs (`formal::solve`)` | closed | Fixed atoms that sort after free atoms were ignored during the greedy search, so a satisfiable input returned no model (e.g. `!z -> a` with `z` false; the Master architecture clause with `master_arch` false). Fixed in 2b3840d. |
 | 2026-12-01 | issue | `agents/subagents` | open | `agents/subagents` and the Master architecture premise describe each role in several places (premise, front matter description, body, structure table); trim the premise to the cycle and the hand-off rule over time. |
 | 2026-12-01 | issue | `agents/lean/` | closed | No Lean project yet, so the Lean duties cannot run. |
-| 2026-12-01 | warning | `src/formal.rs` | open | No Verus proof yet; only unit and logic tests (Verification premise). |
+| 2026-12-01 | warning | `src/formal.rs` | closed | No Verus proof yet; only unit and logic tests (Verification premise). Closed: eval and the exhaustive search that confirms 'no model' are proven in Verus (src/verified.rs: eval_v, holds, exists_model). |
 | 2026-11-28 | warning | `pla-recall --session` | closed | The cycle line names the roles verifier and debug whatever config.subagent_cycle holds. |
 | 2026-11-28 | warning | `config.cycle_behavior` | closed | The limit of 3 rounds of the cycle is only text (in the premise, the schema and pla-recall); nothing enforces it. Closed: kept as an explained rule: the orchestrator states 'round N of 3' in each hand-off; not enforceable by a tool. |
 | 2026-11-28 | issue | `plalast::fantastic::CHECKS` | open | The battery of tests for the 4 fantásticos has 7 checks (one kind, unique names, solves a problem, rendered, and the formal ones: clause well formed, clause non vacuous, category consistent); the rest are still to be defined. |
