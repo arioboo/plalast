@@ -2,9 +2,11 @@
 
 Lean 4 es un lenguaje de programación y un asistente de pruebas. Los teoremas se enuncian como tipos y las pruebas se escriben como programas (o con tácticas como `simp`, `omega` y `decide`); el kernel de Lean comprueba cada paso, así que un fichero que compila es una prueba de que sus teoremas se cumplen. En este repo es la herramienta para la verificación formal y para una base de hechos comprobados que puede crecer.
 
-## Instalación (Linux y macOS)
+## Instalación
 
-Lean se instala con `elan`, su gestor de toolchains (el equivalente de `rustup` para Lean). El instalador solo descarga el binario de `elan` de las releases de leanprover/elan; léelo antes de ejecutarlo. Pasa `--no-modify-path` para que no toque el perfil del shell, y enlaza los binarios en `~/.local/bin`, junto a `verus` y `cargo`, para que los shells no interactivos los encuentren:
+Con NixOS o Nix, Lean viene del paquete `lean4` de nixpkgs, que trae `lean` y `lake`: decláralo en la configuración del sistema (o pruébalo con `nix shell nixpkgs#lean4`), sin `elan`. La versión la fija nixpkgs: comprueba con `lean --version` que coincide con la de `agents/lean/lean-toolchain`; si no, actualiza el sistema o el fichero, no a medias.
+
+En otras máquinas (Linux y macOS), Lean se instala con `elan`, su gestor de toolchains (el equivalente de `rustup` para Lean). El instalador solo descarga el binario de `elan` de las releases de leanprover/elan; léelo antes de ejecutarlo. Pasa `--no-modify-path` para que no toque el perfil del shell, y enlaza los binarios en `~/.local/bin`, junto a `verus` y `cargo`, para que los shells no interactivos los encuentren:
 
 ```sh
 curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh
@@ -14,7 +16,7 @@ for b in elan lean lake; do ln -sf ~/.elan/bin/$b ~/.local/bin/$b; done
 
 Comprueba la instalación con `lean --version` y `lake --version`. Una toolchain ocupa unos 3 GB en `~/.elan`.
 
-Fija una release, no `stable`: cada proyecto guarda su toolchain en un fichero `lean-toolchain`, y `elan` descarga esa versión exacta la primera vez que se usa, así que todas las máquinas comprueban las pruebas con el mismo Lean.
+Fija una release, no `stable`: cada proyecto guarda su toolchain en `lean-toolchain`. Con `elan`, esa versión exacta se descarga la primera vez que se usa; con Nix el fichero no descarga nada y solo dice qué versión se espera.
 
 ## Comandos
 

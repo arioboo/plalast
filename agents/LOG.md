@@ -7,8 +7,8 @@ Warnings, errors and issues found in this repo, newest first, with their status.
 |---|---|---|---|---|
 | 2026-12-09 | issue | `primary.agents-md` | closed | Formalizing found that Specific formats (only Rust and bash launchers) contradicted Rust-only on TypeScript for web pages and user interfaces; resolved by the user amending Specific formats. |
 | 2026-12-09 | warning | `pla-audit deps` | closed | cargo-audit is not installed, so the dependency check is skipped. Solved by installing it system-wide. |
-| 2026-12-09 | issue | `agents/guides/lean.md` | open | The install section describes elan, but this machine uses the NixOS system Lean (declared in the system flake). |
-| 2026-12-09 | warning | `src/formal.rs` | open | Lean certifies witnesses only for the configs Rust lists (`formal::configs`); later: for every param, allowed implies the clauses, with decide. |
+| 2026-12-09 | issue | `agents/guides/lean.md` | closed | The install section describes elan, but this machine uses the NixOS system Lean (declared in the system flake). Closed: the guide now covers Nix/NixOS first and elan for other machines. |
+| 2026-12-09 | warning | `src/formal.rs` | closed | Lean certifies witnesses only for the configs Rust lists (`formal::configs`); later: for every param, allowed implies the clauses, with decide. Closed: one ∀ theorem per scope, checked by decide over every param assignment (up to 8 config atoms). |
 | 2026-12-09 | warning | `src/formal.rs` | open | Contradictions are not certified in Lean (no DRAT/LRAT certificate): they rest on splr and a confirmation by enumeration up to 20 free atoms. |
 | 2026-12-02 | warning | `src/formal.rs (splr 0.19)` | open | With its eliminator off, splr answered unsatisfiable to a satisfiable 18-variable clause set. The eliminator stays on, and every unsatisfiable answer is confirmed by enumeration before it becomes an error. |
 | 2026-12-02 | issue | `Cargo.toml (splr 0.19)` | open | splr debug assertions fail in its eliminator on valid clause sets; mitigated with debug-assertions off for the splr package. Dependency risk: replace splr if the cross-checks disagree. |
@@ -17,7 +17,7 @@ Warnings, errors and issues found in this repo, newest first, with their status.
 | 2026-12-01 | issue | `agents/lean/` | closed | No Lean project yet, so the Lean duties cannot run. |
 | 2026-12-01 | warning | `src/formal.rs` | open | No Verus proof yet; only unit and logic tests (Verification premise). |
 | 2026-11-28 | warning | `pla-recall --session` | closed | The cycle line names the roles verifier and debug whatever config.subagent_cycle holds. |
-| 2026-11-28 | warning | `config.cycle_behavior` | open | The limit of 3 rounds of the cycle is only text (in the premise, the schema and pla-recall); nothing enforces it. |
+| 2026-11-28 | warning | `config.cycle_behavior` | closed | The limit of 3 rounds of the cycle is only text (in the premise, the schema and pla-recall); nothing enforces it. Closed: kept as an explained rule: the orchestrator states 'round N of 3' in each hand-off; not enforceable by a tool. |
 | 2026-11-28 | issue | `plalast::fantastic::CHECKS` | open | The battery of tests for the 4 fantásticos has 7 checks (one kind, unique names, solves a problem, rendered, and the formal ones: clause well formed, clause non vacuous, category consistent); the rest are still to be defined. |
 | 2026-11-28 | issue | `agents/guides` | closed | The guides were in English, but the Languages preference asks for Spanish; translated. |
 | 2026-11-28 | issue | `primary.features.feature_3` | open | language support is too vague to know which problem it solves or when it is done (Problem-first). |

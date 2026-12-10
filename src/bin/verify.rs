@@ -206,10 +206,7 @@ fn lean(root: &Path, cfg: &Value, f: &mut Findings) -> Lean {
 fn ladder(cfg: &Value, lean: &Lean) {
     let all = stars(cfg, lean);
     // A rule at one star is listed too when it has a clause (stale or vacuous): its reason matters.
-    for s in all
-        .iter()
-        .filter(|s| s.stars != 1 || s.why != "no formal clause (prose only)")
-    {
+    for s in all.iter().filter(|s| s.stars != 1 || s.has_clause) {
         let why = if s.why.is_empty() {
             String::new()
         } else {

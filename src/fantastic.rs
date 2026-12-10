@@ -277,6 +277,8 @@ pub struct Stars<'a> {
     pub stars: u8,
     /// What blocks the next star; empty at 5.
     pub why: String,
+    /// The rule has a loaded formal clause (even if it is stale or vacuous).
+    pub has_clause: bool,
 }
 
 /// The ladder of stars of every rule, in order, computed from the brain every time and never
@@ -353,6 +355,7 @@ pub fn stars<'a>(cfg: &'a Value, lean: &Lean) -> Vec<Stars<'a>> {
                 rule: r.name,
                 stars: n,
                 why: blocked.join("; "),
+                has_clause: clause.is_some(),
             });
         }
     }
@@ -497,6 +500,11 @@ mod tests {
         })
     }
 
+    fn has_clause(cfg: &Value, rule: &str) -> bool {
+        let all = stars(cfg, &Lean::Passed);
+        all.iter().find(|s| s.rule == rule).unwrap().has_clause
+    }
+
     fn star_of(cfg: &Value, lean: &Lean, rule: &str) -> (u8, String) {
         let all = stars(cfg, lean);
         let s = all.iter().find(|s| s.rule == rule).unwrap();
@@ -526,6 +534,7 @@ mod tests {
         let c = toy(&[("static_rules", &[("Alpha: a.", "", true)])], &["Alpha"]);
         let (n, why) = star_of(&c, &Lean::Passed, "Alpha");
         assert_eq!((n, why.as_str()), (1, "no formal clause (prose only)"));
+        assert!(!has_clause(&c, "Alpha"));
         // Stale clause.
         let c = toy(
             &[("static_rules", &[("Alpha: a.", "x", false)])],
@@ -534,6 +543,7 @@ mod tests {
         let (n, why) = star_of(&c, &Lean::Passed, "Alpha");
         assert_eq!(n, 1);
         assert!(why.contains("stale"), "{why}");
+        assert!(has_clause(&c, "Alpha"));
         // Tautology.
         let c = toy(
             &[("static_rules", &[("Alpha: a.", "x | !x", true)])],

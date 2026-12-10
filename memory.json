@@ -1619,8 +1619,8 @@
         "date": "2026-11-28",
         "level": "warning",
         "where": "config.cycle_behavior",
-        "descr": "The limit of 3 rounds of the cycle is only text (in the premise, the schema and pla-recall); nothing enforces it.",
-        "status": "open"
+        "descr": "The limit of 3 rounds of the cycle is only text (in the premise, the schema and pla-recall); nothing enforces it. Closed: kept as an explained rule: the orchestrator states 'round N of 3' in each hand-off; not enforceable by a tool.",
+        "status": "closed"
       },
       {
         "date": "2026-11-28",
@@ -1682,15 +1682,15 @@
         "date": "2026-12-09",
         "level": "warning",
         "where": "src/formal.rs",
-        "descr": "Lean certifies witnesses only for the configs Rust lists (`formal::configs`); later: for every param, allowed implies the clauses, with decide.",
-        "status": "open"
+        "descr": "Lean certifies witnesses only for the configs Rust lists (`formal::configs`); later: for every param, allowed implies the clauses, with decide. Closed: one ∀ theorem per scope, checked by decide over every param assignment (up to 8 config atoms).",
+        "status": "closed"
       },
       {
         "date": "2026-12-09",
         "level": "issue",
         "where": "agents/guides/lean.md",
-        "descr": "The install section describes elan, but this machine uses the NixOS system Lean (declared in the system flake).",
-        "status": "open"
+        "descr": "The install section describes elan, but this machine uses the NixOS system Lean (declared in the system flake). Closed: the guide now covers Nix/NixOS first and elan for other machines.",
+        "status": "closed"
       },
       {
         "date": "2026-12-09",
@@ -2253,6 +2253,20 @@
         "commit": "20d3708",
         "change": "merge(main)",
         "descr": "Fast-forward merge of develop."
+      },
+      {
+        "date": "2026-12-10",
+        "branch": "develop",
+        "commit": "f9d8ffe",
+        "change": "feat(formal)",
+        "descr": "Twelve more rules formalized (26 of 31 at 5 stars), 30 new atoms; Languages reads the repo (guides excepted); five rules stay prose with their reason."
+      },
+      {
+        "date": "2026-12-10",
+        "branch": "main",
+        "commit": "f9d8ffe",
+        "change": "merge(main)",
+        "descr": "Fast-forward merge of develop."
       }
     ],
     "index": {
@@ -2583,7 +2597,7 @@
           "descr_-": "Not the subagent files themselves (those are in `agents/subagents/`), not the switch that turns the cycle on (`config.cycle_behavior`)."
         },
         "config.cycle_behavior": {
-          "descr_+": "Whether every task goes through the cycle of `config.subagent_cycle` (`true`, at most 3 rounds) or is delegated one by one (`false`). Set in `params.yaml`.",
+          "descr_+": "Whether every task goes through the cycle of `config.subagent_cycle` (`true`, at most 3 rounds: the orchestrator writes 'round N of 3' in every hand-off and stops after the third; no tool sees where a task starts, so this is an explained rule, not a check) or is delegated one by one (`false`). Set in `params.yaml`.",
           "descr_-": "Not the order of the subagents (`config.subagent_cycle`), not a switch for the master architecture (`config.master_arch`)."
         },
         "config.obligatory": {

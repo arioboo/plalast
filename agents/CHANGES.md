@@ -5,6 +5,8 @@ What happened in each commit, merge and branch of this repo, newest first, as `t
 
 | Date | Branch | Commit | Change |
 |---|---|---|---|
+| 2026-12-10 | main | `f9d8ffe` | merge(main): Fast-forward merge of develop. |
+| 2026-12-10 | develop | `f9d8ffe` | feat(formal): Twelve more rules formalized (26 of 31 at 5 stars), 30 new atoms; Languages reads the repo (guides excepted); five rules stay prose with their reason. |
 | 2026-12-09 | main | `20d3708` | merge(main): Fast-forward merge of develop. |
 | 2026-12-09 | develop | `20d3708` | feat(formal): Eight more rules formalized (14 of 31 at 5 stars), 15 new atoms; Specific formats allows TypeScript for web pages and user interfaces, resolving its conflict with Rust-only. |
 | 2026-12-09 | main | `54a95b9` | merge(main): Fast-forward merge of develop. |

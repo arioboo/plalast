@@ -707,6 +707,21 @@ fn config_atoms(atoms: &Atoms) -> Vec<String> {
     set.into_iter().collect()
 }
 
+/// The top-level conjuncts of the clauses that mention only config atoms (and at least one):
+/// the ones that define the allowed configs (see [`space`]).
+fn space_conjuncts<'a>(clauses: &'a [Clause], names: &[String]) -> Vec<&'a Formula> {
+    let mut all = Vec::new();
+    for c in clauses {
+        conjuncts(&c.formula, &mut all);
+    }
+    all.into_iter()
+        .filter(|f| {
+            let a = atoms_of(f);
+            !a.is_empty() && a.iter().all(|n| names.contains(n))
+        })
+        .collect()
+}
+
 /// The configs the clauses allow, or why they cannot be listed (too many config atoms).
 ///
 /// A config assigns every config atom (lexicographic order, false before true, the first name
@@ -727,17 +742,7 @@ fn space(atoms: &Atoms, clauses: &[Clause]) -> Result<Vec<Assignment>, String> {
             names.len()
         ));
     }
-    let mut all = Vec::new();
-    for c in clauses {
-        conjuncts(&c.formula, &mut all);
-    }
-    let own: Vec<&Formula> = all
-        .into_iter()
-        .filter(|f| {
-            let a = atoms_of(f);
-            !a.is_empty() && a.iter().all(|n| names.contains(n))
-        })
-        .collect();
+    let own = space_conjuncts(clauses, &names);
     let n = names.len();
     let mut out = Vec::new();
     for bits in 0..(1u32 << n) {
@@ -1148,16 +1153,18 @@ fn union_adds_something(atoms: &Atoms, all: &[Clause]) -> bool {
 
 // ---------- the Lean certificate ----------
 
-/// A formula as a Lean `Bool` term over the world `w`.
-fn lean_term(f: &Formula) -> String {
+/// A formula as a Lean `Bool` term. `env` is what an atom is read from: `w.` for a field of the
+/// world `w`, or empty for a bound variable named as the atom.
+fn lean_term(f: &Formula, env: &str) -> String {
+    let t = |x: &Formula| lean_term(x, env);
     match f {
-        Formula::Atom(n) => format!("w.«{n}»"),
+        Formula::Atom(n) => format!("{env}«{n}»"),
         Formula::Const(b) => b.to_string(),
-        Formula::Not(x) => format!("!({})", lean_term(x)),
-        Formula::And(x, y) => format!("({} && {})", lean_term(x), lean_term(y)),
-        Formula::Or(x, y) => format!("({} || {})", lean_term(x), lean_term(y)),
-        Formula::Implies(x, y) => format!("(!({}) || {})", lean_term(x), lean_term(y)),
-        Formula::Iff(x, y) => format!("({} == {})", lean_term(x), lean_term(y)),
+        Formula::Not(x) => format!("!({})", t(x)),
+        Formula::And(x, y) => format!("({} && {})", t(x), t(y)),
+        Formula::Or(x, y) => format!("({} || {})", t(x), t(y)),
+        Formula::Implies(x, y) => format!("(!({}) || {})", t(x), t(y)),
+        Formula::Iff(x, y) => format!("({} == {})", t(x), t(y)),
     }
 }
 
@@ -1200,13 +1207,184 @@ fn witness(
     ));
 }
 
+/// Most config atoms a `∀` over every config is generated for (2^8 cases for `decide`).
+const MAX_LEAN_FORALL: usize = 8;
+
+/// `def allowed`: whether the config atoms (the binders) are an allowed config. It is written by
+/// the same rule as [`space`] (the config-only top-level conjuncts of the clauses and exactly
+/// one true atom per group), so a wrong definition of the space would not be caught by Lean.
+fn lean_allowed(atoms: &Atoms, clauses: &[Clause], names: &[String]) -> String {
+    let mut parts: Vec<String> = space_conjuncts(clauses, names)
+        .into_iter()
+        .map(|f| lean_term(f, ""))
+        .collect();
+    for g in &atoms.groups {
+        let sum: Vec<String> = g.iter().map(|m| format!("«{m}».toNat")).collect();
+        parts.push(format!("({} == 1)", sum.join(" + ")));
+    }
+    let body = if parts.is_empty() {
+        "true".to_string()
+    } else {
+        parts.join(" && ")
+    };
+    format!("def allowed ({}) : Bool := {body}\n\n", binders(names))
+}
+
+fn binders(names: &[String]) -> String {
+    let b: Vec<String> = names.iter().map(|n| format!("«{n}»")).collect();
+    format!("{} : Bool", b.join(" "))
+}
+
+/// For one scope, a witness function over the config atoms (one `match` arm per allowed config,
+/// from the solver and checked by [`eval`], and an arm of all `false` for the rest) and one
+/// theorem, proved by `decide`, that for every allowed config the clauses of the scope hold in
+/// the witness world. A config without a model, or a model the evaluator rejects, writes a
+/// comment and no theorem for the scope.
+fn forall_section(
+    out: &mut String,
+    scope: &str,
+    own: &[&Clause],
+    atoms: &Atoms,
+    space: &[Assignment],
+    names: &[String],
+) {
+    let fs: Vec<Formula> = own.iter().map(|c| c.formula.clone()).collect();
+    let mut arms: Vec<Assignment> = Vec::new();
+    for cfg_a in space {
+        let Some(m) = solve(&fs, cfg_a) else {
+            out.push_str(&format!(
+                "-- {scope} (config {}): no model; contradiction not certified in Lean (needs a DRAT/LRAT certificate)\n",
+                render_config(cfg_a)
+            ));
+            return;
+        };
+        let full = complete(atoms, &m);
+        if !fs.iter().all(|f| eval(f, &full) == Ok(true)) {
+            out.push_str(&format!(
+                "-- {scope} (config {}): the solver model fails the evaluator; nothing certified\n",
+                render_config(cfg_a)
+            ));
+            return;
+        }
+        arms.push(full);
+    }
+    let wit = format!("«wit/{scope}»");
+    if names.is_empty() {
+        out.push_str(&format!("def {wit} : World := {}\n", lean_world(&arms[0])));
+    } else {
+        let args: Vec<String> = names.iter().map(|n| format!("«{n}»")).collect();
+        out.push_str(&format!(
+            "def {wit} ({}) : World :=\n  match {} with\n",
+            binders(names),
+            args.join(", ")
+        ));
+        for full in &arms {
+            let pat: Vec<String> = names.iter().map(|n| full[n].to_string()).collect();
+            out.push_str(&format!("  | {} => {}\n", pat.join(", "), lean_world(full)));
+        }
+        if arms.len() < 1usize << names.len() {
+            let rest = vec!["_"; names.len()].join(", ");
+            let none = complete(atoms, &Assignment::new());
+            out.push_str(&format!("  | {rest} => {}\n", lean_world(&none)));
+        }
+    }
+    let mut body: Vec<String> = names
+        .iter()
+        .map(|n| format!("(w.«{n}» == «{n}»)"))
+        .collect();
+    body.extend(
+        own.iter()
+            .map(|c| format!("«{}».«{}» w", c.category, c.rule)),
+    );
+    let f = format!("(fun (w : World) => {})", body.join(" && "));
+    if names.is_empty() {
+        out.push_str(&format!(
+            "theorem «{scope}/every allowed config» : {f} {wit} = true := by decide\n\n"
+        ));
+    } else {
+        out.push_str(&format!(
+            "theorem «{scope}/every allowed config» : ∀ {}, allowed {} = true → {f} ({wit} {}) = true := by decide\n\n",
+            binders(names),
+            args_of(names),
+            args_of(names)
+        ));
+    }
+}
+
+fn args_of(names: &[String]) -> String {
+    names
+        .iter()
+        .map(|n| format!("«{n}»"))
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// A theorem that the params now (their booleans in `params.yaml`) are an allowed config, or a
+/// comment saying why there is none.
+fn params_now(
+    out: &mut String,
+    cfg: &Value,
+    atoms: &Atoms,
+    space: &[Assignment],
+    names: &[String],
+) {
+    let mut now = Assignment::new();
+    for (a, path) in &atoms.params {
+        if let Some(v) = crate::lookup(cfg, path).and_then(Value::as_bool) {
+            now.insert(a.clone(), v);
+        }
+    }
+    if names.iter().any(|n| !now.contains_key(n)) {
+        out.push_str(
+            "-- params now: some config atoms have no boolean in the params; not checked\n",
+        );
+    } else if !space.contains(&now) {
+        out.push_str(&format!(
+            "-- params now ({}) are not an allowed config; not certified\n",
+            render_config(&now)
+        ));
+    } else {
+        let vals: Vec<String> = names.iter().map(|n| now[n].to_string()).collect();
+        out.push_str(&format!(
+            "theorem «params now are allowed» : allowed {} = true := by decide\n",
+            vals.join(" ")
+        ));
+    }
+}
+
+/// One theorem per allowed config: a world where the clauses of the scope hold (the fallback
+/// when there are too many config atoms for a `∀`).
+fn per_config(out: &mut String, scope: &str, own: &[&Clause], atoms: &Atoms, space: &[Assignment]) {
+    let fs: Vec<Formula> = own.iter().map(|c| c.formula.clone()).collect();
+    let refs: Vec<&Formula> = own.iter().map(|c| &c.formula).collect();
+    let body = own
+        .iter()
+        .map(|c| format!("«{}».«{}» w", c.category, c.rule))
+        .collect::<Vec<_>>()
+        .join(" && ");
+    let expr = format!("(fun (w : World) => {body})");
+    for cfg_a in space {
+        let name = format!("{scope}/config {}", render_config(cfg_a));
+        match solve(&fs, cfg_a) {
+            Some(m) => witness(out, &name, &refs, atoms, &m, true, &expr),
+            None => out.push_str(&format!(
+                "-- {scope} (config {}): no model; contradiction not certified in Lean (needs a DRAT/LRAT certificate)\n",
+                render_config(cfg_a)
+            )),
+        }
+    }
+}
+
 /// The Lean text of the formalization, from the clauses and atoms of the memory: a `World` with
 /// one `Bool` per declared atom, each clause as a function of it, and theorems proved by `decide`
-/// that name a world where each clause holds and one where it fails, and, for every allowed
-/// config, a world where the clauses of each category (and of all of them) hold together. Every
-/// model is checked by [`eval`] before it is written. Where there is no model, a comment says it:
-/// a contradiction is not certified in Lean (that needs a DRAT/LRAT certificate). Pure and
-/// deterministic: the same memory gives the same text.
+/// that name a world where each clause holds and one where it fails, and, per scope (each
+/// category and all of them), one theorem that for every allowed config of the params
+/// (a `∀` over the config atoms, up to [`MAX_LEAN_FORALL`]) the clauses hold together in a
+/// witness world; above that limit, one theorem per allowed config. Every model is checked by
+/// [`eval`] before it is written. Where there is no model, a comment says it: a contradiction is
+/// not certified in Lean (that needs a DRAT/LRAT certificate). Limit: `allowed` is generated by
+/// the same rule as the Rust space of configs, so a wrong definition of that space would not be
+/// caught by Lean. Pure and deterministic: the same memory gives the same text.
 #[must_use]
 pub fn lean(cfg: &Value) -> String {
     let (clauses, _) = read_clauses(cfg);
@@ -1231,7 +1409,7 @@ pub fn lean(cfg: &Value) -> String {
                 "-- text_hash {}\ndef «{}» (w : World) : Bool := {}\n",
                 c.text_hash,
                 c.rule,
-                lean_term(&c.formula)
+                lean_term(&c.formula, "w.")
             ));
         }
         out.push_str(&format!("end «{key}»\n\n"));
@@ -1272,30 +1450,29 @@ pub fn lean(cfg: &Value) -> String {
     if clauses.len() > 1 {
         scopes.push(("all".to_string(), clauses.iter().collect()));
     }
-    for (scope, own) in scopes {
+    let names = config_atoms(&atoms);
+    let forall = !space.is_empty() && names.len() <= MAX_LEAN_FORALL;
+    if forall && !names.is_empty() {
+        out.push_str(&lean_allowed(&atoms, &clauses, &names));
+    }
+    if !space.is_empty() && !forall {
+        out.push_str(&format!(
+            "-- more than {MAX_LEAN_FORALL} config atoms: certified per config, not for all\n"
+        ));
+    }
+    for (scope, own) in &scopes {
         if space.is_empty() {
             out.push_str(&format!(
                 "-- {scope}: no allowed config listed; nothing certified\n"
             ));
+        } else if forall {
+            forall_section(&mut out, scope, own, &atoms, &space, &names);
+        } else {
+            per_config(&mut out, scope, own, &atoms, &space);
         }
-        let fs: Vec<Formula> = own.iter().map(|c| c.formula.clone()).collect();
-        let refs: Vec<&Formula> = own.iter().map(|c| &c.formula).collect();
-        let body = own
-            .iter()
-            .map(|c| format!("«{}».«{}» w", c.category, c.rule))
-            .collect::<Vec<_>>()
-            .join(" && ");
-        let expr = format!("(fun (w : World) => {body})");
-        for cfg_a in &space {
-            let name = format!("{scope}/config {}", render_config(cfg_a));
-            match solve(&fs, cfg_a) {
-                Some(m) => witness(&mut out, &name, &refs, &atoms, &m, true, &expr),
-                None => out.push_str(&format!(
-                    "-- {scope} (config {}): no model; contradiction not certified in Lean (needs a DRAT/LRAT certificate)\n",
-                    render_config(cfg_a)
-                )),
-            }
-        }
+    }
+    if forall && !names.is_empty() {
+        params_now(&mut out, cfg, &atoms, &space, &names);
     }
     out.push_str("\nend Plalast\n");
     out
@@ -2147,11 +2324,16 @@ mod tests {
                 "{text}"
             );
         }
-        assert!(text.contains("theorem «all/config no params»"), "{text}");
         assert!(
-            text.contains("theorem «static_rules/config no params»"),
+            text.contains("theorem «all/every allowed config»"),
             "{text}"
         );
+        assert!(
+            text.contains("theorem «static_rules/every allowed config» : (fun (w : World) =>"),
+            "{text}"
+        );
+        assert!(text.contains("def «wit/all» : World := {"), "{text}");
+        assert!(!text.contains("params now"), "{text}");
         assert!(text.ends_with("end Plalast\n"));
     }
 
@@ -2166,8 +2348,80 @@ mod tests {
             text.contains("-- static_rules (config no params): no model; contradiction not certified in Lean (needs a DRAT/LRAT certificate)"),
             "{text}"
         );
-        assert!(!text.contains("theorem «static_rules/config"), "{text}");
+        assert!(
+            !text.contains("theorem «static_rules/every allowed config»"),
+            "{text}"
+        );
+        assert!(!text.contains("«wit/static_rules»"), "{text}");
         assert!(text.contains("theorem «static_rules/Alpha/sat»"), "{text}");
+    }
+
+    /// Atoms of a toy brain with a boolean param each (`config.<name>`), set to `value`.
+    fn with_params(cfg: &mut Value, names: &[&str], value: bool) {
+        let list: Vec<Value> = names
+            .iter()
+            .map(|n| {
+                let mut a = atom(n);
+                a["param"] = json!(format!("config.{n}"));
+                cfg["config"][*n] = json!(value);
+                a
+            })
+            .collect();
+        cfg["primary"]["agents-md"]["atoms"] = json!(list);
+    }
+
+    #[test]
+    fn lean_quantifies_over_every_allowed_config_with_groups() {
+        let mut cfg = world(
+            &["x"],
+            &[("static_rules", &[("Alpha", "(g1 -> x) & (p -> q)")])],
+        );
+        with_params(&mut cfg, &["x", "g1", "g2", "p", "q"], false);
+        cfg["primary"]["agents-md"]["atom_groups"] = json!([["g1", "g2"]]);
+        cfg["config"]["g2"] = json!(true);
+        cfg["config"]["x"] = json!(false);
+        let text = lean(&cfg);
+        let a = read_atoms(&cfg).0;
+        let cl = read_clauses(&cfg).0;
+        let n = configs(&a, &cl).len();
+        assert!(n > 0 && n < 32, "{n}");
+        // The exactly-one term of the group is in `allowed`.
+        assert!(text.contains("(«g1».toNat + «g2».toNat == 1)"), "{text}");
+        let arms = text
+            .lines()
+            .skip_while(|l| !l.starts_with("def «wit/static_rules»"))
+            .skip(2)
+            .take_while(|l| l.starts_with("  | "))
+            .count();
+        assert_eq!(arms, n + 1, "{text}");
+        assert!(text.contains("  | _, _, _, _, _ => {"), "{text}");
+        assert!(
+            text.contains("theorem «params now are allowed» : allowed false true false false false = true := by decide"),
+            "{text}"
+        );
+        // Params outside the allowed configs: a comment, no theorem.
+        cfg["config"]["g1"] = json!(true);
+        let text = lean(&cfg);
+        assert!(text.contains("-- params now ("), "{text}");
+        assert!(!text.contains("theorem «params now"), "{text}");
+    }
+
+    #[test]
+    fn lean_certifies_per_config_above_eight_config_atoms() {
+        let names: Vec<String> = (1..=9).map(|i| format!("p{i}")).collect();
+        let refs: Vec<&str> = names.iter().map(String::as_str).collect();
+        let mut cfg = world(&["x"], &[("static_rules", &[("Alpha", "p1 -> p2")])]);
+        with_params(&mut cfg, &refs, false);
+        let text = lean(&cfg);
+        assert!(
+            text.contains("-- more than 8 config atoms: certified per config, not for all"),
+            "{text}"
+        );
+        assert!(!text.contains("every allowed config"), "{text}");
+        assert!(
+            text.contains("theorem «static_rules/config p1=false,"),
+            "{text}"
+        );
     }
 
     #[test]

@@ -120,7 +120,7 @@ fn session(root: &Path, cfg: &Value) -> bool {
             String::new()
         };
         println!(
-            "cycle: on (config.cycle_behavior): every task goes {}{again} until it passes, at most 3 rounds; a formalization task skips the first step{}; git stays with the orchestrator",
+            "cycle: on (config.cycle_behavior): every task goes {}{again} until it passes, at most 3 rounds (the orchestrator writes 'round N of 3' in every hand-off and stops after the third; an explained rule, not a check); a formalization task skips the first step{}; git stays with the orchestrator",
             steps.join(" → "),
             if steps.len() > 1 {
                 format!(" and enters at {}, which plans it, then {} implements and {} checks", steps[1], steps.get(2).map_or("the next step", |s| s.as_str()), steps[1])
