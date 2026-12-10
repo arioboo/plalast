@@ -50,15 +50,30 @@ fn real_brain_clauses_load() {
             ("static_rules", "Params untouchable, Memory updatable"),
             ("static_rules", "Secrets"),
             ("static_premises", "Only one brain"),
+            ("static_premises", "Only migrate UP!"),
+            ("static_premises", "One folder for every assistant"),
             ("static_premises", "Specific formats"),
             ("static_premises", "No duplication"),
             ("static_premises", "Open source"),
             ("static_premises", "Conservative, in small verified steps"),
+            ("static_premises", "Lean memory"),
             ("dynamic_premises", "Master architecture"),
+            ("dynamic_premises", "Memory level"),
             ("dynamic_premises", "Write order"),
+            ("dynamic_premises", "Problem-first"),
+            (
+                "dynamic_premises",
+                "Better deterministic and explained than interpreted"
+            ),
             ("dynamic_premises", "Rust-only"),
+            ("dynamic_premises", "Pure calculator"),
             ("dynamic_premises", "Verification (precarious, growing)"),
+            ("good_practices", "Interruptor"),
             ("good_practices", "Changes"),
+            ("good_practices", "Log"),
+            ("good_practices", "Zettelkasten markdown spirit"),
+            ("good_practices", "Where things go"),
+            ("preferences", "Languages"),
         ]
     );
 }
@@ -115,7 +130,7 @@ fn real_brain_warnings() {
     let all = w.join("\n");
     assert!(
         w.iter()
-            .any(|x| x.starts_with(&format!("formal coverage: 14 of {total} rules"))),
+            .any(|x| x.starts_with(&format!("formal coverage: 26 of {total} rules"))),
         "{all}"
     );
     assert!(!all.contains("union-consistent adds nothing"), "{all}");
@@ -124,7 +139,7 @@ fn real_brain_warnings() {
     }
 }
 
-const FORMALIZED: [&str; 14] = [
+const FORMALIZED: [&str; 26] = [
     "Single source",
     "Write only inside the root",
     "Params untouchable, Memory updatable",
@@ -139,6 +154,18 @@ const FORMALIZED: [&str; 14] = [
     "Rust-only",
     "Verification (precarious, growing)",
     "Changes",
+    "Only migrate UP!",
+    "One folder for every assistant",
+    "Lean memory",
+    "Memory level",
+    "Problem-first",
+    "Better deterministic and explained than interpreted",
+    "Pure calculator",
+    "Interruptor",
+    "Log",
+    "Zettelkasten markdown spirit",
+    "Where things go",
+    "Languages",
 ];
 
 #[test]
@@ -151,8 +178,8 @@ fn real_brain_stars_without_lean_stop_at_four() {
         let want = if FORMALIZED.contains(&r.rule) { 4 } else { 1 };
         assert_eq!(r.stars, want, "{}/{}: {}", r.category, r.rule, r.why);
     }
-    assert_eq!(s.iter().filter(|r| r.stars == 4).count(), 14);
-    assert_eq!(s.iter().filter(|r| r.stars == 1).count(), s.len() - 14);
+    assert_eq!(s.iter().filter(|r| r.stars == 4).count(), 26);
+    assert_eq!(s.iter().filter(|r| r.stars == 1).count(), s.len() - 26);
 }
 
 #[test]
@@ -191,4 +218,29 @@ fn typescript_ui_conflict_stays_resolved() {
     assert!(plalast::formal::solve(&premise_formulas(None), &fixed).is_some());
     let old = premise_formulas(Some("other_lang_code_kept -> thin_bash_launcher"));
     assert!(plalast::formal::solve(&old, &fixed).is_none());
+}
+
+/// In the union of all the clauses, the Interruptor clause alone forbids an interruptor change
+/// the user did not ask for, and the asked case has a model. Params untouchable, by itself,
+/// forbids an agent changing params without the user asking.
+#[test]
+fn params_changes_need_the_user() {
+    let cfg = load(Path::new(env!("CARGO_MANIFEST_DIR"))).unwrap();
+    let all: Vec<plalast::formal::Formula> = plalast::formal::load_clauses(&cfg)
+        .unwrap()
+        .into_iter()
+        .map(|c| c.formula)
+        .collect();
+    let fixed = |changed: &str, asked: bool| -> plalast::formal::Assignment {
+        [
+            (changed.to_string(), true),
+            ("user_asked_params_change".to_string(), asked),
+        ]
+        .into_iter()
+        .collect()
+    };
+    for changed in ["interruptor_changed", "agent_changes_params"] {
+        assert!(plalast::formal::solve(&all, &fixed(changed, false)).is_none());
+        assert!(plalast::formal::solve(&all, &fixed(changed, true)).is_some());
+    }
 }

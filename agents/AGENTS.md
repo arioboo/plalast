@@ -97,4 +97,4 @@ Candidates (possible, not in use yet):
 - Naming: when the user says "la memoria", "el contexto" or "el json" (memory, context, the json), they mean `memory.json`. "Los 4 fantásticos" are the sections of AGENTS.md (Reglas - estáticas, Premisas - estáticas, Premisas - dinámicas, Buenas prácticas, Preferencias): there are more than four, the name stays.
 - LLM-friendly languages: desirable, Rust first (see Rust-only). Languages made for LLM programming are a tool to use with caution, but desirable at some point.
 - Formal verification: desirable, but very expensive. Watch out and connect to others' ideas instead of reinventing the wheel.
-- Languages: English for code, the repo and orders to orchestrators (agents and tools); Spanish for guides and for talking with the user.
+- Languages: English for code, the repo (guides excepted) and orders to orchestrators (agents and tools); Spanish for guides and for talking with the user.

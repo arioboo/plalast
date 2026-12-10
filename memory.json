@@ -1045,6 +1045,18 @@
           "Specific formats": {
             "formula": "other_lang_code_kept -> (thin_bash_launcher | web_ui_typescript)",
             "text_hash": "fd5271f4cf185c2e"
+          },
+          "Only migrate UP!": {
+            "formula": "!info_moved_down & !data_field_without_destination & (info_moved_up -> placed_by_descr)",
+            "text_hash": "156b80c327fe3111"
+          },
+          "One folder for every assistant": {
+            "formula": "!assistant_clutters_repo & !claude_dir_non_symlink",
+            "text_hash": "dd8fd59abc538769"
+          },
+          "Lean memory": {
+            "formula": "!always_on_over_budget & !reference_always_on",
+            "text_hash": "d69a75f7d8bb5f23"
           }
         },
         "brain_keys_intro": "The memory (`memory.json`) has exactly three primary keys, each saying what it is (`descr_+`) and what it is not (`descr_-`):"
@@ -1078,6 +1090,22 @@
           "Verification (precarious, growing)": {
             "formula": "(git_commit_made -> verify_run) & (level_skipped -> skip_reported) & !check_weakened",
             "text_hash": "daa378ebcb47f2ea"
+          },
+          "Memory level": {
+            "formula": "(session_started -> session_recall_run) & (on_demand_in_context -> recalled_on_demand)",
+            "text_hash": "ec3f3876059f7df9"
+          },
+          "Problem-first": {
+            "formula": "tool_named -> problem_stated_first",
+            "text_hash": "f725ade0efe50d75"
+          },
+          "Better deterministic and explained than interpreted": {
+            "formula": "(rule_checkable -> rule_is_check) & (!rule_is_check -> rule_explained)",
+            "text_hash": "1f329b7d50fa2195"
+          },
+          "Pure calculator": {
+            "formula": "number_needed -> calc_used",
+            "text_hash": "e808b330272ed74a"
           }
         },
         "state_intro": "The current state of the repo: it changes as the repo grows, so check it against the repo when in doubt.",
@@ -1117,6 +1145,22 @@
           "Changes": {
             "formula": "(git_commit_made -> change_recorded) & (change_recorded -> memory_changed)",
             "text_hash": "5f8861290f578b8a"
+          },
+          "Log": {
+            "formula": "(finding_unfixed -> finding_logged) & (finding_logged -> memory_changed) & (finding_solved -> !log_entry_open)",
+            "text_hash": "6a5a865b95964790"
+          },
+          "Interruptor": {
+            "formula": "interruptor_changed -> params_changed & user_asked_params_change",
+            "text_hash": "cd5b7a137cf5c53a"
+          },
+          "Where things go": {
+            "formula": "memory_changed -> placed_by_descr | new_field_proposed",
+            "text_hash": "98b13b733f038f84"
+          },
+          "Zettelkasten markdown spirit": {
+            "formula": "zettel_note_written -> note_name_has_cdu",
+            "text_hash": "0f3612a8837dfe19"
           }
         }
       },
@@ -1125,8 +1169,14 @@
           "Naming: when the user says \"la memoria\", \"el contexto\" or \"el json\" (memory, context, the json), they mean `memory.json`. \"Los 4 fantásticos\" are the sections of AGENTS.md (Reglas - estáticas, Premisas - estáticas, Premisas - dinámicas, Buenas prácticas, Preferencias): there are more than four, the name stays.",
           "LLM-friendly languages: desirable, Rust first (see Rust-only). Languages made for LLM programming are a tool to use with caution, but desirable at some point.",
           "Formal verification: desirable, but very expensive. Watch out and connect to others' ideas instead of reinventing the wheel.",
-          "Languages: English for code, the repo and orders to orchestrators (agents and tools); Spanish for guides and for talking with the user."
-        ]
+          "Languages: English for code, the repo (guides excepted) and orders to orchestrators (agents and tools); Spanish for guides and for talking with the user."
+        ],
+        "formal": {
+          "Languages": {
+            "formula": "repo_text_in_english & guide_in_spanish & user_chat_in_spanish",
+            "text_hash": "3abc86a7e2a8d0c7"
+          }
+        }
       },
       "atoms": [
         {
@@ -1310,6 +1360,156 @@
           "name": "check_weakened",
           "descr_+": "A test, proof or lint was weakened so that it passes.",
           "descr_-": "Not a fix of the code or the contract."
+        },
+        {
+          "name": "info_moved_down",
+          "descr_+": "Information moves down (config > primary > data) in the memory.",
+          "descr_-": "Not a move up, nor a deletion."
+        },
+        {
+          "name": "data_field_without_destination",
+          "descr_+": "A field stays in `data` with no planned destination above.",
+          "descr_-": "Not a field that has one."
+        },
+        {
+          "name": "info_moved_up",
+          "descr_+": "Information moves up to a field that fits it better.",
+          "descr_-": "Not a new field written directly where it fits."
+        },
+        {
+          "name": "placed_by_descr",
+          "descr_+": "What is saved goes to the field whose descr_+ fits it and whose descr_- does not exclude it.",
+          "descr_-": "Not a field chosen by its name alone."
+        },
+        {
+          "name": "new_field_proposed",
+          "descr_+": "A new field with descr_+ and descr_- is proposed because none fits.",
+          "descr_-": "Not a field added without both."
+        },
+        {
+          "name": "assistant_clutters_repo",
+          "descr_+": "An assistant writes its own drafts, reports or scripts outside `agents/`, the root included.",
+          "descr_-": "Not files the task asks for."
+        },
+        {
+          "name": "claude_dir_non_symlink",
+          "descr_+": "`.claude/` holds something that is not a symlink into `agents/`.",
+          "descr_-": "Not the git-ignored settings.local.json."
+        },
+        {
+          "name": "always_on_over_budget",
+          "descr_+": "The always-on docs exceed `config.lint.max_lines`.",
+          "descr_-": "Not the on-demand docs."
+        },
+        {
+          "name": "reference_always_on",
+          "descr_+": "A map, overview or reference material is always on instead of on demand.",
+          "descr_-": "Not docs about how to work, such as PROBLEMS.md and PROCEDURES.md; not a rule an agent cannot learn from the repo."
+        },
+        {
+          "name": "session_started",
+          "descr_+": "An agent session starts.",
+          "descr_-": "Not a resumed tool call."
+        },
+        {
+          "name": "session_recall_run",
+          "descr_+": "`pla-recall --session` runs at the start (the hook).",
+          "descr_-": "Not a later recall."
+        },
+        {
+          "name": "on_demand_in_context",
+          "descr_+": "An on-demand item is brought into the context.",
+          "descr_-": "Not an always-on doc."
+        },
+        {
+          "name": "recalled_on_demand",
+          "descr_+": "It came through `pla-recall --show <id>` or `pla-recall <term>`.",
+          "descr_-": "Not read from memory.json by hand."
+        },
+        {
+          "name": "tool_named",
+          "descr_+": "A text names a tool for a job.",
+          "descr_-": "Not a text about the problem only."
+        },
+        {
+          "name": "problem_stated_first",
+          "descr_+": "The problem it solves is said in plain language before the tool's name.",
+          "descr_-": "Not a name followed by its features."
+        },
+        {
+          "name": "rule_checkable",
+          "descr_+": "A rule can be checked by a tool the same way every time.",
+          "descr_-": "Not a rule that needs judgment."
+        },
+        {
+          "name": "rule_is_check",
+          "descr_+": "The rule is a hook or a check, with its reason next to it.",
+          "descr_-": "Not only an instruction."
+        },
+        {
+          "name": "rule_explained",
+          "descr_+": "The rule is explained well enough to follow without guessing.",
+          "descr_-": "Not a bare name."
+        },
+        {
+          "name": "number_needed",
+          "descr_+": "A number has to be computed for a task.",
+          "descr_-": "Not a number copied from a source."
+        },
+        {
+          "name": "calc_used",
+          "descr_+": "It comes from the exact result of `plalast::calc` / `pla-calc`.",
+          "descr_-": "Not computed in the head or a free-form script."
+        },
+        {
+          "name": "interruptor_changed",
+          "descr_+": "An interruptor in params.yaml (after the mark) is set or changed.",
+          "descr_-": "Not the default left unset."
+        },
+        {
+          "name": "finding_unfixed",
+          "descr_+": "A warning, error or issue is found and not fixed in the same step.",
+          "descr_-": "Not one fixed in that step."
+        },
+        {
+          "name": "finding_logged",
+          "descr_+": "It has an entry in `primary.log`.",
+          "descr_-": "Not only said in the chat."
+        },
+        {
+          "name": "finding_solved",
+          "descr_+": "The finding is solved.",
+          "descr_-": "Not worked around."
+        },
+        {
+          "name": "log_entry_open",
+          "descr_+": "Its log entry still has status open.",
+          "descr_-": "Not a closed entry."
+        },
+        {
+          "name": "zettel_note_written",
+          "descr_+": "A note is written in the agent zettelkasten.",
+          "descr_-": "Not a doc of the repo."
+        },
+        {
+          "name": "note_name_has_cdu",
+          "descr_+": "Its file name is the CDU code, then a kebab-case title.",
+          "descr_-": "Not a free name."
+        },
+        {
+          "name": "repo_text_in_english",
+          "descr_+": "Code, repo text and orders to orchestrators are in English.",
+          "descr_-": "Not the guides nor the chat with the user."
+        },
+        {
+          "name": "guide_in_spanish",
+          "descr_+": "The guides are in Spanish.",
+          "descr_-": "Not the code nor the repo docs."
+        },
+        {
+          "name": "user_chat_in_spanish",
+          "descr_+": "The agent talks with the user in Spanish.",
+          "descr_-": "Not orders to agents and tools."
         }
       ]
     },
@@ -2037,6 +2237,20 @@
         "date": "2026-12-09",
         "branch": "main",
         "commit": "54a95b9",
+        "change": "merge(main)",
+        "descr": "Fast-forward merge of develop."
+      },
+      {
+        "date": "2026-12-09",
+        "branch": "develop",
+        "commit": "20d3708",
+        "change": "feat(formal)",
+        "descr": "Eight more rules formalized (14 of 31 at 5 stars), 15 new atoms; Specific formats allows TypeScript for web pages and user interfaces, resolving its conflict with Rust-only."
+      },
+      {
+        "date": "2026-12-09",
+        "branch": "main",
+        "commit": "20d3708",
         "change": "merge(main)",
         "descr": "Fast-forward merge of develop."
       }
