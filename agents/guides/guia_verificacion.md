@@ -49,14 +49,14 @@ Antes de cada commit, en este orden (de lo barato a lo caro, parando en el prime
 | Estrellas | Significa | Nivel |
 |---|---|---|
 | 1 | declarada: nombre único, resuelve un problema, renderizada y con un tipo | L0 |
-| 2 | formalizada: cláusula cargada, no obsoleta (hash del texto) y no vacía | L0 |
+| 2 | formalizada: cláusula cargada, no obsoleta (hash del texto; una obsoleta además es un error de `pla-lint`, no solo una estrella perdida) y no vacía | L0 |
 | 3 | consistente en su categoría | L7 |
 | 4 | consistente con todas, con el modelo recomprobado por otra implementación | L7 |
 | 5 | certificada por `lake build` | L9 |
 
 *All-to-all compatible* no tiene fórmula: la certifica la comprobación de la unión (estrella 2 si la unión comparte átomos entre categorías, 4 si es consistente, 5 si Lean prueba «all/every allowed config»).
 
-Una regla sin cláusula se queda en 1 estrella: es honesto, no un fallo. Sin `lake` el máximo es 4 y se dice con su motivo.
+Una regla sin cláusula ni marca de unión es un error de `pla-lint` (formal-covered), y una cláusula obsoleta también (clause-fresh): revisa la cláusula y guarda el hash nuevo. Sin `lake` el máximo es 4 y se dice con su motivo.
 
 7. Pasadas 3 rondas del ciclo sin que los checks pasen, el orquestador para e informa.
 

@@ -5,6 +5,8 @@ What happened in each commit, merge and branch of this repo, newest first, as `t
 
 | Date | Branch | Commit | Change |
 |---|---|---|---|
+| 2026-12-10 | main | `263374d` | merge(main): Fast-forward merge of develop. |
+| 2026-12-10 | develop | `263374d` | feat(formal): Lean re-reads every clause's formula text and proves it equal to our parser and lean_term (28 theorems); Lean keywords rejected as atom names; feature_1 done. |
 | 2026-12-10 | main | `70275fc` | merge(main): Fast-forward merge of develop. |
 | 2026-12-10 | develop | `70275fc` | refactor(formal): splr replaced by CaDiCaL 1.9.5 (crate cadical 0.1.16) with the fixed atoms as assumptions; Clauses.lean unchanged. |
 | 2026-12-10 | main | `28bdacd` | merge(main): Fast-forward merge of develop. |

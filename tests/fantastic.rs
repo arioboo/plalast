@@ -131,6 +131,7 @@ fn real_brain_warnings() {
     let w = plalast::formal::warnings(&cfg);
     let all = w.join("\n");
     assert!(!all.contains("formal coverage"), "{all}");
+    assert!(!all.contains("[clause-stale]"), "{all}");
     assert_eq!(plalast::formal::coverage(&cfg), (28, 1, total));
     assert!(!all.contains("union-consistent adds nothing"), "{all}");
     for bad in ["is forced to", "are outside", "no clause uses it"] {

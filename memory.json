@@ -1647,8 +1647,8 @@
         "date": "2026-11-28",
         "level": "issue",
         "where": "plalast::fantastic::CHECKS",
-        "descr": "The battery of tests for the 4 fantásticos has 7 checks (one kind, unique names, solves a problem, rendered, and the formal ones: clause well formed, clause non vacuous, category consistent); the rest are still to be defined.",
-        "status": "open"
+        "descr": "The battery of tests for the 4 fantásticos has 7 checks (one kind, unique names, solves a problem, rendered, and the formal ones: clause well formed, clause non vacuous, category consistent); the rest are still to be defined. Closed: the battery has 10 checks (one kind, unique names, solves a problem, rendered, clause well formed, non vacuous, category consistent, formal covered, clause fresh, references); new ones are added when a rule needs locking.",
+        "status": "closed"
       },
       {
         "date": "2026-11-28",
@@ -1753,6 +1753,13 @@
         "level": "warning",
         "where": "Cargo.toml (cadical 0.1.16)",
         "descr": "Vendors CaDiCaL 1.9.5 (2.x needs bindgen/libclang); building needs a C++ compiler; maintenance of the crate to watch with pla-audit deps.",
+        "status": "open"
+      },
+      {
+        "date": "2026-12-10",
+        "level": "warning",
+        "where": "plalast::fantastic references",
+        "descr": "\"(see `path`)\" passes for any file under a listed folder, because the check reads the memory, not the disk.",
         "status": "open"
       }
     ],
@@ -2412,6 +2419,20 @@
         "date": "2026-12-10",
         "branch": "main",
         "commit": "70275fc",
+        "change": "merge(main)",
+        "descr": "Fast-forward merge of develop."
+      },
+      {
+        "date": "2026-12-10",
+        "branch": "develop",
+        "commit": "263374d",
+        "change": "feat(formal)",
+        "descr": "Lean re-reads every clause's formula text and proves it equal to our parser and lean_term (28 theorems); Lean keywords rejected as atom names; feature_1 done."
+      },
+      {
+        "date": "2026-12-10",
+        "branch": "main",
+        "commit": "263374d",
         "change": "merge(main)",
         "descr": "Fast-forward merge of develop."
       }

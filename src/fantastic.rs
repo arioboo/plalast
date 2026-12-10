@@ -146,11 +146,14 @@ pub fn unknown_kinds(cfg: &Value) -> Vec<(&'static str, String)> {
 pub type Check = fn(&Value, &Fantastic) -> Vec<String>;
 
 /// The battery of checks every category goes through, by name: the four about the text of its
-/// rules and, on its formal clauses (`crate::formal`), that they are well formed, that none is
-/// a tautology or unsatisfiable alone, and that they hold together in every allowed config of
-/// the params. Add a check here and every category runs it (in `pla-lint memory` and in
-/// `tests/fantastic.rs`).
-pub const CHECKS: [(&str, Check); 7] = [
+/// rules (one kind, unique names, solves a problem, rendered); on its formal clauses
+/// (`crate::formal`), that they are well formed, that none is a tautology or unsatisfiable
+/// alone, that they hold together in every allowed config of the params, that every rule has a
+/// clause or a union mark (a new rule must come with its clause in the same change) and that
+/// none is stale; and that every reference in a rule text (`(see X)`, backticked memory paths
+/// and file paths) points at something that exists. Add a check here and every category runs it
+/// (in `pla-lint memory` and in `tests/fantastic.rs`).
+pub const CHECKS: [(&str, Check); 10] = [
     ("one-kind", one_kind),
     ("unique-names", unique_names),
     ("solves-a-problem", solves_a_problem),
@@ -158,7 +161,122 @@ pub const CHECKS: [(&str, Check); 7] = [
     ("clause-wellformed", clause_wellformed),
     ("clause-non-vacuous", clause_non_vacuous),
     ("category-consistent", category_consistent),
+    ("formal-covered", formal_covered),
+    ("clause-fresh", clause_fresh),
+    ("references", references),
 ];
+
+fn formal_covered(cfg: &Value, f: &Fantastic) -> Vec<String> {
+    crate::formal::uncovered(cfg, f.key)
+}
+
+fn clause_fresh(cfg: &Value, f: &Fantastic) -> Vec<String> {
+    crate::formal::stale(cfg, f.key)
+}
+
+/// Extensions that make a backticked token a file name, not a field of the memory (`data.json`).
+const FILE_EXTENSIONS: [&str; 10] = [
+    "md", "json", "yaml", "yml", "rs", "toml", "sh", "pdf", "lean", "txt",
+];
+
+/// Whether a token that starts like a path of the memory is one, in this order: it resolves (or
+/// is a param switch); or a prefix of it resolves to an object with a key equal to the rest,
+/// dots included (`primary.structure.memory.json`); or it has one dot and a known file extension
+/// (`data.json`).
+fn is_memory_reference(cfg: &Value, tok: &str) -> bool {
+    if crate::lookup(cfg, tok).is_some() || crate::interruptor(cfg, tok).is_some() {
+        return true;
+    }
+    let dots: Vec<usize> = tok.match_indices('.').map(|(i, _)| i).collect();
+    if dots
+        .iter()
+        .any(|&i| crate::lookup(cfg, &tok[..i]).is_some_and(|v| v.get(&tok[i + 1..]).is_some()))
+    {
+        return true;
+    }
+    dots.len() == 1 && FILE_EXTENSIONS.contains(&&tok[dots[0] + 1..])
+}
+
+/// Whether `tok` is a path of `config.structure` or lies under a listed folder.
+fn is_listed_path(cfg: &Value, tok: &str) -> bool {
+    crate::structure(cfg)
+        .iter()
+        .filter_map(|e| crate::entry_path(cfg, e))
+        .any(|p| p == tok || (p.ends_with('/') && (tok.starts_with(&p) || format!("{tok}/") == p)))
+}
+
+/// The backticked tokens of a text without `<` or a space.
+fn plain_tokens(text: &str) -> Vec<&str> {
+    text.split('`')
+        .skip(1)
+        .step_by(2)
+        .filter(|t| !t.contains('<') && !t.contains(' ') && !t.is_empty())
+        .collect()
+}
+
+/// Every reference in the text of each rule points at something that exists: `(see X)` a rule,
+/// a section title of AGENTS.md or a listed path; a backticked `config.`, `primary.` or `data.`
+/// token a field of the memory or a param switch; a backticked token with `/` a path of
+/// `config.structure` (or under a listed folder). A URL, an absolute path of the machine, a
+/// fraction and a file name such as `data.json` are not references; text with an odd number of
+/// backticks is an error.
+fn references(cfg: &Value, f: &Fantastic) -> Vec<String> {
+    let names: Vec<&str> = rules(cfg).into_iter().map(|(_, n)| n).collect();
+    let titles: Vec<&str> = arr(&crate::content(cfg)["agents_md"], "sections")
+        .iter()
+        .filter_map(|s| s["title"].as_str())
+        .collect();
+    let mut out = Vec::new();
+    for r in &f.rules {
+        let mut rest = r.text;
+        while let Some(i) = rest.find("(see ") {
+            let after = &rest[i + 5..];
+            let Some(j) = after.find(')') else { break };
+            let x = &after[..j];
+            rest = &after[j..];
+            let listed = x
+                .strip_prefix('`')
+                .and_then(|t| t.split('`').next())
+                .is_some_and(|t| is_listed_path(cfg, t));
+            if !(names.contains(&x) || titles.contains(&x) || listed) {
+                out.push(format!(
+                    "`{}`: (see {x}) names no rule, AGENTS.md section or listed path",
+                    r.name
+                ));
+            }
+        }
+        if r.text.matches('`').count() % 2 == 1 {
+            out.push(format!(
+                "`{}`: an odd number of backticks: a token is left open",
+                r.name
+            ));
+            continue;
+        }
+        for tok in plain_tokens(r.text) {
+            let digits_only = tok.chars().all(|c| c.is_ascii_digit() || c == '/');
+            if tok.contains("://") || tok.starts_with('/') || digits_only {
+                continue; // a URL, an absolute path of the machine, a fraction
+            }
+            if ["config.", "primary.", "data."]
+                .iter()
+                .any(|p| tok.starts_with(p))
+            {
+                if !is_memory_reference(cfg, tok) {
+                    out.push(format!(
+                        "`{}`: `{tok}` is not a field of the memory nor a param",
+                        r.name
+                    ));
+                }
+            } else if tok.contains('/') && !is_listed_path(cfg, tok) {
+                out.push(format!(
+                    "`{}`: `{tok}` is not a path of config.structure",
+                    r.name
+                ));
+            }
+        }
+    }
+    out
+}
 
 fn clause_wellformed(cfg: &Value, f: &Fantastic) -> Vec<String> {
     crate::formal::wellformed(cfg, f.key)
@@ -727,5 +845,140 @@ mod tests {
             None,
             "contradiction between `Alpha`, `Beta` (configs: no params)"
         ));
+    }
+
+    fn has(cfg: &Value, key: &str, check: &str, part: &str) -> bool {
+        let f = get(cfg, CATEGORIES.iter().find(|c| **c == key).unwrap());
+        let run = CHECKS.iter().find(|(n, _)| *n == check).unwrap().1;
+        run(cfg, &f).iter().any(|m| m.contains(part))
+    }
+
+    #[test]
+    fn formal_covered_wants_a_clause_or_a_mark_for_every_rule() {
+        let c = toy(
+            &[(
+                "static_rules",
+                &[("Alpha: a.", "x", true), ("Beta: b.", "", true)][..],
+            )],
+            &["Alpha", "Beta"],
+        );
+        assert!(has(
+            &c,
+            "static_rules",
+            "formal-covered",
+            "`Beta` has no formal clause nor union mark (prose only)"
+        ));
+        assert!(!has(&c, "static_rules", "formal-covered", "`Alpha`"));
+        let c = toy(
+            &[(
+                "static_rules",
+                &[("Alpha: a.", "x", true), ("Beta: b.", "@union", true)][..],
+            )],
+            &["Alpha", "Beta"],
+        );
+        assert!(!has(&c, "static_rules", "formal-covered", "has no formal"));
+    }
+
+    #[test]
+    fn clause_fresh_wants_the_stored_hash_to_match_the_text() {
+        let c = toy(
+            &[("static_rules", &[("Alpha: a.", "x", false)][..])],
+            &["Alpha"],
+        );
+        assert!(has(
+            &c,
+            "static_rules",
+            "clause-fresh",
+            "`Alpha` [clause-stale]"
+        ));
+        let c = toy(
+            &[("static_rules", &[("Alpha: a.", "x", true)][..])],
+            &["Alpha"],
+        );
+        assert!(!has(&c, "static_rules", "clause-fresh", "stale"));
+        let c = toy(
+            &[("static_rules", &[("Alpha: a.", "@union", false)][..])],
+            &["Alpha"],
+        );
+        assert!(has(&c, "static_rules", "clause-fresh", "[clause-stale]"));
+    }
+
+    fn with_texts(a: &str) -> Value {
+        json!({
+            "config": {"obligatory": ["primary.agents-md.static_rules"], "keep": 1, "paths": {"lean": "agents/lean"}},
+            "structure": [
+                {"path": "agents/", "type": "dir"},
+                {"path": "memory.json", "type": "file"}
+            ],
+            "params": {"interruptors": {"primary.mode.demo": "enabled"}},
+            "primary": {
+                "structure": {"memory.json": {"description": "the memory"}},
+                "agents-md": {"static_rules": {"items": [a, "Beta: b."]}},
+                "docs": {"content": {"agents_md": {"sections": [{"title": "Reglas - estáticas", "blocks": []}]}}}
+            }
+        })
+    }
+
+    #[test]
+    fn references_must_point_at_something_that_exists() {
+        let ok = with_texts("Alpha: (see Beta) (see Reglas - estáticas) (see `agents/x.md`) `config.keep` `primary.mode.demo` `memory.json` `agents/skills/<name>` `a b/c`.");
+        assert!(
+            references(&ok, &get(&ok, "static_rules")).is_empty(),
+            "{:?}",
+            references(&ok, &get(&ok, "static_rules"))
+        );
+        let bad = with_texts("Alpha: (see Nowhere) `config.gone` `data.gone` `src/lib.rs`.");
+        assert!(has(
+            &bad,
+            "static_rules",
+            "references",
+            "`Alpha`: (see Nowhere) names no rule, AGENTS.md section or listed path"
+        ));
+        assert!(has(
+            &bad,
+            "static_rules",
+            "references",
+            "`Alpha`: `config.gone` is not a field of the memory nor a param"
+        ));
+        assert!(has(
+            &bad,
+            "static_rules",
+            "references",
+            "`Alpha`: `data.gone` is not a field of the memory nor a param"
+        ));
+        assert!(has(
+            &bad,
+            "static_rules",
+            "references",
+            "`Alpha`: `src/lib.rs` is not a path of config.structure"
+        ));
+        let odd = with_texts("Alpha: `config.keep and more.");
+        assert!(has(
+            &odd,
+            "static_rules",
+            "references",
+            "odd number of backticks"
+        ));
+        // Memory paths with dots in a key, typos that end like a file, and file names.
+        let bad = |t: &str| {
+            let c = with_texts(&format!("Alpha: `{t}`."));
+            has(
+                &c,
+                "static_rules",
+                "references",
+                "is not a field of the memory",
+            )
+        };
+        assert!(bad("config.path.lean"));
+        assert!(!bad("config.keep"));
+        assert!(!bad("config.paths.lean"));
+        assert!(!bad("data.json"));
+        assert!(bad("primary.structure.nothere.json"));
+        assert!(!bad("primary.structure.memory.json"));
+        // Not references: a URL, a fraction, an absolute path of the machine, a file name.
+        let skip = with_texts(
+            "Alpha: `https://github.com/leanprover/lean4` `1/3` `/etc/nixos` `data.json`.",
+        );
+        assert!(references(&skip, &get(&skip, "static_rules")).is_empty());
     }
 }

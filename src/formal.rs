@@ -1212,32 +1212,50 @@ pub fn is_stale_mark(cfg: &Value, d: &Discharged) -> bool {
     current_hash(cfg, d.category, &d.rule).is_some_and(|now| now != d.text_hash)
 }
 
-/// What is odd but not wrong, in a fixed order: coverage, stale clauses, params forced by the
-/// clauses, current params outside the allowed configs, unused atoms, and a union check that
-/// adds nothing over the category checks.
+/// The rules of category `key` with no formal clause and no union mark (prose only): a new rule
+/// must come with its clause in the same change.
 #[must_use]
-pub fn warnings(cfg: &Value) -> Vec<String> {
-    let atoms = declared(cfg);
+pub fn uncovered(cfg: &Value, key: &str) -> Vec<String> {
+    let have: BTreeSet<String> = read_clauses(cfg)
+        .0
+        .into_iter()
+        .filter(|c| c.category == key)
+        .map(|c| c.rule)
+        .chain(
+            discharged(cfg)
+                .into_iter()
+                .filter(|d| d.category == key)
+                .map(|d| d.rule),
+        )
+        .collect();
+    let Some(key) = crate::fantastic::CATEGORIES.into_iter().find(|c| *c == key) else {
+        return Vec::new();
+    };
+    crate::fantastic::get(cfg, key)
+        .rules
+        .into_iter()
+        .filter(|r| !have.contains(r.name))
+        .map(|r| {
+            format!(
+                "`{}` has no formal clause nor union mark (prose only)",
+                r.name
+            )
+        })
+        .collect()
+}
+
+/// The clauses and union marks of category `key` whose rule text changed since they were
+/// written.
+#[must_use]
+pub fn stale(cfg: &Value, key: &str) -> Vec<String> {
     let all = read_clauses(cfg).0;
-    let mut out = Vec::new();
-    let (n, d, m) = coverage(cfg);
-    if n + d < m {
-        let by_union = match d {
-            0 => String::new(),
-            1 => " and 1 is discharged by the union check".to_string(),
-            _ => format!(" and {d} are discharged by the union check"),
-        };
-        out.push(format!(
-            "formal coverage: {n} of {m} rules have a clause{by_union} ({} are prose only)",
-            m - n - d
-        ));
-    }
     let marks = discharged(cfg);
     let stored = all
         .iter()
         .map(|c| (c.category, &c.rule, &c.text_hash))
         .chain(marks.iter().map(|d| (d.category, &d.rule, &d.text_hash)));
-    for (category, rule, hash) in stored {
+    let mut out = Vec::new();
+    for (category, rule, hash) in stored.filter(|(c, _, _)| *c == key) {
         if let Some(now) = current_hash(cfg, category, rule).filter(|now| now != hash) {
             out.push(format!(
                 "{}.formal.`{rule}` [clause-stale]: the rule text changed since the clause was written (text_hash {hash}, now {now}); review the clause, then store the new hash",
@@ -1245,6 +1263,17 @@ pub fn warnings(cfg: &Value) -> Vec<String> {
             ));
         }
     }
+    out
+}
+
+/// What is odd but not wrong, in a fixed order: params forced by the clauses, current params
+/// outside the allowed configs, unused atoms, and a union check that adds nothing over the
+/// category checks.
+#[must_use]
+pub fn warnings(cfg: &Value) -> Vec<String> {
+    let atoms = declared(cfg);
+    let all = read_clauses(cfg).0;
+    let mut out = Vec::new();
     let space = space(&atoms, &all).unwrap_or_default();
     if !space.is_empty() {
         for (a, path) in &atoms.params {
@@ -2493,11 +2522,8 @@ mod tests {
         assert!(union_consistent(&cfg).is_empty());
         assert_eq!(coverage(&cfg), (0, 0, 6));
         let w = warnings(&cfg);
-        assert!(
-            w.iter()
-                .any(|x| x == "formal coverage: 0 of 6 rules have a clause (6 are prose only)"),
-            "{w:?}"
-        );
+        assert!(!w.iter().any(|x| x.contains("formal coverage")), "{w:?}");
+        assert_eq!(uncovered(&cfg, "static_rules").len(), 2);
         assert!(
             w.iter()
                 .all(|x| !x.contains("union-consistent adds nothing")),
@@ -2604,17 +2630,17 @@ mod tests {
     }
 
     #[test]
-    fn stale_clause_warns() {
+    fn a_stale_clause_is_found() {
         let mut cfg = world(
             &["a"],
             &[("static_rules", &[("Alpha", "a"), ("Beta", "a")])],
         );
         cfg["primary"]["agents-md"]["static_rules"]["formal"]["Alpha"]["text_hash"] =
             json!(text_hash("Alpha: first rule. More."));
-        let w = warnings(&cfg);
-        let stale: Vec<&String> = w.iter().filter(|x| x.contains("[clause-stale]")).collect();
-        assert_eq!(stale.len(), 1, "{w:?}");
-        assert!(stale[0].contains("`Beta`"), "{w:?}");
+        let w = stale(&cfg, "static_rules");
+        assert_eq!(w.len(), 1, "{w:?}");
+        assert!(w[0].contains("`Beta`"), "{w:?}");
+        assert!(!warnings(&cfg).iter().any(|x| x.contains("[clause-stale]")));
     }
 
     #[test]
@@ -2890,7 +2916,7 @@ mod tests {
             .contains("-- Beta (static_rules): discharged by «all/every allowed config» below\n"));
         assert!(!lean(&cfg).contains("«Beta»"));
         assert!(is_stale_mark(&cfg, &discharged(&cfg)[0]));
-        let w = warnings(&cfg).join("\n");
+        let w = stale(&cfg, "static_rules").join("\n");
         assert!(w.contains("`Beta` [clause-stale]"), "{w}");
     }
 
