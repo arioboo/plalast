@@ -6,7 +6,7 @@ Warnings, errors and issues found in this repo, newest first, with their status.
 | Date | Level | Where | Status | Description |
 |---|---|---|---|---|
 | 2026-12-10 | warning | `Cargo.toml (cadical 0.1.16)` | open | Vendors CaDiCaL 1.9.5 (2.x needs bindgen/libclang); building needs a C++ compiler; maintenance of the crate to watch with pla-audit deps. |
-| 2026-12-10 | warning | `src/formal.rs` | open | The parser and lean_term have no proof: a precedence or translation mistake would change a clause in Rust and Lean alike; guarded only by unit tests and by Lean re-checking the Rust-chosen witnesses. |
+| 2026-12-10 | warning | `src/formal.rs` | closed | The parser and lean_term have no proof: a precedence or translation mistake would change a clause in Rust and Lean alike; guarded only by unit tests and by Lean re-checking the Rust-chosen witnesses. Closed: translation validation: each clause's formula text is re-parsed by Lean itself (with notations matching the grammar) and proved equal by decide to the Lean term our parser and lean_term produce; per clause, not a general proof of the parser. |
 | 2026-12-09 | issue | `primary.agents-md` | closed | Formalizing found that Specific formats (only Rust and bash launchers) contradicted Rust-only on TypeScript for web pages and user interfaces; resolved by the user amending Specific formats. |
 | 2026-12-09 | warning | `pla-audit deps` | closed | cargo-audit is not installed, so the dependency check is skipped. Solved by installing it system-wide. |
 | 2026-12-09 | issue | `agents/guides/lean.md` | closed | The install section describes elan, but this machine uses the NixOS system Lean (declared in the system flake). Closed: the guide now covers Nix/NixOS first and elan for other machines. |

@@ -5,5 +5,5 @@ Features of the project and their status. Source: `primary.features` in `memory.
 
 | Feature | Description | Status |
 |---|---|---|
-| feature_1 | Verus + Rust | in progress |
+| feature_1 | Verus + Rust | done |
 | feature_2 | agent-zettelkasten | pending |

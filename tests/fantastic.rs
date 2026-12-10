@@ -260,3 +260,11 @@ fn real_brain_discharges_only_all_to_all_compatible() {
         [("dynamic_premises", "All-to-all compatible".to_string())]
     );
 }
+
+#[test]
+fn real_brain_clauses_are_cross_checked_in_lean() {
+    let cfg = load(Path::new(env!("CARGO_MANIFEST_DIR"))).unwrap();
+    let clauses = plalast::formal::load_clauses(&cfg).unwrap().len();
+    let text = plalast::formal::lean(&cfg);
+    assert_eq!(plalast::formal::parse_checks(&text), clauses);
+}

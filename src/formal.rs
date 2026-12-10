@@ -159,7 +159,10 @@ impl Parser {
     }
 }
 
-/// Parses a formula; any malformed text is an `Err`, never a panic.
+/// Parses a formula; any malformed text is an `Err`, never a panic. Grammar, from the loosest to
+/// the tightest: `<->` (left), `->` (right), `|` (left), `&` (left), `!` (prefix), then atoms,
+/// `true`, `false` and parentheses. The Lean header of [`lean`] declares the same precedences
+/// and associativities for `⇔` and `⇒`, and Lean re-reads every formula (see [`lean_text`]).
 pub fn parse(src: &str) -> Result<Formula, String> {
     let mut p = Parser {
         toks: lex(src)?,
@@ -398,6 +401,8 @@ pub struct Clause {
     pub category: &'static str,
     pub rule: String,
     pub formula: Formula,
+    /// The formula as written in the memory (what the parser read).
+    pub source: String,
     pub text_hash: String,
 }
 
@@ -412,6 +417,58 @@ pub struct Atoms {
 
 const ATOMS_PATH: &str = "primary.agents-md.atoms";
 const GROUPS_PATH: &str = "primary.agents-md.atom_groups";
+
+/// Words Lean reads as syntax: an atom with one of these names could not be written bare in the
+/// formula text that Lean re-parses.
+const LEAN_KEYWORDS: [&str; 47] = [
+    "abbrev",
+    "and",
+    "at",
+    "axiom",
+    "by",
+    "calc",
+    "class",
+    "deriving",
+    "def",
+    "do",
+    "else",
+    "end",
+    "example",
+    "exists",
+    "for",
+    "from",
+    "fun",
+    "have",
+    "if",
+    "import",
+    "in",
+    "inductive",
+    "infix",
+    "infixl",
+    "infixr",
+    "instance",
+    "let",
+    "local",
+    "macro",
+    "match",
+    "mutual",
+    "namespace",
+    "not",
+    "notation",
+    "open",
+    "or",
+    "prefix",
+    "section",
+    "show",
+    "structure",
+    "then",
+    "theorem",
+    "variable",
+    "where",
+    "with",
+    "using",
+    "return",
+];
 
 fn is_atom_name(n: &str) -> bool {
     let mut cs = n.chars();
@@ -504,6 +561,12 @@ fn read_atom(cfg: &Value, i: usize, a: &Value, out: &mut Atoms, errs: &mut Vec<S
     if !is_atom_name(name) {
         errs.push(format!(
             "{ATOMS_PATH}[{i}]: name `{name}` must be lowercase snake case ([a-z][a-z0-9_]*) and not true or false"
+        ));
+        return;
+    }
+    if LEAN_KEYWORDS.contains(&name) {
+        errs.push(format!(
+            "{ATOMS_PATH}[{i}]: name `{name}` is a Lean keyword, so the generated Lean could not use it bare"
         ));
         return;
     }
@@ -726,6 +789,7 @@ fn read_clause(
         category: key,
         rule: rule.to_string(),
         formula,
+        source: v["formula"].as_str().unwrap_or("").to_string(),
         text_hash: hash.to_string(),
     })
 }
@@ -1603,6 +1667,65 @@ fn per_config(out: &mut String, scope: &str, own: &[&Clause], atoms: &Atoms, spa
     }
 }
 
+/// The notations Lean reads a formula text with: `⇒` right associative below `||`, `⇔` left
+/// associative below `⇒`, the same as the grammar of [`parse`].
+const LEAN_NOTATION: &str = "def «imp» (a b : Bool) : Bool := !a || b\ndef «iffb» (a b : Bool) : Bool := a == b\ninfixr:25 \" ⇒ \" => «imp»\ninfixl:20 \" ⇔ \" => «iffb»\n\n";
+
+/// A formula text as Lean reads it with [`LEAN_NOTATION`]: plain replacements, in this order,
+/// of `<->`, `->`, `&` and `|`; the atoms stay bare names.
+#[must_use]
+pub fn lean_text(src: &str) -> String {
+    src.replace("<->", " ⇔ ")
+        .replace("->", " ⇒ ")
+        .replace('&', " && ")
+        .replace('|', " || ")
+}
+
+/// For a clause: a theorem that the formula text, re-read by Lean, equals the Lean term that our
+/// parser and `lean_term` produced (`«cat».«rule»`), for every value of its atoms. This checks
+/// the translation of each clause, not the parser in general.
+fn parsed_theorem(out: &mut String, c: &Clause, atoms: &Atoms) {
+    let name = format!("{}/{}/parsed", c.category, c.rule);
+    let vars: Vec<String> = crate::formal::atoms(&c.formula).into_iter().collect();
+    if vars.len() > MAX_LEAN_UNSAT {
+        out.push_str(&format!(
+            "-- {name}: not cross-checked (more than {MAX_LEAN_UNSAT} atoms)\n"
+        ));
+        return;
+    }
+    let world: Assignment = atoms.names.iter().map(|n| (n.clone(), false)).collect();
+    let fields: Vec<String> = world
+        .keys()
+        .map(|n| {
+            if vars.contains(n) {
+                format!("«{n}» := «{n}»")
+            } else {
+                format!("«{n}» := false")
+            }
+        })
+        .collect();
+    let forall = if vars.is_empty() {
+        String::new()
+    } else {
+        format!("∀ {}, ", binders(&vars))
+    };
+    out.push_str(&format!(
+        "theorem «{name}» : {forall}({}) = «{}».«{}» {{ {} }} := by decide\n",
+        lean_text(&c.source),
+        c.category,
+        c.rule,
+        fields.join(", ")
+    ));
+}
+
+/// How many clause parses the Lean text cross-checks (its `/parsed` theorems).
+#[must_use]
+pub fn parse_checks(lean: &str) -> usize {
+    lean.lines()
+        .filter(|l| l.starts_with("theorem «") && l.contains("/parsed»"))
+        .count()
+}
+
 /// The Lean text of the formalization, from the clauses and atoms of the memory: a `World` with
 /// one `Bool` per declared atom, each clause as a function of it, and theorems proved by `decide`
 /// that name a world where each clause holds and one where it fails, and, per scope (each
@@ -1643,6 +1766,10 @@ pub fn lean(cfg: &Value) -> String {
             ));
         }
         out.push_str(&format!("end «{key}»\n\n"));
+    }
+    out.push_str(LEAN_NOTATION);
+    for c in &clauses {
+        parsed_theorem(&mut out, c, &atoms);
     }
     let bg = background(&atoms);
     for c in &clauses {
@@ -2558,16 +2685,19 @@ mod tests {
     #[test]
     fn lean_is_deterministic_and_every_clause_has_its_witnesses() {
         let cfg = world(
-            &["x", "y", "end"],
+            &["x", "y", "stop"],
             &[
-                ("static_rules", &[("Alpha", "x -> y"), ("Beta", "!end | x")]),
+                (
+                    "static_rules",
+                    &[("Alpha", "x -> y"), ("Beta", "!stop | x")],
+                ),
                 ("dynamic_premises", &[("Gamma", "x <-> (y & true)")]),
             ],
         );
         let text = lean(&cfg);
         assert_eq!(text, lean(&cfg));
         assert!(text.starts_with("-- generated by pla-build from memory.json; do not edit\n"));
-        assert!(text.contains("  «end» : Bool\n"), "{text}");
+        assert!(text.contains("  «stop» : Bool\n"), "{text}");
         for (cat, rule) in [
             ("static_rules", "Alpha"),
             ("static_rules", "Beta"),
@@ -2896,5 +3026,78 @@ mod tests {
             ),
             "{text}"
         );
+    }
+
+    #[test]
+    fn lean_rereads_every_formula_and_ties_the_notation_to_the_parser() {
+        let cfg = world(
+            &["x", "y"],
+            &[
+                (
+                    "static_rules",
+                    &[("Alpha", "x -> y -> x"), ("Beta", "!x | y")],
+                ),
+                ("dynamic_premises", &[("Gamma", "x <-> y <-> true")]),
+            ],
+        );
+        let text = lean(&cfg);
+        assert!(
+            text.contains("def «imp» (a b : Bool) : Bool := !a || b\n"),
+            "{text}"
+        );
+        assert_eq!(parse_checks(&text), 3, "{text}");
+        assert!(
+            text.contains("theorem «static_rules/Alpha/parsed» : ∀ «x» «y» : Bool, (x  ⇒  y  ⇒  x) = «static_rules».«Alpha» { «x» := «x», «y» := «y» } := by decide"),
+            "{text}"
+        );
+        // The header has the associativity and order the parser has.
+        let x = || Box::new(Formula::Atom("a".into()));
+        let (b, c) = (
+            Box::new(Formula::Atom("b".into())),
+            Box::new(Formula::Atom("c".into())),
+        );
+        assert_eq!(
+            parse("a -> b -> c").unwrap(),
+            Formula::Implies(x(), Box::new(Formula::Implies(b.clone(), c.clone())))
+        );
+        assert_eq!(
+            parse("a <-> b <-> c").unwrap(),
+            Formula::Iff(Box::new(Formula::Iff(x(), b)), c)
+        );
+        assert!(LEAN_NOTATION.contains("infixr:25 \" ⇒ \" => «imp»"));
+        assert!(LEAN_NOTATION.contains("infixl:20 \" ⇔ \" => «iffb»"));
+    }
+
+    #[test]
+    fn lean_text_replaces_the_connectives_in_order() {
+        assert_eq!(lean_text("a <-> b -> c"), "a  ⇔  b  ⇒  c");
+        assert_eq!(lean_text("!a & (b | c)"), "!a  &&  (b  ||  c)");
+    }
+
+    #[test]
+    fn lean_does_not_cross_check_above_twelve_atoms() {
+        let names: Vec<String> = (1..=13).map(|i| format!("a{i}")).collect();
+        let refs: Vec<&str> = names.iter().map(String::as_str).collect();
+        let f = names.join(" & ");
+        let cfg = toy(&refs, &[], &[("static_rules", "U", f.as_str())]);
+        let text = lean(&cfg);
+        assert!(
+            text.contains("-- static_rules/U/parsed: not cross-checked (more than 12 atoms)"),
+            "{text}"
+        );
+        assert_eq!(parse_checks(&text), 0);
+    }
+
+    #[test]
+    fn a_lean_keyword_is_not_an_atom_name() {
+        for kw in [
+            "end", "fun", "at", "by", "do", "if", "then", "else", "let", "in", "have", "show",
+            "from", "open", "match", "with", "where", "and",
+        ] {
+            let cfg = brain(json!([atom(kw)]), json!({}));
+            let e = load_atoms(&cfg).unwrap_err().join("\n");
+            assert!(e.contains("is a Lean keyword"), "{kw}: {e}");
+        }
+        assert!(load_atoms(&brain(json!([atom("endpoint")]), json!({}))).is_ok());
     }
 }

@@ -1607,7 +1607,7 @@
     "features": {
       "feature_1": {
         "descr": "Verus + Rust",
-        "status": "in progress"
+        "status": "done"
       },
       "feature_2": {
         "descr": "agent-zettelkasten",
@@ -1745,8 +1745,8 @@
         "date": "2026-12-10",
         "level": "warning",
         "where": "src/formal.rs",
-        "descr": "The parser and lean_term have no proof: a precedence or translation mistake would change a clause in Rust and Lean alike; guarded only by unit tests and by Lean re-checking the Rust-chosen witnesses.",
-        "status": "open"
+        "descr": "The parser and lean_term have no proof: a precedence or translation mistake would change a clause in Rust and Lean alike; guarded only by unit tests and by Lean re-checking the Rust-chosen witnesses. Closed: translation validation: each clause's formula text is re-parsed by Lean itself (with notations matching the grammar) and proved equal by decide to the Lean term our parser and lean_term produce; per clause, not a general proof of the parser.",
+        "status": "closed"
       },
       {
         "date": "2026-12-10",
@@ -2398,6 +2398,20 @@
         "date": "2026-12-10",
         "branch": "main",
         "commit": "28bdacd",
+        "change": "merge(main)",
+        "descr": "Fast-forward merge of develop."
+      },
+      {
+        "date": "2026-12-10",
+        "branch": "develop",
+        "commit": "70275fc",
+        "change": "refactor(formal)",
+        "descr": "splr replaced by CaDiCaL 1.9.5 (crate cadical 0.1.16) with the fixed atoms as assumptions; Clauses.lean unchanged."
+      },
+      {
+        "date": "2026-12-10",
+        "branch": "main",
+        "commit": "70275fc",
         "change": "merge(main)",
         "descr": "Fast-forward merge of develop."
       }

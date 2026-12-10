@@ -18,7 +18,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 7 0 R >>
 endobj
 7 0 obj
-<< /Length 8369 >>
+<< /Length 8331 >>
 stream
 BT /F2 20.0 Tf 56.0 758.0 Td (Gu\355a de verificaci\363n) Tj ET
 BT /F2 15.0 Tf 56.0 724.0 Td (El problema) Tj ET
@@ -31,150 +31,149 @@ BT /F2 15.0 Tf 56.0 607.0 Td (La escalera) Tj ET
 BT /F1 11.0 Tf 56.0 587.6 Td (Del m\341s barato al m\341s fuerte. "Nivel pla-verify" dice d\363nde corre hoy cada nivel. Los costes son) Tj ET
 BT /F1 11.0 Tf 56.0 572.2 Td (medidos \(m\) o estimados \(e\), con 4 n\372cleos y cach\351 caliente.) Tj ET
 BT /F2 8.0 Tf 59.0 551.0 Td (Nivel) Tj ET
-BT /F2 8.0 Tf 117.1 551.0 Td (Qu\351 garantiza) Tj ET
-BT /F2 8.0 Tf 199.1 551.0 Td (Qu\351 NO) Tj ET
-BT /F2 8.0 Tf 199.1 539.8 Td (garantiza) Tj ET
-BT /F2 8.0 Tf 262.2 551.0 Td (Herramientas) Tj ET
-BT /F2 8.0 Tf 357.8 551.0 Td (En plalast hoy) Tj ET
-BT /F2 8.0 Tf 448.3 551.0 Td (Nivel de) Tj ET
-BT /F2 8.0 Tf 448.3 539.8 Td (pla-verify) Tj ET
-BT /F2 8.0 Tf 498.2 551.0 Td (Coste) Tj ET
-BT /F2 8.0 Tf 498.2 539.8 Td (aprox.) Tj ET
+BT /F2 8.0 Tf 116.9 551.0 Td (Qu\351 garantiza) Tj ET
+BT /F2 8.0 Tf 197.5 551.0 Td (Qu\351 NO) Tj ET
+BT /F2 8.0 Tf 197.5 539.8 Td (garantiza) Tj ET
+BT /F2 8.0 Tf 260.0 551.0 Td (Herramientas) Tj ET
+BT /F2 8.0 Tf 353.1 551.0 Td (En plalast hoy) Tj ET
+BT /F2 8.0 Tf 448.7 551.0 Td (Nivel de) Tj ET
+BT /F2 8.0 Tf 448.7 539.8 Td (pla-verify) Tj ET
+BT /F2 8.0 Tf 498.5 551.0 Td (Coste) Tj ET
+BT /F2 8.0 Tf 498.5 539.8 Td (aprox.) Tj ET
 0.5 w 56.0 533.8 m 539.0 533.8 l S
 BT /F1 8.0 Tf 59.0 522.6 Td (L0) Tj ET
 BT /F1 8.0 Tf 59.0 511.4 Td (Coherencia) Tj ET
 BT /F1 8.0 Tf 59.0 500.2 Td (con el cerebro) Tj ET
-BT /F1 8.0 Tf 117.1 522.6 Td (Cada doc generado) Tj ET
-BT /F1 8.0 Tf 117.1 511.4 Td (coincide byte a byte) Tj ET
-BT /F1 8.0 Tf 117.1 500.2 Td (con memory.json; la) Tj ET
-BT /F1 8.0 Tf 117.1 489.0 Td (memoria est\341 bien) Tj ET
-BT /F1 8.0 Tf 117.1 477.8 Td (formada) Tj ET
-BT /F1 8.0 Tf 199.1 522.6 Td (Que la memoria) Tj ET
-BT /F1 8.0 Tf 199.1 511.4 Td (diga algo cierto) Tj ET
-BT /F1 8.0 Tf 262.2 522.6 Td (pla-build, pla-lint) Tj ET
-BT /F1 8.0 Tf 262.2 511.4 Td (\(propios\)) Tj ET
-BT /F1 8.0 Tf 357.8 522.6 Td (en uso: pla-build) Tj ET
-BT /F1 8.0 Tf 357.8 511.4 Td (--check, pla-lint) Tj ET
-BT /F1 8.0 Tf 357.8 500.2 Td (memory modules) Tj ET
-BT /F1 8.0 Tf 448.3 522.6 Td (consistency) Tj ET
-BT /F1 8.0 Tf 498.2 522.6 Td (0,5 s \(m\)) Tj ET
+BT /F1 8.0 Tf 116.9 522.6 Td (Cada doc generado) Tj ET
+BT /F1 8.0 Tf 116.9 511.4 Td (coincide byte a byte) Tj ET
+BT /F1 8.0 Tf 116.9 500.2 Td (con memory.json; la) Tj ET
+BT /F1 8.0 Tf 116.9 489.0 Td (memoria est\341 bien) Tj ET
+BT /F1 8.0 Tf 116.9 477.8 Td (formada) Tj ET
+BT /F1 8.0 Tf 197.5 522.6 Td (Que la memoria) Tj ET
+BT /F1 8.0 Tf 197.5 511.4 Td (diga algo cierto) Tj ET
+BT /F1 8.0 Tf 260.0 522.6 Td (pla-build, pla-lint) Tj ET
+BT /F1 8.0 Tf 260.0 511.4 Td (\(propios\)) Tj ET
+BT /F1 8.0 Tf 353.1 522.6 Td (en uso: pla-build --check,) Tj ET
+BT /F1 8.0 Tf 353.1 511.4 Td (pla-lint memory modules) Tj ET
+BT /F1 8.0 Tf 448.7 522.6 Td (consistency) Tj ET
+BT /F1 8.0 Tf 498.5 522.6 Td (0,5 s \(m\)) Tj ET
 0.5 w 56.0 471.8 m 539.0 471.8 l S
 BT /F1 8.0 Tf 59.0 460.6 Td (L1 Estilo y) Tj ET
 BT /F1 8.0 Tf 59.0 449.4 Td (lint est\341tico) Tj ET
-BT /F1 8.0 Tf 117.1 460.6 Td (Formato uniforme y) Tj ET
-BT /F1 8.0 Tf 117.1 449.4 Td (patrones de error) Tj ET
-BT /F1 8.0 Tf 117.1 438.2 Td (comunes ausentes) Tj ET
-BT /F1 8.0 Tf 199.1 460.6 Td (Que el c\363digo) Tj ET
-BT /F1 8.0 Tf 199.1 449.4 Td (haga lo que) Tj ET
-BT /F1 8.0 Tf 199.1 438.2 Td (debe) Tj ET
-BT /F1 8.0 Tf 262.2 460.6 Td (rustfmt) Tj ET
-BT /F1 8.0 Tf 262.2 449.4 Td (\(https://github.com/rust-l) Tj ET
-BT /F1 8.0 Tf 262.2 438.2 Td (ang/rustfmt\), clippy) Tj ET
-BT /F1 8.0 Tf 262.2 427.0 Td (\(https://github.com/rust-l) Tj ET
-BT /F1 8.0 Tf 262.2 415.8 Td (ang/rust-clippy\)) Tj ET
-BT /F1 8.0 Tf 357.8 460.6 Td (en uso: pla-lint rust) Tj ET
-BT /F1 8.0 Tf 448.3 460.6 Td (logic) Tj ET
-BT /F1 8.0 Tf 498.2 460.6 Td (0,5 s \(m\);) Tj ET
-BT /F1 8.0 Tf 498.2 449.4 Td (5-20 s) Tj ET
-BT /F1 8.0 Tf 498.2 438.2 Td (tras un) Tj ET
-BT /F1 8.0 Tf 498.2 427.0 Td (cambio) Tj ET
-BT /F1 8.0 Tf 498.2 415.8 Td (\(e\)) Tj ET
+BT /F1 8.0 Tf 116.9 460.6 Td (Formato uniforme y) Tj ET
+BT /F1 8.0 Tf 116.9 449.4 Td (patrones de error) Tj ET
+BT /F1 8.0 Tf 116.9 438.2 Td (comunes ausentes) Tj ET
+BT /F1 8.0 Tf 197.5 460.6 Td (Que el c\363digo) Tj ET
+BT /F1 8.0 Tf 197.5 449.4 Td (haga lo que) Tj ET
+BT /F1 8.0 Tf 197.5 438.2 Td (debe) Tj ET
+BT /F1 8.0 Tf 260.0 460.6 Td (rustfmt) Tj ET
+BT /F1 8.0 Tf 260.0 449.4 Td (\(https://github.com/rust-) Tj ET
+BT /F1 8.0 Tf 260.0 438.2 Td (lang/rustfmt\), clippy) Tj ET
+BT /F1 8.0 Tf 260.0 427.0 Td (\(https://github.com/rust-) Tj ET
+BT /F1 8.0 Tf 260.0 415.8 Td (lang/rust-clippy\)) Tj ET
+BT /F1 8.0 Tf 353.1 460.6 Td (en uso: pla-lint rust) Tj ET
+BT /F1 8.0 Tf 448.7 460.6 Td (logic) Tj ET
+BT /F1 8.0 Tf 498.5 460.6 Td (0,5 s \(m\);) Tj ET
+BT /F1 8.0 Tf 498.5 449.4 Td (5-20 s) Tj ET
+BT /F1 8.0 Tf 498.5 438.2 Td (tras un) Tj ET
+BT /F1 8.0 Tf 498.5 427.0 Td (cambio) Tj ET
+BT /F1 8.0 Tf 498.5 415.8 Td (\(e\)) Tj ET
 0.5 w 56.0 409.8 m 539.0 409.8 l S
 BT /F1 8.0 Tf 59.0 398.6 Td (L2) Tj ET
 BT /F1 8.0 Tf 59.0 387.4 Td (Dependencias) Tj ET
 BT /F1 8.0 Tf 59.0 376.2 Td (y secretos) Tj ET
-BT /F1 8.0 Tf 117.1 398.6 Td (Ninguna dependencia) Tj ET
-BT /F1 8.0 Tf 117.1 387.4 Td (con aviso RustSec) Tj ET
-BT /F1 8.0 Tf 117.1 376.2 Td (conocido; ning\372n) Tj ET
-BT /F1 8.0 Tf 117.1 365.0 Td (secreto ni dato) Tj ET
-BT /F1 8.0 Tf 117.1 353.8 Td (personal en los) Tj ET
-BT /F1 8.0 Tf 117.1 342.6 Td (ficheros) Tj ET
-BT /F1 8.0 Tf 199.1 398.6 Td (Dependencias) Tj ET
-BT /F1 8.0 Tf 199.1 387.4 Td (sin aviso pero) Tj ET
-BT /F1 8.0 Tf 199.1 376.2 Td (malas; avisos) Tj ET
-BT /F1 8.0 Tf 199.1 365.0 Td (a\372n no) Tj ET
-BT /F1 8.0 Tf 199.1 353.8 Td (publicados) Tj ET
-BT /F1 8.0 Tf 262.2 398.6 Td (cargo-audit) Tj ET
-BT /F1 8.0 Tf 262.2 387.4 Td (\(https://github.com/rusts) Tj ET
-BT /F1 8.0 Tf 262.2 376.2 Td (ec/rustsec\)) Tj ET
-BT /F1 8.0 Tf 357.8 398.6 Td (en uso, pero en) Tj ET
-BT /F1 8.0 Tf 357.8 387.4 Td (pla-audit secrets deps,) Tj ET
-BT /F1 8.0 Tf 357.8 376.2 Td (no en pla-verify) Tj ET
-BT /F1 8.0 Tf 448.3 398.6 Td (fuera:) Tj ET
-BT /F1 8.0 Tf 448.3 387.4 Td (pla-audit) Tj ET
-BT /F1 8.0 Tf 498.2 398.6 Td (0,2 s \(m,) Tj ET
-BT /F1 8.0 Tf 498.2 387.4 Td (repo\)) Tj ET
-0.5 w 56.0 336.6 m 539.0 336.6 l S
-BT /F1 8.0 Tf 59.0 325.4 Td (L3 Tests de) Tj ET
-BT /F1 8.0 Tf 59.0 314.2 Td (ejemplo) Tj ET
-BT /F1 8.0 Tf 117.1 325.4 Td (Los casos escritos) Tj ET
-BT /F1 8.0 Tf 117.1 314.2 Td (dan el resultado) Tj ET
-BT /F1 8.0 Tf 117.1 303.0 Td (esperado) Tj ET
-BT /F1 8.0 Tf 199.1 325.4 Td (Los casos que) Tj ET
-BT /F1 8.0 Tf 199.1 314.2 Td (nadie escribi\363) Tj ET
-BT /F1 8.0 Tf 262.2 325.4 Td (cargo test) Tj ET
-BT /F1 8.0 Tf 357.8 325.4 Td (en uso: tests/wiring.rs,) Tj ET
-BT /F1 8.0 Tf 357.8 314.2 Td (tests/fantastic.rs,) Tj ET
-BT /F1 8.0 Tf 357.8 303.0 Td (tests/logic.rs) Tj ET
-BT /F1 8.0 Tf 448.3 325.4 Td (logic) Tj ET
-BT /F1 8.0 Tf 498.2 325.4 Td (0,8 s \(m\);) Tj ET
-BT /F1 8.0 Tf 498.2 314.2 Td (+2-3 s si) Tj ET
-BT /F1 8.0 Tf 498.2 303.0 Td (recompila) Tj ET
-0.5 w 56.0 297.0 m 539.0 297.0 l S
-BT /F1 8.0 Tf 59.0 285.8 Td (L4 Tests de) Tj ET
-BT /F1 8.0 Tf 59.0 274.6 Td (contrato) Tj ET
-BT /F1 8.0 Tf 117.1 285.8 Td (Una funci\363n cumple) Tj ET
-BT /F1 8.0 Tf 117.1 274.6 Td (en ejecuci\363n el) Tj ET
-BT /F1 8.0 Tf 117.1 263.4 Td (contrato) Tj ET
-BT /F1 8.0 Tf 117.1 252.2 Td (\(requires/ensures\)) Tj ET
-BT /F1 8.0 Tf 117.1 241.0 Td (que la prueba formal) Tj ET
-BT /F1 8.0 Tf 117.1 229.8 Td (declara) Tj ET
-BT /F1 8.0 Tf 199.1 285.8 Td (Contratos que) Tj ET
-BT /F1 8.0 Tf 199.1 274.6 Td (a\372n no existen) Tj ET
-BT /F1 8.0 Tf 262.2 285.8 Td (cargo test +) Tj ET
-BT /F1 8.0 Tf 262.2 274.6 Td (src/verified.rs) Tj ET
-BT /F1 8.0 Tf 357.8 285.8 Td (parcial: pocos) Tj ET
-BT /F1 8.0 Tf 357.8 274.6 Td (contratos,) Tj ET
-BT /F1 8.0 Tf 357.8 263.4 Td (formal_contracts en) Tj ET
-BT /F1 8.0 Tf 357.8 252.2 Td (tests/logic.rs) Tj ET
-BT /F1 8.0 Tf 448.3 285.8 Td (logic) Tj ET
-BT /F1 8.0 Tf 498.2 285.8 Td (incluido) Tj ET
-BT /F1 8.0 Tf 498.2 274.6 Td (en L3) Tj ET
-0.5 w 56.0 223.8 m 539.0 223.8 l S
-BT /F1 8.0 Tf 59.0 212.6 Td (L5) Tj ET
-BT /F1 8.0 Tf 59.0 201.4 Td (Propiedades,) Tj ET
-BT /F1 8.0 Tf 59.0 190.2 Td (mutaci\363n y) Tj ET
-BT /F1 8.0 Tf 59.0 179.0 Td (fuzzing) Tj ET
-BT /F1 8.0 Tf 117.1 212.6 Td (Una propiedad se) Tj ET
-BT /F1 8.0 Tf 117.1 201.4 Td (cumple en miles de) Tj ET
-BT /F1 8.0 Tf 117.1 190.2 Td (entradas al azar; los) Tj ET
-BT /F1 8.0 Tf 117.1 179.0 Td (tests detectan fallos) Tj ET
-BT /F1 8.0 Tf 117.1 167.8 Td (inyectados; entradas) Tj ET
-BT /F1 8.0 Tf 117.1 156.6 Td (hostiles no rompen) Tj ET
-BT /F1 8.0 Tf 199.1 212.6 Td (Que valga para) Tj ET
-BT /F1 8.0 Tf 199.1 201.4 Td (todas las) Tj ET
-BT /F1 8.0 Tf 199.1 190.2 Td (entradas \(no es) Tj ET
-BT /F1 8.0 Tf 199.1 179.0 Td (prueba\)) Tj ET
-BT /F1 8.0 Tf 262.2 212.6 Td (proptest) Tj ET
-BT /F1 8.0 Tf 262.2 201.4 Td (\(https://github.com/propt) Tj ET
-BT /F1 8.0 Tf 262.2 190.2 Td (est-rs/proptest\),) Tj ET
-BT /F1 8.0 Tf 262.2 179.0 Td (cargo-mutants) Tj ET
-BT /F1 8.0 Tf 262.2 167.8 Td (\(https://github.com/sourc) Tj ET
-BT /F1 8.0 Tf 262.2 156.6 Td (efrog/cargo-mutants\),) Tj ET
-BT /F1 8.0 Tf 262.2 145.4 Td (cargo-fuzz) Tj ET
-BT /F1 8.0 Tf 262.2 134.2 Td (\(https://github.com/rust-f) Tj ET
-BT /F1 8.0 Tf 262.2 123.0 Td (uzz/cargo-fuzz\), Miri) Tj ET
-BT /F1 8.0 Tf 262.2 111.8 Td (\(https://github.com/rust-l) Tj ET
-BT /F1 8.0 Tf 262.2 100.6 Td (ang/miri\)) Tj ET
-BT /F1 8.0 Tf 357.8 212.6 Td (candidato: nada) Tj ET
-BT /F1 8.0 Tf 357.8 201.4 Td (instalado) Tj ET
-BT /F1 8.0 Tf 448.3 212.6 Td (sin nivel) Tj ET
-BT /F1 8.0 Tf 448.3 201.4 Td (\(ser\355a) Tj ET
-BT /F1 8.0 Tf 448.3 190.2 Td (logic\)) Tj ET
-BT /F1 8.0 Tf 498.2 212.6 Td (segundos) Tj ET
-BT /F1 8.0 Tf 498.2 201.4 Td (a minutos) Tj ET
-BT /F1 8.0 Tf 498.2 190.2 Td (\(e\)) Tj ET
-0.5 w 56.0 94.6 m 539.0 94.6 l S
+BT /F1 8.0 Tf 116.9 398.6 Td (Ninguna) Tj ET
+BT /F1 8.0 Tf 116.9 387.4 Td (dependencia con) Tj ET
+BT /F1 8.0 Tf 116.9 376.2 Td (aviso RustSec) Tj ET
+BT /F1 8.0 Tf 116.9 365.0 Td (conocido; ning\372n) Tj ET
+BT /F1 8.0 Tf 116.9 353.8 Td (secreto ni dato) Tj ET
+BT /F1 8.0 Tf 116.9 342.6 Td (personal en los) Tj ET
+BT /F1 8.0 Tf 116.9 331.4 Td (ficheros) Tj ET
+BT /F1 8.0 Tf 197.5 398.6 Td (Dependencias) Tj ET
+BT /F1 8.0 Tf 197.5 387.4 Td (sin aviso pero) Tj ET
+BT /F1 8.0 Tf 197.5 376.2 Td (malas; avisos) Tj ET
+BT /F1 8.0 Tf 197.5 365.0 Td (a\372n no) Tj ET
+BT /F1 8.0 Tf 197.5 353.8 Td (publicados) Tj ET
+BT /F1 8.0 Tf 260.0 398.6 Td (cargo-audit) Tj ET
+BT /F1 8.0 Tf 260.0 387.4 Td (\(https://github.com/rust) Tj ET
+BT /F1 8.0 Tf 260.0 376.2 Td (sec/rustsec\)) Tj ET
+BT /F1 8.0 Tf 353.1 398.6 Td (en uso, pero en pla-audit) Tj ET
+BT /F1 8.0 Tf 353.1 387.4 Td (secrets deps, no en) Tj ET
+BT /F1 8.0 Tf 353.1 376.2 Td (pla-verify) Tj ET
+BT /F1 8.0 Tf 448.7 398.6 Td (fuera:) Tj ET
+BT /F1 8.0 Tf 448.7 387.4 Td (pla-audit) Tj ET
+BT /F1 8.0 Tf 498.5 398.6 Td (0,2 s \(m,) Tj ET
+BT /F1 8.0 Tf 498.5 387.4 Td (repo\)) Tj ET
+0.5 w 56.0 325.4 m 539.0 325.4 l S
+BT /F1 8.0 Tf 59.0 314.2 Td (L3 Tests de) Tj ET
+BT /F1 8.0 Tf 59.0 303.0 Td (ejemplo) Tj ET
+BT /F1 8.0 Tf 116.9 314.2 Td (Los casos escritos) Tj ET
+BT /F1 8.0 Tf 116.9 303.0 Td (dan el resultado) Tj ET
+BT /F1 8.0 Tf 116.9 291.8 Td (esperado) Tj ET
+BT /F1 8.0 Tf 197.5 314.2 Td (Los casos que) Tj ET
+BT /F1 8.0 Tf 197.5 303.0 Td (nadie escribi\363) Tj ET
+BT /F1 8.0 Tf 260.0 314.2 Td (cargo test) Tj ET
+BT /F1 8.0 Tf 353.1 314.2 Td (en uso: tests/wiring.rs,) Tj ET
+BT /F1 8.0 Tf 353.1 303.0 Td (tests/fantastic.rs,) Tj ET
+BT /F1 8.0 Tf 353.1 291.8 Td (tests/logic.rs) Tj ET
+BT /F1 8.0 Tf 448.7 314.2 Td (logic) Tj ET
+BT /F1 8.0 Tf 498.5 314.2 Td (0,8 s \(m\);) Tj ET
+BT /F1 8.0 Tf 498.5 303.0 Td (+2-3 s si) Tj ET
+BT /F1 8.0 Tf 498.5 291.8 Td (recompila) Tj ET
+0.5 w 56.0 285.8 m 539.0 285.8 l S
+BT /F1 8.0 Tf 59.0 274.6 Td (L4 Tests de) Tj ET
+BT /F1 8.0 Tf 59.0 263.4 Td (contrato) Tj ET
+BT /F1 8.0 Tf 116.9 274.6 Td (Una funci\363n cumple) Tj ET
+BT /F1 8.0 Tf 116.9 263.4 Td (en ejecuci\363n el) Tj ET
+BT /F1 8.0 Tf 116.9 252.2 Td (contrato) Tj ET
+BT /F1 8.0 Tf 116.9 241.0 Td (\(requires/ensures\)) Tj ET
+BT /F1 8.0 Tf 116.9 229.8 Td (que la prueba formal) Tj ET
+BT /F1 8.0 Tf 116.9 218.6 Td (declara) Tj ET
+BT /F1 8.0 Tf 197.5 274.6 Td (Contratos que) Tj ET
+BT /F1 8.0 Tf 197.5 263.4 Td (a\372n no existen) Tj ET
+BT /F1 8.0 Tf 260.0 274.6 Td (cargo test +) Tj ET
+BT /F1 8.0 Tf 260.0 263.4 Td (src/verified.rs) Tj ET
+BT /F1 8.0 Tf 353.1 274.6 Td (parcial: pocos contratos,) Tj ET
+BT /F1 8.0 Tf 353.1 263.4 Td (formal_contracts en) Tj ET
+BT /F1 8.0 Tf 353.1 252.2 Td (tests/logic.rs) Tj ET
+BT /F1 8.0 Tf 448.7 274.6 Td (logic) Tj ET
+BT /F1 8.0 Tf 498.5 274.6 Td (incluido) Tj ET
+BT /F1 8.0 Tf 498.5 263.4 Td (en L3) Tj ET
+0.5 w 56.0 212.6 m 539.0 212.6 l S
+BT /F1 8.0 Tf 59.0 201.4 Td (L5) Tj ET
+BT /F1 8.0 Tf 59.0 190.2 Td (Propiedades,) Tj ET
+BT /F1 8.0 Tf 59.0 179.0 Td (mutaci\363n y) Tj ET
+BT /F1 8.0 Tf 59.0 167.8 Td (fuzzing) Tj ET
+BT /F1 8.0 Tf 116.9 201.4 Td (Una propiedad se) Tj ET
+BT /F1 8.0 Tf 116.9 190.2 Td (cumple en miles de) Tj ET
+BT /F1 8.0 Tf 116.9 179.0 Td (entradas al azar; los) Tj ET
+BT /F1 8.0 Tf 116.9 167.8 Td (tests detectan fallos) Tj ET
+BT /F1 8.0 Tf 116.9 156.6 Td (inyectados; entradas) Tj ET
+BT /F1 8.0 Tf 116.9 145.4 Td (hostiles no rompen) Tj ET
+BT /F1 8.0 Tf 197.5 201.4 Td (Que valga para) Tj ET
+BT /F1 8.0 Tf 197.5 190.2 Td (todas las) Tj ET
+BT /F1 8.0 Tf 197.5 179.0 Td (entradas \(no es) Tj ET
+BT /F1 8.0 Tf 197.5 167.8 Td (prueba\)) Tj ET
+BT /F1 8.0 Tf 260.0 201.4 Td (proptest) Tj ET
+BT /F1 8.0 Tf 260.0 190.2 Td (\(https://github.com/prop) Tj ET
+BT /F1 8.0 Tf 260.0 179.0 Td (test-rs/proptest\),) Tj ET
+BT /F1 8.0 Tf 260.0 167.8 Td (cargo-mutants) Tj ET
+BT /F1 8.0 Tf 260.0 156.6 Td (\(https://github.com/sour) Tj ET
+BT /F1 8.0 Tf 260.0 145.4 Td (cefrog/cargo-mutants\),) Tj ET
+BT /F1 8.0 Tf 260.0 134.2 Td (cargo-fuzz) Tj ET
+BT /F1 8.0 Tf 260.0 123.0 Td (\(https://github.com/rust-) Tj ET
+BT /F1 8.0 Tf 260.0 111.8 Td (fuzz/cargo-fuzz\), Miri) Tj ET
+BT /F1 8.0 Tf 260.0 100.6 Td (\(https://github.com/rust-) Tj ET
+BT /F1 8.0 Tf 260.0 89.4 Td (lang/miri\)) Tj ET
+BT /F1 8.0 Tf 353.1 201.4 Td (candidato: nada) Tj ET
+BT /F1 8.0 Tf 353.1 190.2 Td (instalado) Tj ET
+BT /F1 8.0 Tf 448.7 201.4 Td (sin nivel) Tj ET
+BT /F1 8.0 Tf 448.7 190.2 Td (\(ser\355a) Tj ET
+BT /F1 8.0 Tf 448.7 179.0 Td (logic\)) Tj ET
+BT /F1 8.0 Tf 498.5 201.4 Td (segundos) Tj ET
+BT /F1 8.0 Tf 498.5 190.2 Td (a minutos) Tj ET
+BT /F1 8.0 Tf 498.5 179.0 Td (\(e\)) Tj ET
+0.5 w 56.0 83.4 m 539.0 83.4 l S
 BT /F1 9.0 Tf 288.0 28.0 Td (1 / 4) Tj ET
 endstream
 endobj
@@ -182,172 +181,171 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 9 0 R >>
 endobj
 9 0 obj
-<< /Length 9070 >>
+<< /Length 9055 >>
 stream
 BT /F1 8.0 Tf 59.0 774.8 Td (L6 Model) Tj ET
 BT /F1 8.0 Tf 59.0 763.6 Td (checking) Tj ET
 BT /F1 8.0 Tf 59.0 752.4 Td (acotado) Tj ET
-BT /F1 8.0 Tf 117.1 774.8 Td (Ninguna violaci\363n) Tj ET
-BT /F1 8.0 Tf 117.1 763.6 Td (hasta una cota de) Tj ET
-BT /F1 8.0 Tf 117.1 752.4 Td (tama\361o o pasos) Tj ET
-BT /F1 8.0 Tf 199.1 774.8 Td (Nada m\341s all\341) Tj ET
-BT /F1 8.0 Tf 199.1 763.6 Td (de la cota) Tj ET
-BT /F1 8.0 Tf 262.2 774.8 Td (Kani) Tj ET
-BT /F1 8.0 Tf 262.2 763.6 Td (\(https://github.com/mode) Tj ET
-BT /F1 8.0 Tf 262.2 752.4 Td (l-checking/kani\)) Tj ET
-BT /F1 8.0 Tf 357.8 774.8 Td (candidato) Tj ET
-BT /F1 8.0 Tf 448.3 774.8 Td (sin nivel) Tj ET
-BT /F1 8.0 Tf 448.3 763.6 Td (\(ser\355a) Tj ET
-BT /F1 8.0 Tf 448.3 752.4 Td (formal\)) Tj ET
-BT /F1 8.0 Tf 498.2 774.8 Td (segundos) Tj ET
-BT /F1 8.0 Tf 498.2 763.6 Td (a minutos) Tj ET
-BT /F1 8.0 Tf 498.2 752.4 Td (\(e\)) Tj ET
+BT /F1 8.0 Tf 116.9 774.8 Td (Ninguna violaci\363n) Tj ET
+BT /F1 8.0 Tf 116.9 763.6 Td (hasta una cota de) Tj ET
+BT /F1 8.0 Tf 116.9 752.4 Td (tama\361o o pasos) Tj ET
+BT /F1 8.0 Tf 197.5 774.8 Td (Nada m\341s all\341) Tj ET
+BT /F1 8.0 Tf 197.5 763.6 Td (de la cota) Tj ET
+BT /F1 8.0 Tf 260.0 774.8 Td (Kani) Tj ET
+BT /F1 8.0 Tf 260.0 763.6 Td (\(https://github.com/mod) Tj ET
+BT /F1 8.0 Tf 260.0 752.4 Td (el-checking/kani\)) Tj ET
+BT /F1 8.0 Tf 353.1 774.8 Td (candidato) Tj ET
+BT /F1 8.0 Tf 448.7 774.8 Td (sin nivel) Tj ET
+BT /F1 8.0 Tf 448.7 763.6 Td (\(ser\355a) Tj ET
+BT /F1 8.0 Tf 448.7 752.4 Td (formal\)) Tj ET
+BT /F1 8.0 Tf 498.5 774.8 Td (segundos) Tj ET
+BT /F1 8.0 Tf 498.5 763.6 Td (a minutos) Tj ET
+BT /F1 8.0 Tf 498.5 752.4 Td (\(e\)) Tj ET
 0.5 w 56.0 746.4 m 539.0 746.4 l S
 BT /F1 8.0 Tf 59.0 735.2 Td (L7) Tj ET
 BT /F1 8.0 Tf 59.0 724.0 Td (Consistencia) Tj ET
 BT /F1 8.0 Tf 59.0 712.8 Td (de reglas por) Tj ET
 BT /F1 8.0 Tf 59.0 701.6 Td (SAT) Tj ET
-BT /F1 8.0 Tf 117.1 735.2 Td (Las cl\341usulas de las) Tj ET
-BT /F1 8.0 Tf 117.1 724.0 Td (reglas tienen un) Tj ET
-BT /F1 8.0 Tf 117.1 712.8 Td (modelo; si no, qu\351) Tj ET
-BT /F1 8.0 Tf 117.1 701.6 Td (reglas chocan. SAT) Tj ET
-BT /F1 8.0 Tf 117.1 690.4 Td (se certifica con un) Tj ET
-BT /F1 8.0 Tf 117.1 679.2 Td (testigo; UNSAT, con) Tj ET
-BT /F1 8.0 Tf 117.1 668.0 Td (un teorema de Lean) Tj ET
-BT /F1 8.0 Tf 117.1 656.8 Td (sobre el conflicto) Tj ET
-BT /F1 8.0 Tf 117.1 645.6 Td (m\355nimo) Tj ET
-BT /F1 8.0 Tf 199.1 735.2 Td (Que la cl\341usula) Tj ET
-BT /F1 8.0 Tf 199.1 724.0 Td (diga lo mismo) Tj ET
-BT /F1 8.0 Tf 199.1 712.8 Td (que la prosa;) Tj ET
-BT /F1 8.0 Tf 199.1 701.6 Td (m\341s de 12) Tj ET
-BT /F1 8.0 Tf 199.1 690.4 Td (\341tomos libres) Tj ET
-BT /F1 8.0 Tf 199.1 679.2 Td (sin certificar) Tj ET
-BT /F1 8.0 Tf 262.2 735.2 Td (CaDiCaL) Tj ET
-BT /F1 8.0 Tf 262.2 724.0 Td (\(https://github.com/armin) Tj ET
-BT /F1 8.0 Tf 262.2 712.8 Td (biere/cadical\) \(crate) Tj ET
-BT /F1 8.0 Tf 262.2 701.6 Td (cadical) Tj ET
-BT /F1 8.0 Tf 262.2 690.4 Td (\(https://crates.io/crates/) Tj ET
-BT /F1 8.0 Tf 262.2 679.2 Td (cadical\)\); UNSAT:) Tj ET
-BT /F1 8.0 Tf 262.2 668.0 Td (drat-trim) Tj ET
-BT /F1 8.0 Tf 262.2 656.8 Td (\(https://github.com/marij) Tj ET
-BT /F1 8.0 Tf 262.2 645.6 Td (nheule/drat-trim\),) Tj ET
-BT /F1 8.0 Tf 262.2 634.4 Td (cake_lpr) Tj ET
-BT /F1 8.0 Tf 262.2 623.2 Td (\(https://github.com/tanyo) Tj ET
-BT /F1 8.0 Tf 262.2 612.0 Td (ngkiam/cake_lpr\), el) Tj ET
-BT /F1 8.0 Tf 262.2 600.8 Td (chequeador LRAT de) Tj ET
-BT /F1 8.0 Tf 262.2 589.6 Td (bv_decide en Lean 4) Tj ET
-BT /F1 8.0 Tf 262.2 578.4 Td (\(https://github.com/leanp) Tj ET
-BT /F1 8.0 Tf 262.2 567.2 Td (rover/lean4\)) Tj ET
-BT /F1 8.0 Tf 357.8 735.2 Td (en uso: pla-lint memory) Tj ET
-BT /F1 8.0 Tf 357.8 724.0 Td (\(src/formal.rs con) Tj ET
-BT /F1 8.0 Tf 357.8 712.8 Td (CaDiCaL \(crate) Tj ET
-BT /F1 8.0 Tf 357.8 701.6 Td (cadical\): parser, SAT,) Tj ET
-BT /F1 8.0 Tf 357.8 690.4 Td (conflicto; modelos) Tj ET
-BT /F1 8.0 Tf 357.8 679.2 Td (recomprobados por) Tj ET
-BT /F1 8.0 Tf 357.8 668.0 Td (formal::eval, UNSAT) Tj ET
-BT /F1 8.0 Tf 357.8 656.8 Td (por enumeraci\363n\),) Tj ET
-BT /F1 8.0 Tf 357.8 645.6 Td (UNSAT certificado en) Tj ET
-BT /F1 8.0 Tf 357.8 634.4 Td (Lean por decide sobre) Tj ET
-BT /F1 8.0 Tf 357.8 623.2 Td (el conflicto m\355nimo) Tj ET
-BT /F1 8.0 Tf 357.8 612.0 Td (\(hasta 12 \341tomos\)) Tj ET
-BT /F1 8.0 Tf 448.3 735.2 Td (consistency) Tj ET
-BT /F1 8.0 Tf 498.2 735.2 Td (1-2 s) Tj ET
-BT /F1 8.0 Tf 498.2 724.0 Td (todos los) Tj ET
-BT /F1 8.0 Tf 498.2 712.8 Td (\341mbitos) Tj ET
-BT /F1 8.0 Tf 498.2 701.6 Td (\(e\)) Tj ET
+BT /F1 8.0 Tf 116.9 735.2 Td (Las cl\341usulas de las) Tj ET
+BT /F1 8.0 Tf 116.9 724.0 Td (reglas tienen un) Tj ET
+BT /F1 8.0 Tf 116.9 712.8 Td (modelo; si no, qu\351) Tj ET
+BT /F1 8.0 Tf 116.9 701.6 Td (reglas chocan. SAT) Tj ET
+BT /F1 8.0 Tf 116.9 690.4 Td (se certifica con un) Tj ET
+BT /F1 8.0 Tf 116.9 679.2 Td (testigo; UNSAT, con) Tj ET
+BT /F1 8.0 Tf 116.9 668.0 Td (un teorema de Lean) Tj ET
+BT /F1 8.0 Tf 116.9 656.8 Td (sobre el conflicto) Tj ET
+BT /F1 8.0 Tf 116.9 645.6 Td (m\355nimo) Tj ET
+BT /F1 8.0 Tf 197.5 735.2 Td (Que la cl\341usula) Tj ET
+BT /F1 8.0 Tf 197.5 724.0 Td (diga lo mismo) Tj ET
+BT /F1 8.0 Tf 197.5 712.8 Td (que la prosa;) Tj ET
+BT /F1 8.0 Tf 197.5 701.6 Td (m\341s de 12) Tj ET
+BT /F1 8.0 Tf 197.5 690.4 Td (\341tomos libres) Tj ET
+BT /F1 8.0 Tf 197.5 679.2 Td (sin certificar) Tj ET
+BT /F1 8.0 Tf 260.0 735.2 Td (CaDiCaL) Tj ET
+BT /F1 8.0 Tf 260.0 724.0 Td (\(https://github.com/armi) Tj ET
+BT /F1 8.0 Tf 260.0 712.8 Td (nbiere/cadical\) \(crate) Tj ET
+BT /F1 8.0 Tf 260.0 701.6 Td (cadical) Tj ET
+BT /F1 8.0 Tf 260.0 690.4 Td (\(https://crates.io/crates/) Tj ET
+BT /F1 8.0 Tf 260.0 679.2 Td (cadical\)\); UNSAT:) Tj ET
+BT /F1 8.0 Tf 260.0 668.0 Td (drat-trim) Tj ET
+BT /F1 8.0 Tf 260.0 656.8 Td (\(https://github.com/marij) Tj ET
+BT /F1 8.0 Tf 260.0 645.6 Td (nheule/drat-trim\),) Tj ET
+BT /F1 8.0 Tf 260.0 634.4 Td (cake_lpr) Tj ET
+BT /F1 8.0 Tf 260.0 623.2 Td (\(https://github.com/tany) Tj ET
+BT /F1 8.0 Tf 260.0 612.0 Td (ongkiam/cake_lpr\), el) Tj ET
+BT /F1 8.0 Tf 260.0 600.8 Td (chequeador LRAT de) Tj ET
+BT /F1 8.0 Tf 260.0 589.6 Td (bv_decide en Lean 4) Tj ET
+BT /F1 8.0 Tf 260.0 578.4 Td (\(https://github.com/lean) Tj ET
+BT /F1 8.0 Tf 260.0 567.2 Td (prover/lean4\)) Tj ET
+BT /F1 8.0 Tf 353.1 735.2 Td (en uso: pla-lint memory) Tj ET
+BT /F1 8.0 Tf 353.1 724.0 Td (\(src/formal.rs con) Tj ET
+BT /F1 8.0 Tf 353.1 712.8 Td (CaDiCaL \(crate cadical\):) Tj ET
+BT /F1 8.0 Tf 353.1 701.6 Td (parser, SAT, conflicto;) Tj ET
+BT /F1 8.0 Tf 353.1 690.4 Td (modelos recomprobados) Tj ET
+BT /F1 8.0 Tf 353.1 679.2 Td (por formal::eval, UNSAT) Tj ET
+BT /F1 8.0 Tf 353.1 668.0 Td (por enumeraci\363n\),) Tj ET
+BT /F1 8.0 Tf 353.1 656.8 Td (UNSAT certificado en) Tj ET
+BT /F1 8.0 Tf 353.1 645.6 Td (Lean por decide sobre el) Tj ET
+BT /F1 8.0 Tf 353.1 634.4 Td (conflicto m\355nimo \(hasta) Tj ET
+BT /F1 8.0 Tf 353.1 623.2 Td (12 \341tomos\)) Tj ET
+BT /F1 8.0 Tf 448.7 735.2 Td (consistency) Tj ET
+BT /F1 8.0 Tf 498.5 735.2 Td (1-2 s) Tj ET
+BT /F1 8.0 Tf 498.5 724.0 Td (todos los) Tj ET
+BT /F1 8.0 Tf 498.5 712.8 Td (\341mbitos) Tj ET
+BT /F1 8.0 Tf 498.5 701.6 Td (\(e\)) Tj ET
 0.5 w 56.0 561.2 m 539.0 561.2 l S
 BT /F1 8.0 Tf 59.0 550.0 Td (L8) Tj ET
 BT /F1 8.0 Tf 59.0 538.8 Td (Verificaci\363n) Tj ET
 BT /F1 8.0 Tf 59.0 527.6 Td (deductiva de) Tj ET
 BT /F1 8.0 Tf 59.0 516.4 Td (Rust) Tj ET
-BT /F1 8.0 Tf 117.1 550.0 Td (El c\363digo cumple su) Tj ET
-BT /F1 8.0 Tf 117.1 538.8 Td (contrato para todas) Tj ET
-BT /F1 8.0 Tf 117.1 527.6 Td (las entradas) Tj ET
-BT /F1 8.0 Tf 199.1 550.0 Td (Lo que el) Tj ET
-BT /F1 8.0 Tf 199.1 538.8 Td (contrato no) Tj ET
-BT /F1 8.0 Tf 199.1 527.6 Td (dice; c\363digo) Tj ET
-BT /F1 8.0 Tf 199.1 516.4 Td (fuera de verus!) Tj ET
-BT /F1 8.0 Tf 262.2 550.0 Td (Verus) Tj ET
-BT /F1 8.0 Tf 262.2 538.8 Td (\(https://github.com/verus) Tj ET
-BT /F1 8.0 Tf 262.2 527.6 Td (-lang/verus\); candidatos:) Tj ET
-BT /F1 8.0 Tf 262.2 516.4 Td (Creusot) Tj ET
-BT /F1 8.0 Tf 262.2 505.2 Td (\(https://github.com/creus) Tj ET
-BT /F1 8.0 Tf 262.2 494.0 Td (ot-rs/creusot\), Prusti) Tj ET
-BT /F1 8.0 Tf 262.2 482.8 Td (\(https://github.com/prusti) Tj ET
-BT /F1 8.0 Tf 262.2 471.6 Td (/prusti\), Aeneas) Tj ET
-BT /F1 8.0 Tf 262.2 460.4 Td (\(https://github.com/Aene) Tj ET
-BT /F1 8.0 Tf 262.2 449.2 Td (asVerif/aeneas\)) Tj ET
-BT /F1 8.0 Tf 357.8 550.0 Td (parcial: cargo verus) Tj ET
-BT /F1 8.0 Tf 357.8 538.8 Td (verify sobre 6) Tj ET
-BT /F1 8.0 Tf 357.8 527.6 Td (funciones de) Tj ET
-BT /F1 8.0 Tf 357.8 516.4 Td (src/verified.rs, entre) Tj ET
-BT /F1 8.0 Tf 357.8 505.2 Td (ellas el evaluador de) Tj ET
-BT /F1 8.0 Tf 357.8 494.0 Td (f\363rmulas y la b\372squeda) Tj ET
-BT /F1 8.0 Tf 357.8 482.8 Td (exhaustiva que) Tj ET
-BT /F1 8.0 Tf 357.8 471.6 Td (confirma las) Tj ET
-BT /F1 8.0 Tf 357.8 460.4 Td (contradicciones, ya) Tj ET
-BT /F1 8.0 Tf 357.8 449.2 Td (dentro de pla-verify) Tj ET
-BT /F1 8.0 Tf 357.8 438.0 Td (formal) Tj ET
-BT /F1 8.0 Tf 448.3 550.0 Td (formal) Tj ET
-BT /F1 8.0 Tf 498.2 550.0 Td (0,5 s \(m\)) Tj ET
-0.5 w 56.0 432.0 m 539.0 432.0 l S
-BT /F1 8.0 Tf 59.0 420.8 Td (L9 Prueba en) Tj ET
-BT /F1 8.0 Tf 59.0 409.6 Td (asistente) Tj ET
-BT /F1 8.0 Tf 117.1 420.8 Td (Un kernel peque\361o) Tj ET
-BT /F1 8.0 Tf 117.1 409.6 Td (comprueba el) Tj ET
-BT /F1 8.0 Tf 117.1 398.4 Td (teorema,) Tj ET
-BT /F1 8.0 Tf 117.1 387.2 Td (independiente del) Tj ET
-BT /F1 8.0 Tf 117.1 376.0 Td (solver) Tj ET
-BT /F1 8.0 Tf 199.1 420.8 Td (Que el) Tj ET
-BT /F1 8.0 Tf 199.1 409.6 Td (enunciado) Tj ET
-BT /F1 8.0 Tf 199.1 398.4 Td (modele bien la) Tj ET
-BT /F1 8.0 Tf 199.1 387.2 Td (regla) Tj ET
-BT /F1 8.0 Tf 262.2 420.8 Td (Lean 4) Tj ET
-BT /F1 8.0 Tf 262.2 409.6 Td (\(https://github.com/leanp) Tj ET
-BT /F1 8.0 Tf 262.2 398.4 Td (rover/lean4\) \(Mathlib no) Tj ET
-BT /F1 8.0 Tf 262.2 387.2 Td (hace falta\)) Tj ET
-BT /F1 8.0 Tf 357.8 420.8 Td (parcial: agents/lean,) Tj ET
-BT /F1 8.0 Tf 357.8 409.6 Td (testigos SAT por) Tj ET
-BT /F1 8.0 Tf 357.8 398.4 Td (decide, para toda) Tj ET
-BT /F1 8.0 Tf 357.8 387.2 Td (configuraci\363n permitida) Tj ET
-BT /F1 8.0 Tf 357.8 376.0 Td (de los params \(hasta 8) Tj ET
-BT /F1 8.0 Tf 357.8 364.8 Td (\341tomos de config\)) Tj ET
-BT /F1 8.0 Tf 357.8 353.6 Td (\(UNSAT certificado en) Tj ET
-BT /F1 8.0 Tf 357.8 342.4 Td (Lean por decide sobre) Tj ET
-BT /F1 8.0 Tf 357.8 331.2 Td (el conflicto m\355nimo,) Tj ET
-BT /F1 8.0 Tf 357.8 320.0 Td (hasta 12 \341tomos\); lake) Tj ET
-BT /F1 8.0 Tf 357.8 308.8 Td (build corre en pla-verify) Tj ET
-BT /F1 8.0 Tf 357.8 297.6 Td (formal) Tj ET
-BT /F1 8.0 Tf 448.3 420.8 Td (formal) Tj ET
-BT /F1 8.0 Tf 498.2 420.8 Td (1-3 s) Tj ET
-BT /F1 8.0 Tf 498.2 409.6 Td (caliente,) Tj ET
-BT /F1 8.0 Tf 498.2 398.4 Td (5-15 s la) Tj ET
-BT /F1 8.0 Tf 498.2 387.2 Td (primera) Tj ET
-BT /F1 8.0 Tf 498.2 376.0 Td (vez \(e\)) Tj ET
-0.5 w 56.0 291.6 m 539.0 291.6 l S
-BT /F1 8.0 Tf 59.0 280.4 Td (Revisi\363n) Tj ET
-BT /F1 8.0 Tf 59.0 269.2 Td (humana) Tj ET
-BT /F1 8.0 Tf 117.1 280.4 Td (Que una persona vio) Tj ET
-BT /F1 8.0 Tf 117.1 269.2 Td (qu\351 cambi\363 y por) Tj ET
-BT /F1 8.0 Tf 117.1 258.0 Td (qu\351) Tj ET
-BT /F1 8.0 Tf 199.1 280.4 Td (Nada por s\355) Tj ET
-BT /F1 8.0 Tf 199.1 269.2 Td (sola: es la) Tj ET
-BT /F1 8.0 Tf 199.1 258.0 Td (\372ltima capa, no) Tj ET
-BT /F1 8.0 Tf 199.1 246.8 Td (la primera) Tj ET
-BT /F1 8.0 Tf 262.2 280.4 Td (git status) Tj ET
-BT /F1 8.0 Tf 357.8 280.4 Td (en uso: pla-verify lista) Tj ET
-BT /F1 8.0 Tf 357.8 269.2 Td (los ficheros cambiados) Tj ET
-BT /F1 8.0 Tf 448.3 280.4 Td (human) Tj ET
-BT /F1 8.0 Tf 498.2 280.4 Td (minutos) Tj ET
-0.5 w 56.0 240.8 m 539.0 240.8 l S
-BT /F1 11.0 Tf 56.0 217.4 Td (Z3 y Dafny no se usan: sus versiones actuales no est\341n confirmadas.) Tj ET
-BT /F2 15.0 Tf 56.0 181.4 Td (D\363nde estamos) Tj ET
-BT /F1 11.0 Tf 56.0 162.0 Td (Verde L0-L3 y L7, \341mbar L4, L8 y L9, vac\355o L5 y L6.) Tj ET
-BT /F3 9.0 Tf 68.0 141.4 Td (L0 [#]  L1 [#]  L2 [#*]  L3 [#]  L4 [~]  L5 [ ]  L6 [ ]  L7 [#]  L8 [~]  L9 [~]  H [#]) Tj ET
-BT /F3 9.0 Tf 68.0 128.8 Td (# en uso   ~ parcial   [ ] candidato o planeado   * fuera de pla-verify) Tj ET
-BT /F1 11.0 Tf 56.0 105.4 Td (Lo s\363lido es la parte baja. Lo formal es peque\361o: seis funciones con prueba, pocos contratos con) Tj ET
-BT /F1 11.0 Tf 56.0 90.0 Td (test y veintinueve reglas, todas certificadas en Lean \(28 por su cl\341usula y 1 por la uni\363n\). L2) Tj ET
-BT /F1 11.0 Tf 56.0 74.6 Td (funciona, pero hay que acordarse de lanzar pla-audit aparte.) Tj ET
+BT /F1 8.0 Tf 116.9 550.0 Td (El c\363digo cumple su) Tj ET
+BT /F1 8.0 Tf 116.9 538.8 Td (contrato para todas) Tj ET
+BT /F1 8.0 Tf 116.9 527.6 Td (las entradas) Tj ET
+BT /F1 8.0 Tf 197.5 550.0 Td (Lo que el) Tj ET
+BT /F1 8.0 Tf 197.5 538.8 Td (contrato no) Tj ET
+BT /F1 8.0 Tf 197.5 527.6 Td (dice; c\363digo) Tj ET
+BT /F1 8.0 Tf 197.5 516.4 Td (fuera de verus!) Tj ET
+BT /F1 8.0 Tf 260.0 550.0 Td (Verus) Tj ET
+BT /F1 8.0 Tf 260.0 538.8 Td (\(https://github.com/veru) Tj ET
+BT /F1 8.0 Tf 260.0 527.6 Td (s-lang/verus\);) Tj ET
+BT /F1 8.0 Tf 260.0 516.4 Td (candidatos: Creusot) Tj ET
+BT /F1 8.0 Tf 260.0 505.2 Td (\(https://github.com/creu) Tj ET
+BT /F1 8.0 Tf 260.0 494.0 Td (sot-rs/creusot\), Prusti) Tj ET
+BT /F1 8.0 Tf 260.0 482.8 Td (\(https://github.com/prus) Tj ET
+BT /F1 8.0 Tf 260.0 471.6 Td (ti/prusti\), Aeneas) Tj ET
+BT /F1 8.0 Tf 260.0 460.4 Td (\(https://github.com/Aen) Tj ET
+BT /F1 8.0 Tf 260.0 449.2 Td (easVerif/aeneas\)) Tj ET
+BT /F1 8.0 Tf 353.1 550.0 Td (parcial: cargo verus) Tj ET
+BT /F1 8.0 Tf 353.1 538.8 Td (verify sobre 6 funciones) Tj ET
+BT /F1 8.0 Tf 353.1 527.6 Td (de src/verified.rs, entre) Tj ET
+BT /F1 8.0 Tf 353.1 516.4 Td (ellas el evaluador de) Tj ET
+BT /F1 8.0 Tf 353.1 505.2 Td (f\363rmulas y la b\372squeda) Tj ET
+BT /F1 8.0 Tf 353.1 494.0 Td (exhaustiva que confirma) Tj ET
+BT /F1 8.0 Tf 353.1 482.8 Td (las contradicciones, ya) Tj ET
+BT /F1 8.0 Tf 353.1 471.6 Td (dentro de pla-verify) Tj ET
+BT /F1 8.0 Tf 353.1 460.4 Td (formal) Tj ET
+BT /F1 8.0 Tf 448.7 550.0 Td (formal) Tj ET
+BT /F1 8.0 Tf 498.5 550.0 Td (0,5 s \(m\)) Tj ET
+0.5 w 56.0 443.2 m 539.0 443.2 l S
+BT /F1 8.0 Tf 59.0 432.0 Td (L9 Prueba en) Tj ET
+BT /F1 8.0 Tf 59.0 420.8 Td (asistente) Tj ET
+BT /F1 8.0 Tf 116.9 432.0 Td (Un kernel peque\361o) Tj ET
+BT /F1 8.0 Tf 116.9 420.8 Td (comprueba el) Tj ET
+BT /F1 8.0 Tf 116.9 409.6 Td (teorema,) Tj ET
+BT /F1 8.0 Tf 116.9 398.4 Td (independiente del) Tj ET
+BT /F1 8.0 Tf 116.9 387.2 Td (solver) Tj ET
+BT /F1 8.0 Tf 197.5 432.0 Td (Que el) Tj ET
+BT /F1 8.0 Tf 197.5 420.8 Td (enunciado) Tj ET
+BT /F1 8.0 Tf 197.5 409.6 Td (modele bien la) Tj ET
+BT /F1 8.0 Tf 197.5 398.4 Td (regla) Tj ET
+BT /F1 8.0 Tf 260.0 432.0 Td (Lean 4) Tj ET
+BT /F1 8.0 Tf 260.0 420.8 Td (\(https://github.com/lean) Tj ET
+BT /F1 8.0 Tf 260.0 409.6 Td (prover/lean4\) \(Mathlib) Tj ET
+BT /F1 8.0 Tf 260.0 398.4 Td (no hace falta\)) Tj ET
+BT /F1 8.0 Tf 353.1 432.0 Td (parcial: agents/lean,) Tj ET
+BT /F1 8.0 Tf 353.1 420.8 Td (testigos SAT por decide,) Tj ET
+BT /F1 8.0 Tf 353.1 409.6 Td (para toda configuraci\363n) Tj ET
+BT /F1 8.0 Tf 353.1 398.4 Td (permitida de los params) Tj ET
+BT /F1 8.0 Tf 353.1 387.2 Td (\(hasta 8 \341tomos de) Tj ET
+BT /F1 8.0 Tf 353.1 376.0 Td (config\) \(UNSAT) Tj ET
+BT /F1 8.0 Tf 353.1 364.8 Td (certificado en Lean por) Tj ET
+BT /F1 8.0 Tf 353.1 353.6 Td (decide sobre el conflicto) Tj ET
+BT /F1 8.0 Tf 353.1 342.4 Td (m\355nimo, hasta 12) Tj ET
+BT /F1 8.0 Tf 353.1 331.2 Td (\341tomos\) y cada f\363rmula,) Tj ET
+BT /F1 8.0 Tf 353.1 320.0 Td (rele\355da por el parser de) Tj ET
+BT /F1 8.0 Tf 353.1 308.8 Td (Lean, igual a nuestra) Tj ET
+BT /F1 8.0 Tf 353.1 297.6 Td (traducci\363n; lake build) Tj ET
+BT /F1 8.0 Tf 353.1 286.4 Td (corre en pla-verify) Tj ET
+BT /F1 8.0 Tf 353.1 275.2 Td (formal) Tj ET
+BT /F1 8.0 Tf 448.7 432.0 Td (formal) Tj ET
+BT /F1 8.0 Tf 498.5 432.0 Td (1-3 s) Tj ET
+BT /F1 8.0 Tf 498.5 420.8 Td (caliente,) Tj ET
+BT /F1 8.0 Tf 498.5 409.6 Td (5-15 s la) Tj ET
+BT /F1 8.0 Tf 498.5 398.4 Td (primera) Tj ET
+BT /F1 8.0 Tf 498.5 387.2 Td (vez \(e\)) Tj ET
+0.5 w 56.0 269.2 m 539.0 269.2 l S
+BT /F1 8.0 Tf 59.0 258.0 Td (Revisi\363n) Tj ET
+BT /F1 8.0 Tf 59.0 246.8 Td (humana) Tj ET
+BT /F1 8.0 Tf 116.9 258.0 Td (Que una persona vio) Tj ET
+BT /F1 8.0 Tf 116.9 246.8 Td (qu\351 cambi\363 y por) Tj ET
+BT /F1 8.0 Tf 116.9 235.6 Td (qu\351) Tj ET
+BT /F1 8.0 Tf 197.5 258.0 Td (Nada por s\355) Tj ET
+BT /F1 8.0 Tf 197.5 246.8 Td (sola: es la) Tj ET
+BT /F1 8.0 Tf 197.5 235.6 Td (\372ltima capa, no) Tj ET
+BT /F1 8.0 Tf 197.5 224.4 Td (la primera) Tj ET
+BT /F1 8.0 Tf 260.0 258.0 Td (git status) Tj ET
+BT /F1 8.0 Tf 353.1 258.0 Td (en uso: pla-verify lista) Tj ET
+BT /F1 8.0 Tf 353.1 246.8 Td (los ficheros cambiados) Tj ET
+BT /F1 8.0 Tf 448.7 258.0 Td (human) Tj ET
+BT /F1 8.0 Tf 498.5 258.0 Td (minutos) Tj ET
+0.5 w 56.0 218.4 m 539.0 218.4 l S
+BT /F1 11.0 Tf 56.0 195.0 Td (Z3 y Dafny no se usan: sus versiones actuales no est\341n confirmadas.) Tj ET
+BT /F2 15.0 Tf 56.0 159.0 Td (D\363nde estamos) Tj ET
+BT /F1 11.0 Tf 56.0 139.6 Td (Verde L0-L3 y L7, \341mbar L4, L8 y L9, vac\355o L5 y L6.) Tj ET
+BT /F3 9.0 Tf 68.0 119.0 Td (L0 [#]  L1 [#]  L2 [#*]  L3 [#]  L4 [~]  L5 [ ]  L6 [ ]  L7 [#]  L8 [~]  L9 [~]  H [#]) Tj ET
+BT /F3 9.0 Tf 68.0 106.4 Td (# en uso   ~ parcial   [ ] candidato o planeado   * fuera de pla-verify) Tj ET
+BT /F1 11.0 Tf 56.0 83.0 Td (Lo s\363lido es la parte baja. Lo formal es peque\361o: seis funciones con prueba, pocos contratos con) Tj ET
+BT /F1 11.0 Tf 56.0 67.6 Td (test y veintinueve reglas, todas certificadas en Lean \(28 por su cl\341usula y 1 por la uni\363n\). L2) Tj ET
 BT /F1 9.0 Tf 288.0 28.0 Td (2 / 4) Tj ET
 endstream
 endobj
@@ -355,77 +353,76 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 11 0 R >>
 endobj
 11 0 obj
-<< /Length 5480 >>
+<< /Length 5396 >>
 stream
-BT /F2 15.0 Tf 56.0 765.0 Td (El m\351todo) Tj ET
-BT /F1 11.0 Tf 56.0 745.6 Td (Antes de cada commit, en este orden \(de lo barato a lo caro, parando en el primer fallo\):) Tj ET
-BT /F1 11.0 Tf 78.0 724.2 Td (cargo run --release --bin pla-build si cambi\363 memory.json \(nunca se edita un fichero) Tj ET
-BT /F1 11.0 Tf 62.0 724.2 Td (1.) Tj ET
-BT /F1 11.0 Tf 78.0 708.8 Td (generado\) y luego cargo run --release --bin pla-verify.) Tj ET
-BT /F1 11.0 Tf 78.0 690.4 Td (Lee lo que dijo cada nivel: consistency, logic, formal y la lista human. Un nivel saltado \(por) Tj ET
-BT /F1 11.0 Tf 62.0 690.4 Td (2.) Tj ET
-BT /F1 11.0 Tf 78.0 675.0 Td (ejemplo Verus no instalado\) se dice en el informe, nunca se oculta.) Tj ET
-BT /F1 11.0 Tf 78.0 656.6 Td (cargo run --release --bin pla-audit -- secrets deps \(L2\), porque pla-verify no lo lanza.) Tj ET
-BT /F1 11.0 Tf 62.0 656.6 Td (3.) Tj ET
-BT /F1 11.0 Tf 78.0 638.2 Td (Si algo falla: corrige el c\363digo o el contrato. Nunca debilites el test, la prueba ni el lint para) Tj ET
-BT /F1 11.0 Tf 62.0 638.2 Td (4.) Tj ET
-BT /F1 11.0 Tf 78.0 622.8 Td (que pasen.) Tj ET
-BT /F1 11.0 Tf 78.0 604.4 Td (Si a\361ades una funci\363n pura con contrato claro: va en src/verified.rs con requires/ensures y su) Tj ET
-BT /F1 11.0 Tf 62.0 604.4 Td (5.) Tj ET
-BT /F1 11.0 Tf 78.0 589.0 Td (test en tests/logic.rs para el mismo contrato. Los n\372meros salen de pla-calc, no de la) Tj ET
-BT /F1 11.0 Tf 78.0 573.6 Td (cabeza.) Tj ET
-BT /F1 11.0 Tf 78.0 555.2 Td (Si cambias una regla o premisa: pla-verify formal imprime la escalera de estrellas de 1 a 5) Tj ET
-BT /F1 11.0 Tf 62.0 555.2 Td (6.) Tj ET
-BT /F1 11.0 Tf 78.0 539.8 Td (de cada regla \(una l\355nea por regla con m\341s de una estrella y un resumen\); se calcula en cada) Tj ET
-BT /F1 11.0 Tf 78.0 524.4 Td (ejecuci\363n, sin guardarla:) Tj ET
-BT /F2 8.0 Tf 59.0 506.2 Td (Estrellas) Tj ET
-BT /F2 8.0 Tf 98.4 506.2 Td (Significa) Tj ET
-BT /F2 8.0 Tf 379.5 506.2 Td (Nivel) Tj ET
-0.5 w 56.0 500.2 m 401.3 500.2 l S
-BT /F1 8.0 Tf 59.0 489.0 Td (1) Tj ET
-BT /F1 8.0 Tf 98.4 489.0 Td (declarada: nombre \372nico, resuelve un problema, renderizada y con un tipo) Tj ET
-BT /F1 8.0 Tf 379.5 489.0 Td (L0) Tj ET
-0.5 w 56.0 483.0 m 401.3 483.0 l S
-BT /F1 8.0 Tf 59.0 471.8 Td (2) Tj ET
-BT /F1 8.0 Tf 98.4 471.8 Td (formalizada: cl\341usula cargada, no obsoleta \(hash del texto\) y no vac\355a) Tj ET
-BT /F1 8.0 Tf 379.5 471.8 Td (L0) Tj ET
-0.5 w 56.0 465.8 m 401.3 465.8 l S
-BT /F1 8.0 Tf 59.0 454.6 Td (3) Tj ET
-BT /F1 8.0 Tf 98.4 454.6 Td (consistente en su categor\355a) Tj ET
-BT /F1 8.0 Tf 379.5 454.6 Td (L7) Tj ET
-0.5 w 56.0 448.6 m 401.3 448.6 l S
-BT /F1 8.0 Tf 59.0 437.4 Td (4) Tj ET
-BT /F1 8.0 Tf 98.4 437.4 Td (consistente con todas, con el modelo recomprobado por otra implementaci\363n) Tj ET
-BT /F1 8.0 Tf 379.5 437.4 Td (L7) Tj ET
-0.5 w 56.0 431.4 m 401.3 431.4 l S
-BT /F1 8.0 Tf 59.0 420.2 Td (5) Tj ET
-BT /F1 8.0 Tf 98.4 420.2 Td (certificada por lake build) Tj ET
-BT /F1 8.0 Tf 379.5 420.2 Td (L9) Tj ET
-0.5 w 56.0 414.2 m 401.3 414.2 l S
-BT /F1 11.0 Tf 56.0 390.8 Td (*All-to-all compatible* no tiene f\363rmula: la certifica la comprobaci\363n de la uni\363n \(estrella 2 si la) Tj ET
-BT /F1 11.0 Tf 56.0 375.4 Td (uni\363n comparte \341tomos entre categor\355as, 4 si es consistente, 5 si Lean prueba \253all/every) Tj ET
-BT /F1 11.0 Tf 56.0 360.0 Td (allowed config\273\).) Tj ET
-BT /F1 11.0 Tf 56.0 338.6 Td (Una regla sin cl\341usula se queda en 1 estrella: es honesto, no un fallo. Sin lake el m\341ximo es 4 y) Tj ET
-BT /F1 11.0 Tf 56.0 323.2 Td (se dice con su motivo.) Tj ET
-BT /F1 11.0 Tf 78.0 301.8 Td (Pasadas 3 rondas del ciclo sin que los checks pasen, el orquestador para e informa.) Tj ET
-BT /F1 11.0 Tf 62.0 301.8 Td (7.) Tj ET
-BT /F2 15.0 Tf 56.0 268.8 Td (Riesgos y decisiones abiertas) Tj ET
-BT /F1 11.0 Tf 78.0 249.4 Td (Decidido: CaDiCaL \(crate cadical 0.1.16, que incluye CaDiCaL 1.9.5\) sustituye a splr el) Tj ET
-BT /F1 11.0 Tf 62.0 249.4 Td (\225) Tj ET
-BT /F1 11.0 Tf 78.0 234.0 Td (2026-12-10: splr dio un UNSAT err\363neo con el eliminador apagado y fallaba una aserci\363n de) Tj ET
-BT /F1 11.0 Tf 78.0 218.6 Td (depuraci\363n. CaDiCaL admite assumptions: cada consulta construye un solver nuevo y los) Tj ET
-BT /F1 11.0 Tf 78.0 203.2 Td (valores fijos entran como assumptions. Compilar el crate necesita un compilador de C++.) Tj ET
-BT /F1 11.0 Tf 78.0 184.8 Td (Un SAT \(consistente\) se certifica con un testigo que Lean comprueba con decide. Un) Tj ET
-BT /F1 11.0 Tf 62.0 184.8 Td (\225) Tj ET
-BT /F1 11.0 Tf 78.0 169.4 Td (UNSAT \(contradicci\363n, tautolog\355a o cl\341usula insatisfacible\) tambi\351n es un teorema de Lean) Tj ET
-BT /F1 11.0 Tf 78.0 154.0 Td (sobre el conjunto m\355nimo de reglas en conflicto, probado por decide en el kernel sin) Tj ET
-BT /F1 11.0 Tf 78.0 138.6 Td (axiomas, hasta 12 \341tomos libres; por encima solo es la palabra del solver. El chequeador) Tj ET
-BT /F1 11.0 Tf 78.0 123.2 Td (LRAT de bv_decide no se usa: necesita un axioma nativo.) Tj ET
-BT /F1 11.0 Tf 78.0 104.8 Td (Una cl\341usula es un modelo de la regla en prosa, no la regla: "todos los modelos son) Tj ET
-BT /F1 11.0 Tf 62.0 104.8 Td (\225) Tj ET
-BT /F1 11.0 Tf 78.0 89.4 Td (err\363neos, algunos son \372tiles".) Tj ET
-BT /F1 11.0 Tf 78.0 71.0 Td (Z3 \(el "latest" vari\363 entre llamadas\) y Dafny \(v4.11.0 parece vieja\): versiones sin confirmar,) Tj ET
-BT /F1 11.0 Tf 62.0 71.0 Td (\225) Tj ET
+BT /F1 11.0 Tf 56.0 770.6 Td (funciona, pero hay que acordarse de lanzar pla-audit aparte.) Tj ET
+BT /F2 15.0 Tf 56.0 734.6 Td (El m\351todo) Tj ET
+BT /F1 11.0 Tf 56.0 715.2 Td (Antes de cada commit, en este orden \(de lo barato a lo caro, parando en el primer fallo\):) Tj ET
+BT /F1 11.0 Tf 78.0 693.8 Td (cargo run --release --bin pla-build si cambi\363 memory.json \(nunca se edita un fichero) Tj ET
+BT /F1 11.0 Tf 62.0 693.8 Td (1.) Tj ET
+BT /F1 11.0 Tf 78.0 678.4 Td (generado\) y luego cargo run --release --bin pla-verify.) Tj ET
+BT /F1 11.0 Tf 78.0 660.0 Td (Lee lo que dijo cada nivel: consistency, logic, formal y la lista human. Un nivel saltado \(por) Tj ET
+BT /F1 11.0 Tf 62.0 660.0 Td (2.) Tj ET
+BT /F1 11.0 Tf 78.0 644.6 Td (ejemplo Verus no instalado\) se dice en el informe, nunca se oculta.) Tj ET
+BT /F1 11.0 Tf 78.0 626.2 Td (cargo run --release --bin pla-audit -- secrets deps \(L2\), porque pla-verify no lo lanza.) Tj ET
+BT /F1 11.0 Tf 62.0 626.2 Td (3.) Tj ET
+BT /F1 11.0 Tf 78.0 607.8 Td (Si algo falla: corrige el c\363digo o el contrato. Nunca debilites el test, la prueba ni el lint para) Tj ET
+BT /F1 11.0 Tf 62.0 607.8 Td (4.) Tj ET
+BT /F1 11.0 Tf 78.0 592.4 Td (que pasen.) Tj ET
+BT /F1 11.0 Tf 78.0 574.0 Td (Si a\361ades una funci\363n pura con contrato claro: va en src/verified.rs con requires/ensures y su) Tj ET
+BT /F1 11.0 Tf 62.0 574.0 Td (5.) Tj ET
+BT /F1 11.0 Tf 78.0 558.6 Td (test en tests/logic.rs para el mismo contrato. Los n\372meros salen de pla-calc, no de la) Tj ET
+BT /F1 11.0 Tf 78.0 543.2 Td (cabeza.) Tj ET
+BT /F1 11.0 Tf 78.0 524.8 Td (Si cambias una regla o premisa: pla-verify formal imprime la escalera de estrellas de 1 a 5) Tj ET
+BT /F1 11.0 Tf 62.0 524.8 Td (6.) Tj ET
+BT /F1 11.0 Tf 78.0 509.4 Td (de cada regla \(una l\355nea por regla con m\341s de una estrella y un resumen\); se calcula en cada) Tj ET
+BT /F1 11.0 Tf 78.0 494.0 Td (ejecuci\363n, sin guardarla:) Tj ET
+BT /F2 8.0 Tf 59.0 475.8 Td (Estrellas) Tj ET
+BT /F2 8.0 Tf 98.4 475.8 Td (Significa) Tj ET
+BT /F2 8.0 Tf 379.5 475.8 Td (Nivel) Tj ET
+0.5 w 56.0 469.8 m 401.3 469.8 l S
+BT /F1 8.0 Tf 59.0 458.6 Td (1) Tj ET
+BT /F1 8.0 Tf 98.4 458.6 Td (declarada: nombre \372nico, resuelve un problema, renderizada y con un tipo) Tj ET
+BT /F1 8.0 Tf 379.5 458.6 Td (L0) Tj ET
+0.5 w 56.0 452.6 m 401.3 452.6 l S
+BT /F1 8.0 Tf 59.0 441.4 Td (2) Tj ET
+BT /F1 8.0 Tf 98.4 441.4 Td (formalizada: cl\341usula cargada, no obsoleta \(hash del texto\) y no vac\355a) Tj ET
+BT /F1 8.0 Tf 379.5 441.4 Td (L0) Tj ET
+0.5 w 56.0 435.4 m 401.3 435.4 l S
+BT /F1 8.0 Tf 59.0 424.2 Td (3) Tj ET
+BT /F1 8.0 Tf 98.4 424.2 Td (consistente en su categor\355a) Tj ET
+BT /F1 8.0 Tf 379.5 424.2 Td (L7) Tj ET
+0.5 w 56.0 418.2 m 401.3 418.2 l S
+BT /F1 8.0 Tf 59.0 407.0 Td (4) Tj ET
+BT /F1 8.0 Tf 98.4 407.0 Td (consistente con todas, con el modelo recomprobado por otra implementaci\363n) Tj ET
+BT /F1 8.0 Tf 379.5 407.0 Td (L7) Tj ET
+0.5 w 56.0 401.0 m 401.3 401.0 l S
+BT /F1 8.0 Tf 59.0 389.8 Td (5) Tj ET
+BT /F1 8.0 Tf 98.4 389.8 Td (certificada por lake build) Tj ET
+BT /F1 8.0 Tf 379.5 389.8 Td (L9) Tj ET
+0.5 w 56.0 383.8 m 401.3 383.8 l S
+BT /F1 11.0 Tf 56.0 360.4 Td (*All-to-all compatible* no tiene f\363rmula: la certifica la comprobaci\363n de la uni\363n \(estrella 2 si la) Tj ET
+BT /F1 11.0 Tf 56.0 345.0 Td (uni\363n comparte \341tomos entre categor\355as, 4 si es consistente, 5 si Lean prueba \253all/every) Tj ET
+BT /F1 11.0 Tf 56.0 329.6 Td (allowed config\273\).) Tj ET
+BT /F1 11.0 Tf 56.0 308.2 Td (Una regla sin cl\341usula se queda en 1 estrella: es honesto, no un fallo. Sin lake el m\341ximo es 4 y) Tj ET
+BT /F1 11.0 Tf 56.0 292.8 Td (se dice con su motivo.) Tj ET
+BT /F1 11.0 Tf 78.0 271.4 Td (Pasadas 3 rondas del ciclo sin que los checks pasen, el orquestador para e informa.) Tj ET
+BT /F1 11.0 Tf 62.0 271.4 Td (7.) Tj ET
+BT /F2 15.0 Tf 56.0 238.4 Td (Riesgos y decisiones abiertas) Tj ET
+BT /F1 11.0 Tf 78.0 219.0 Td (Decidido: CaDiCaL \(crate cadical 0.1.16, que incluye CaDiCaL 1.9.5\) sustituye a splr el) Tj ET
+BT /F1 11.0 Tf 62.0 219.0 Td (\225) Tj ET
+BT /F1 11.0 Tf 78.0 203.6 Td (2026-12-10: splr dio un UNSAT err\363neo con el eliminador apagado y fallaba una aserci\363n de) Tj ET
+BT /F1 11.0 Tf 78.0 188.2 Td (depuraci\363n. CaDiCaL admite assumptions: cada consulta construye un solver nuevo y los) Tj ET
+BT /F1 11.0 Tf 78.0 172.8 Td (valores fijos entran como assumptions. Compilar el crate necesita un compilador de C++.) Tj ET
+BT /F1 11.0 Tf 78.0 154.4 Td (Un SAT \(consistente\) se certifica con un testigo que Lean comprueba con decide. Un) Tj ET
+BT /F1 11.0 Tf 62.0 154.4 Td (\225) Tj ET
+BT /F1 11.0 Tf 78.0 139.0 Td (UNSAT \(contradicci\363n, tautolog\355a o cl\341usula insatisfacible\) tambi\351n es un teorema de Lean) Tj ET
+BT /F1 11.0 Tf 78.0 123.6 Td (sobre el conjunto m\355nimo de reglas en conflicto, probado por decide en el kernel sin) Tj ET
+BT /F1 11.0 Tf 78.0 108.2 Td (axiomas, hasta 12 \341tomos libres; por encima solo es la palabra del solver. El chequeador) Tj ET
+BT /F1 11.0 Tf 78.0 92.8 Td (LRAT de bv_decide no se usa: necesita un axioma nativo.) Tj ET
+BT /F1 11.0 Tf 78.0 74.4 Td (Una cl\341usula es un modelo de la regla en prosa, no la regla: "todos los modelos son) Tj ET
+BT /F1 11.0 Tf 62.0 74.4 Td (\225) Tj ET
+BT /F1 11.0 Tf 78.0 59.0 Td (err\363neos, algunos son \372tiles".) Tj ET
 BT /F1 9.0 Tf 288.0 28.0 Td (3 / 4) Tj ET
 endstream
 endobj
@@ -433,16 +430,18 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 13 0 R >>
 endobj
 13 0 obj
-<< /Length 732 >>
+<< /Length 913 >>
 stream
-BT /F1 11.0 Tf 78.0 770.6 Td (no se usan.) Tj ET
-BT /F1 11.0 Tf 78.0 752.2 Td (Los costes marcados \(e\) son \363rdenes de magnitud; si uno medido triplica su estimaci\363n, va) Tj ET
-BT /F1 11.0 Tf 62.0 752.2 Td (\225) Tj ET
-BT /F1 11.0 Tf 78.0 736.8 Td (a primary.log.) Tj ET
-BT /F2 15.0 Tf 56.0 703.8 Td (Fuentes) Tj ET
-BT /F1 11.0 Tf 56.0 684.4 Td (Todos los enlaces est\341n en la tabla, comprobados en GitHub el 2026-12-01. Prusti cambi\363 de) Tj ET
-BT /F1 11.0 Tf 56.0 669.0 Td (viperproject/prusti-dev a prusti/prusti. Los tiempos vienen de una medici\363n en una m\341quina de 4) Tj ET
-BT /F1 11.0 Tf 56.0 653.6 Td (n\372cleos; lo que no se midi\363 est\341 marcado \(e\).) Tj ET
+BT /F1 11.0 Tf 78.0 770.6 Td (Z3 \(el "latest" vari\363 entre llamadas\) y Dafny \(v4.11.0 parece vieja\): versiones sin confirmar,) Tj ET
+BT /F1 11.0 Tf 62.0 770.6 Td (\225) Tj ET
+BT /F1 11.0 Tf 78.0 755.2 Td (no se usan.) Tj ET
+BT /F1 11.0 Tf 78.0 736.8 Td (Los costes marcados \(e\) son \363rdenes de magnitud; si uno medido triplica su estimaci\363n, va) Tj ET
+BT /F1 11.0 Tf 62.0 736.8 Td (\225) Tj ET
+BT /F1 11.0 Tf 78.0 721.4 Td (a primary.log.) Tj ET
+BT /F2 15.0 Tf 56.0 688.4 Td (Fuentes) Tj ET
+BT /F1 11.0 Tf 56.0 669.0 Td (Todos los enlaces est\341n en la tabla, comprobados en GitHub el 2026-12-01. Prusti cambi\363 de) Tj ET
+BT /F1 11.0 Tf 56.0 653.6 Td (viperproject/prusti-dev a prusti/prusti. Los tiempos vienen de una medici\363n en una m\341quina de 4) Tj ET
+BT /F1 11.0 Tf 56.0 638.2 Td (n\372cleos; lo que no se midi\363 est\341 marcado \(e\).) Tj ET
 BT /F1 9.0 Tf 288.0 28.0 Td (4 / 4) Tj ET
 endstream
 endobj
@@ -456,14 +455,14 @@ xref
 0000000334 00000 n 
 0000000429 00000 n 
 0000000575 00000 n 
-0000008995 00000 n 
-0000009141 00000 n 
-0000018262 00000 n 
-0000018410 00000 n 
-0000023942 00000 n 
-0000024090 00000 n 
+0000008957 00000 n 
+0000009103 00000 n 
+0000018209 00000 n 
+0000018357 00000 n 
+0000023805 00000 n 
+0000023953 00000 n 
 trailer
 << /Size 14 /Root 1 0 R >>
 startxref
-24873
+24917
 %%EOF

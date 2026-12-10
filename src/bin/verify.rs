@@ -193,6 +193,11 @@ fn lean(root: &Path, cfg: &Value, f: &mut Findings) -> Lean {
             if n > 0 {
                 println!("ok    [formal] contradictions certified in Lean: {n}");
             }
+            let text = plalast::formal::lean(cfg);
+            let p = plalast::formal::parse_checks(&text);
+            if p > 0 {
+                println!("ok    [formal] clause parses cross-checked in Lean: {p}");
+            }
             Lean::Passed
         }
         Ok((false, out)) => {

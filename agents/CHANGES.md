@@ -5,6 +5,8 @@ What happened in each commit, merge and branch of this repo, newest first, as `t
 
 | Date | Branch | Commit | Change |
 |---|---|---|---|
+| 2026-12-10 | main | `70275fc` | merge(main): Fast-forward merge of develop. |
+| 2026-12-10 | develop | `70275fc` | refactor(formal): splr replaced by CaDiCaL 1.9.5 (crate cadical 0.1.16) with the fixed atoms as assumptions; Clauses.lean unchanged. |
 | 2026-12-10 | main | `28bdacd` | merge(main): Fast-forward merge of develop. |
 | 2026-12-10 | develop | `28bdacd` | docs(agents): Master architecture trimmed to the cycle and the hand-off rule (roles live in agents/subagents); feature_3 deleted; clause hash reviewed. |
 | 2026-12-10 | main | `0660ad9` | merge(main): Fast-forward merge of develop. |
