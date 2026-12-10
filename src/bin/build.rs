@@ -331,6 +331,25 @@ fn mode_files(cfg: &Value) -> Res<Vec<(String, String)>> {
     Ok(out)
 }
 
+/// The generated line under a rule of a category of AGENTS.md (a `list` block whose `ref` is
+/// `primary.agents-md.<category>.items`): its clause from `<category>.formal`, never copied into
+/// the text. A union mark says it has no formula of its own. Empty for any other list or rule.
+fn formula_line(cfg: &Value, b: &Value, item: &str) -> String {
+    let Some(category) = str_of(b, "ref")
+        .and_then(|r| r.strip_prefix("primary.agents-md."))
+        .and_then(|r| r.strip_suffix(".items"))
+    else {
+        return String::new();
+    };
+    let clause =
+        &primary(cfg)["agents-md"][category]["formal"][plalast::fantastic::rule_name(item)];
+    match (str_of(clause, "formula"), str_of(clause, "discharged_by")) {
+        (Some(f), _) => format!("\n  Formula: `{f}`"),
+        (None, Some("union")) => "\n  Formula: none of its own; it holds when all clauses together are consistent (union check).".to_string(),
+        _ => String::new(),
+    }
+}
+
 /// Markdown for a list of blocks, separated by one blank line, without a trailing newline.
 fn render_blocks(blocks: &[Value], cfg: &Value) -> Res<String> {
     let mut out = String::new();
@@ -346,7 +365,7 @@ fn render_blocks(blocks: &[Value], cfg: &Value) -> Res<String> {
             "paragraph" => text(cfg, b, kind)?,
             "list" => items(cfg, b, kind)?
                 .iter()
-                .map(|i| format!("- {i}"))
+                .map(|i| format!("- {i}{}", formula_line(cfg, b, i)))
                 .collect::<Vec<_>>()
                 .join("\n"),
             "ordered_list" => items(cfg, b, kind)?
@@ -923,6 +942,30 @@ mod tests {
         ]);
         let out = render_blocks(blocks.as_array().unwrap(), &cfg(&json!({}))).unwrap();
         assert_eq!(out, "## Title\n\n- a\n- b\n\n1. x\n2. y");
+    }
+
+    #[test]
+    fn a_rule_gets_its_formula_line_from_its_clause() {
+        let mut c = cfg(&json!({}));
+        c["primary"]["agents-md"] = json!({"static_rules": {
+            "items": ["Alpha: a.", "Beta: b.", "Gamma: c."],
+            "formal": {
+                "Alpha": {"formula": "x -> y", "text_hash": "h"},
+                "Beta": {"discharged_by": "union", "text_hash": "h"}
+            }
+        }});
+        let blocks = json!([{"type": "list", "ref": "primary.agents-md.static_rules.items"}]);
+        let out = render_blocks(blocks.as_array().unwrap(), &c).unwrap();
+        assert_eq!(
+            out,
+            "- Alpha: a.\n  Formula: `x -> y`\n- Beta: b.\n  Formula: none of its own; it holds when all clauses together are consistent (union check).\n- Gamma: c."
+        );
+        // A list that is not a category gets no formula line.
+        let plain = json!([{"type": "list", "items": ["Alpha: a."]}]);
+        assert_eq!(
+            render_blocks(plain.as_array().unwrap(), &c).unwrap(),
+            "- Alpha: a."
+        );
     }
 
     #[test]

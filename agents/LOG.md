@@ -5,6 +5,7 @@ Warnings, errors and issues found in this repo, newest first, with their status.
 
 | Date | Level | Where | Status | Description |
 |---|---|---|---|---|
+| 2026-12-10 | warning | `config.lint.max_lines` | open | With a Formula line under each rule, AGENTS.md at mem_level low is 116 of its 120 lines: a longer rule text will push it over. |
 | 2026-12-10 | warning | `plalast::fantastic references` | open | "(see `path`)" passes for any file under a listed folder, because the check reads the memory, not the disk. |
 | 2026-12-10 | warning | `Cargo.toml (cadical 0.1.16)` | open | Vendors CaDiCaL 1.9.5 (2.x needs bindgen/libclang); building needs a C++ compiler; maintenance of the crate to watch with pla-audit deps. |
 | 2026-12-10 | warning | `src/formal.rs` | closed | The parser and lean_term have no proof: a precedence or translation mistake would change a clause in Rust and Lean alike; guarded only by unit tests and by Lean re-checking the Rust-chosen witnesses. Closed: translation validation: each clause's formula text is re-parsed by Lean itself (with notations matching the grammar) and proved equal by decide to the Lean term our parser and lean_term produce; per clause, not a general proof of the parser. |

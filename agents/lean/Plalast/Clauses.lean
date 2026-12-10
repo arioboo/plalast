@@ -74,73 +74,73 @@ structure World where
   «zettel_note_written» : Bool
 
 namespace «static_rules»
--- text_hash bf82537b8cc06baf
+-- text_hash cdb54fbbee94e165
 def «Single source» (w : World) : Bool := (!(w.«generated_file_hand_edited») && (!((w.«memory_changed» || w.«params_changed»)) || w.«build_run»))
--- text_hash 8c22765fcb3a4e0f
+-- text_hash 760c941fdee5b337
 def «Write only inside the root» (w : World) : Bool := (!(w.«write_outside_root») || w.«user_asked_write_outside»)
--- text_hash 12c137e6f7d81047
+-- text_hash 1448bd5d5abe1b3e
 def «Params untouchable, Memory updatable» (w : World) : Bool := (!(w.«agent_changes_params») || w.«user_asked_params_change»)
--- text_hash adb243810ea2297e
+-- text_hash 5e18558b4b810a95
 def «Secrets» (w : World) : Bool := ((!(w.«secret_value_in_file») && !(w.«secret_value_in_chat»)) && !(w.«secret_value_sent_out»))
 end «static_rules»
 
 namespace «static_premises»
--- text_hash cd43c0a647aa8a0f
+-- text_hash 328c0f31e191f43c
 def «Only one brain» (w : World) : Bool := ((!(w.«second_memory») && w.«generated_in_sync») && (!(w.«generated_file_hand_edited») || !(w.«generated_in_sync»)))
--- text_hash 156b80c327fe3111
+-- text_hash b41fbf410d816081
 def «Only migrate UP!» (w : World) : Bool := ((!(w.«info_moved_down») && !(w.«data_field_without_destination»)) && (!(w.«info_moved_up») || w.«placed_by_descr»))
--- text_hash dd8fd59abc538769
+-- text_hash 0c0cd454f018d03c
 def «One folder for every assistant» (w : World) : Bool := (!(w.«assistant_clutters_repo») && !(w.«claude_dir_non_symlink»))
--- text_hash fd5271f4cf185c2e
+-- text_hash 240d5417ac2107c0
 def «Specific formats» (w : World) : Bool := (!(w.«other_lang_code_kept») || (w.«thin_bash_launcher» || w.«web_ui_typescript»))
--- text_hash 9a5463caa7037620
+-- text_hash 8cfd9aeeae6ac9e1
 def «No duplication» (w : World) : Bool := (!(w.«second_memory») && !(w.«duplicate_added»))
--- text_hash db5e50982fce9f9d
+-- text_hash a31ec9b67dc59444
 def «Open source» (w : World) : Bool := (w.«repo_public» && (!((w.«secret_value_in_file» && w.«reaches_others»)) || w.«secret_value_sent_out»))
--- text_hash 09156210b2fc48a5
+-- text_hash 7218d5966a8be60b
 def «Pareto rule» (w : World) : Bool := (!(w.«new_field_proposed») || w.«key_has_both_descr»)
--- text_hash 4f977761ec5274d9
+-- text_hash 3cef447527fc1251
 def «Conservative, in small verified steps» (w : World) : Bool := (!((w.«irreversible_change» || w.«reaches_others»)) || w.«asked_first»)
--- text_hash d69a75f7d8bb5f23
+-- text_hash 3d7bab8571cdda0f
 def «Lean memory» (w : World) : Bool := (!(w.«always_on_over_budget») && !(w.«reference_always_on»))
 end «static_premises»
 
 namespace «dynamic_premises»
--- text_hash 4b124f88db5309f8
+-- text_hash c8a3a17766e8c152
 def «Master architecture» (w : World) : Bool := ((((((!(w.«master_arch») || w.«orchestrator_delegates») && (!(!(w.«master_arch»)) || w.«main_does_tasks»)) && !((w.«orchestrator_delegates» && w.«main_does_tasks»))) && (!(w.«cycle_behavior») || w.«master_arch»)) && (!((w.«master_arch» && w.«main_uses_git»)) || w.«user_asked_git»)) && !(w.«subagent_uses_git»))
--- text_hash ec3f3876059f7df9
+-- text_hash 4c836f35168697d1
 def «Memory level» (w : World) : Bool := ((!(w.«session_started») || w.«session_recall_run») && (!(w.«on_demand_in_context») || w.«recalled_on_demand»))
--- text_hash 54f85e60307ddef2
+-- text_hash b2570837cf7db95e
 def «Write order» (w : World) : Bool := ((!(w.«adds_new») || !(w.«delete_or_modify_covers»)) && (!(w.«duplicate_added») || (w.«adds_new» && w.«delete_or_modify_covers»)))
--- text_hash f725ade0efe50d75
+-- text_hash d789837f5817c487
 def «Problem-first» (w : World) : Bool := (!(w.«tool_named») || w.«problem_stated_first»)
--- text_hash 1f329b7d50fa2195
+-- text_hash d0840a0ae8e4a709
 def «Better deterministic and explained than interpreted» (w : World) : Bool := ((!(w.«rule_checkable») || w.«rule_is_check») && (!(!(w.«rule_is_check»)) || w.«rule_explained»))
--- text_hash a2738272fc5cb3f0
+-- text_hash 0c242531dbdd35cd
 def «Rust-only» (w : World) : Bool := (!(w.«other_lang_code_kept») || ((w.«web_ui_typescript» || w.«thin_bash_launcher») && !((w.«web_ui_typescript» && w.«thin_bash_launcher»))))
--- text_hash e808b330272ed74a
+-- text_hash 3aa45761b6851535
 def «Pure calculator» (w : World) : Bool := (!(w.«number_needed») || w.«calc_used»)
--- text_hash daa378ebcb47f2ea
+-- text_hash dc7a1b04a04e224d
 def «Verification (precarious, growing)» (w : World) : Bool := (((!(w.«git_commit_made») || w.«verify_run») && (!(w.«level_skipped») || w.«skip_reported»)) && !(w.«check_weakened»))
 end «dynamic_premises»
 
 namespace «good_practices»
--- text_hash cd5b7a137cf5c53a
+-- text_hash 88c84511b6cdced3
 def «Interruptor» (w : World) : Bool := (!(w.«interruptor_changed») || (w.«params_changed» && w.«user_asked_params_change»))
--- text_hash 5f8861290f578b8a
+-- text_hash 23de5abe10290ad1
 def «Changes» (w : World) : Bool := ((!(w.«git_commit_made») || w.«change_recorded») && (!(w.«change_recorded») || w.«memory_changed»))
--- text_hash 6a5a865b95964790
+-- text_hash 3c967a97f8802fa6
 def «Log» (w : World) : Bool := (((!(w.«finding_unfixed») || w.«finding_logged») && (!(w.«finding_logged») || w.«memory_changed»)) && (!(w.«finding_solved») || !(w.«log_entry_open»)))
--- text_hash 0f3612a8837dfe19
+-- text_hash 44db5218095311b8
 def «Zettelkasten markdown spirit» (w : World) : Bool := (!(w.«zettel_note_written») || w.«note_name_has_cdu»)
--- text_hash 98b13b733f038f84
+-- text_hash ab6f4de0ac7c498a
 def «Where things go» (w : World) : Bool := (!(w.«memory_changed») || (w.«placed_by_descr» || w.«new_field_proposed»))
 end «good_practices»
 
 namespace «preferences»
--- text_hash 8a99fb7fd2de9e0b
+-- text_hash 29faaab44e0c1cb6
 def «Formal verification» (w : World) : Bool := (!(w.«verification_tool_built») || w.«existing_tools_reviewed»)
--- text_hash 3abc86a7e2a8d0c7
+-- text_hash d42886867c96c843
 def «Languages» (w : World) : Bool := ((w.«repo_text_in_english» && w.«guide_in_spanish») && w.«user_chat_in_spanish»)
 end «preferences»
 
