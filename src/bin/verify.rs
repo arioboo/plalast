@@ -22,7 +22,7 @@
 //! The last level is human: it lists the changed files for a person to review; it never fails.
 //! Still precarious: few proofs, and the formal level is often skipped.
 
-use plalast::fantastic::{stars, Lean};
+use plalast::fantastic::{stars, Formal, Lean};
 use plalast::{cargo, entry_path, exit, lookup, open, run, structure, Findings};
 use serde_json::Value;
 use std::collections::BTreeMap;
@@ -205,15 +205,23 @@ fn lean(root: &Path, cfg: &Value, f: &mut Findings) -> Lean {
 /// One line per rule above one star, and a summary of how many rules sit at each star.
 fn ladder(cfg: &Value, lean: &Lean) {
     let all = stars(cfg, lean);
-    // A rule at one star is listed too when it has a clause (stale or vacuous): its reason matters.
-    for s in all.iter().filter(|s| s.stars != 1 || s.has_clause) {
+    // A rule at one star is listed too when it has a clause or a union mark (stale or vacuous): its reason matters.
+    for s in all
+        .iter()
+        .filter(|s| s.stars != 1 || s.formal != Formal::None)
+    {
         let why = if s.why.is_empty() {
             String::new()
         } else {
             format!(" - {}", s.why)
         };
+        let by = match (s.formal, s.stars) {
+            (Formal::Union, 5) => " (discharged by the union check)",
+            (Formal::Union, _) => " (union mark)",
+            _ => "",
+        };
         println!(
-            "stars [formal] {}/{} {}/5{why}",
+            "stars [formal] {}/{} {}/5{by}{why}",
             s.category, s.rule, s.stars
         );
     }

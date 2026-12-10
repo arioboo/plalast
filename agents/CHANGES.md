@@ -5,6 +5,8 @@ What happened in each commit, merge and branch of this repo, newest first, as `t
 
 | Date | Branch | Commit | Change |
 |---|---|---|---|
+| 2026-12-10 | main | `1c98595` | merge(main): Fast-forward merge of develop. |
+| 2026-12-10 | develop | `1c98595` | feat(formal): Lean certifies every allowed config with one theorem per scope (59 theorems); Stars.has_clause; the 3-round cycle limit is an explained rule; lean.md installs through Nix first. |
 | 2026-12-10 | main | `f9d8ffe` | merge(main): Fast-forward merge of develop. |
 | 2026-12-10 | develop | `f9d8ffe` | feat(formal): Twelve more rules formalized (26 of 31 at 5 stars), 30 new atoms; Languages reads the repo (guides excepted); five rules stay prose with their reason. |
 | 2026-12-09 | main | `20d3708` | merge(main): Fast-forward merge of develop. |

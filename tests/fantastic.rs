@@ -133,13 +133,14 @@ fn real_brain_warnings() {
             .any(|x| x.starts_with(&format!("formal coverage: 26 of {total} rules"))),
         "{all}"
     );
+    assert!(all.contains("1 is discharged by the union check"), "{all}");
     assert!(!all.contains("union-consistent adds nothing"), "{all}");
     for bad in ["is forced to", "are outside", "no clause uses it"] {
         assert!(!all.contains(bad), "{bad}: {all}");
     }
 }
 
-const FORMALIZED: [&str; 26] = [
+const FORMALIZED: [&str; 27] = [
     "Single source",
     "Write only inside the root",
     "Params untouchable, Memory updatable",
@@ -166,6 +167,7 @@ const FORMALIZED: [&str; 26] = [
     "Zettelkasten markdown spirit",
     "Where things go",
     "Languages",
+    "All-to-all compatible",
 ];
 
 #[test]
@@ -178,8 +180,8 @@ fn real_brain_stars_without_lean_stop_at_four() {
         let want = if FORMALIZED.contains(&r.rule) { 4 } else { 1 };
         assert_eq!(r.stars, want, "{}/{}: {}", r.category, r.rule, r.why);
     }
-    assert_eq!(s.iter().filter(|r| r.stars == 4).count(), 26);
-    assert_eq!(s.iter().filter(|r| r.stars == 1).count(), s.len() - 26);
+    assert_eq!(s.iter().filter(|r| r.stars == 4).count(), 27);
+    assert_eq!(s.iter().filter(|r| r.stars == 1).count(), s.len() - 27);
 }
 
 #[test]
@@ -243,4 +245,18 @@ fn params_changes_need_the_user() {
         assert!(plalast::formal::solve(&all, &fixed(changed, false)).is_none());
         assert!(plalast::formal::solve(&all, &fixed(changed, true)).is_some());
     }
+}
+
+/// Tripwire: the only rule discharged by the union check. Adding another must be a decision.
+#[test]
+fn real_brain_discharges_only_all_to_all_compatible() {
+    let cfg = load(Path::new(env!("CARGO_MANIFEST_DIR"))).unwrap();
+    let got: Vec<(&str, String)> = plalast::formal::discharged(&cfg)
+        .into_iter()
+        .map(|d| (d.category, d.rule))
+        .collect();
+    assert_eq!(
+        got,
+        [("dynamic_premises", "All-to-all compatible".to_string())]
+    );
 }

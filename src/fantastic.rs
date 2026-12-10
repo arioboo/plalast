@@ -277,8 +277,17 @@ pub struct Stars<'a> {
     pub stars: u8,
     /// What blocks the next star; empty at 5.
     pub why: String,
-    /// The rule has a loaded formal clause (even if it is stale or vacuous).
-    pub has_clause: bool,
+    /// How the rule is formalized, if it is.
+    pub formal: Formal,
+}
+
+/// How a rule is formalized: not at all (prose only), by a clause with a formula, or discharged
+/// by the union check (a rule that is the consistency of all the clauses together).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Formal {
+    None,
+    Clause,
+    Union,
 }
 
 /// The ladder of stars of every rule, in order, computed from the brain every time and never
@@ -297,6 +306,8 @@ pub fn stars<'a>(cfg: &'a Value, lean: &Lean) -> Vec<Stars<'a>> {
     let every_well_formed = CATEGORIES
         .iter()
         .all(|k| formal::wellformed(cfg, k).is_empty());
+    let marks = formal::discharged(cfg);
+    let union_lean = (!marks.is_empty()).then(|| formal::lean(cfg));
     let mut out = Vec::new();
     for f in all(cfg) {
         let wf = formal::wellformed(cfg, f.key);
@@ -318,10 +329,21 @@ pub fn stars<'a>(cfg: &'a Value, lean: &Lean) -> Vec<Stars<'a>> {
             let clause = clauses
                 .iter()
                 .find(|c| c.category == f.key && c.rule == r.name);
+            let mark = marks
+                .iter()
+                .find(|m| m.category == f.key && m.rule == r.name);
             let mut fw = Vec::new();
-            match clause {
-                None => fw.push("no formal clause (prose only)".to_string()),
-                Some(c) => {
+            match (clause, mark) {
+                (None, Some(m)) => {
+                    if formal::is_stale_mark(cfg, m) {
+                        fw.push("the mark is stale: the rule text changed".to_string());
+                    }
+                    if !formal::union_adds_something(&atoms, &clauses) {
+                        fw.push("the union check is vacuous: no non-param atom is shared by two categories".to_string());
+                    }
+                }
+                (None, None) => fw.push("no formal clause (prose only)".to_string()),
+                (Some(c), _) => {
                     if formal::is_stale(cfg, c) {
                         fw.push("the clause is stale: the rule text changed".to_string());
                     }
@@ -337,7 +359,11 @@ pub fn stars<'a>(cfg: &'a Value, lean: &Lean) -> Vec<Stars<'a>> {
                 uw.push("a clause of some category is malformed".to_string());
             }
             let (c3, u4) = (cw.is_empty(), uw.is_empty());
-            let l5 = *lean == Lean::Passed;
+            let per_config_only = mark.is_some()
+                && union_lean
+                    .as_ref()
+                    .is_some_and(|t| !t.contains("theorem «all/every allowed config»"));
+            let l5 = *lean == Lean::Passed && !per_config_only;
             let n = crate::verified::ladder(d, fo, c3, u4, l5);
             let blocked = match n {
                 0 => why,
@@ -345,6 +371,9 @@ pub fn stars<'a>(cfg: &'a Value, lean: &Lean) -> Vec<Stars<'a>> {
                 2 => cw,
                 3 => uw,
                 4 => match lean {
+                    Lean::Passed if per_config_only => {
+                        vec!["the union is certified per config only".to_string()]
+                    }
                     Lean::Passed => Vec::new(),
                     Lean::Failed(m) | Lean::Skipped(m) => vec![m.clone()],
                 },
@@ -355,7 +384,11 @@ pub fn stars<'a>(cfg: &'a Value, lean: &Lean) -> Vec<Stars<'a>> {
                 rule: r.name,
                 stars: n,
                 why: blocked.join("; "),
-                has_clause: clause.is_some(),
+                formal: match (clause, mark) {
+                    (Some(_), _) => Formal::Clause,
+                    (None, Some(_)) => Formal::Union,
+                    (None, None) => Formal::None,
+                },
             });
         }
     }
@@ -473,10 +506,13 @@ mod tests {
                     } else {
                         "0123456789abcdef".to_string()
                     };
-                    (
-                        rule_name(text).to_string(),
-                        json!({"formula": f, "text_hash": hash}),
-                    )
+                    // "@union" marks a rule discharged by the union check.
+                    let v = if *f == "@union" {
+                        json!({"discharged_by": "union", "text_hash": hash})
+                    } else {
+                        json!({"formula": f, "text_hash": hash})
+                    };
+                    (rule_name(text).to_string(), v)
                 })
                 .collect();
             agents.insert(
@@ -488,7 +524,10 @@ mod tests {
         }
         agents.insert(
             "atoms".to_string(),
-            json!([{"name": "x", "descr_+": "It is on.", "descr_-": "It is off."}]),
+            json!([
+                {"name": "x", "descr_+": "It is on.", "descr_-": "It is off."},
+                {"name": "y", "descr_+": "It is up.", "descr_-": "It is down."}
+            ]),
         );
         json!({
             "config": {"obligatory": paths},
@@ -502,7 +541,7 @@ mod tests {
 
     fn has_clause(cfg: &Value, rule: &str) -> bool {
         let all = stars(cfg, &Lean::Passed);
-        all.iter().find(|s| s.rule == rule).unwrap().has_clause
+        all.iter().find(|s| s.rule == rule).unwrap().formal == Formal::Clause
     }
 
     fn star_of(cfg: &Value, lean: &Lean, rule: &str) -> (u8, String) {
@@ -575,5 +614,45 @@ mod tests {
             assert_eq!(n, 3, "{rule}");
             assert!(why.contains("contradiction between"), "{why}");
         }
+    }
+
+    /// A brain whose static_rules hold `a`, dynamic_premises hold `g` and a union mark `Mark`.
+    fn marked(a: &str, g: &str, fresh: bool) -> Value {
+        toy(
+            &[
+                ("static_rules", &[("Alpha: a.", a, true)][..]),
+                (
+                    "dynamic_premises",
+                    &[("Gamma: g.", g, true), ("Mark: u.", "@union", fresh)][..],
+                ),
+            ],
+            &["Alpha", "Gamma", "Mark"],
+        )
+    }
+
+    #[test]
+    fn a_union_mark_climbs_with_the_union_check() {
+        let c = marked("x", "x", true);
+        let skipped = Lean::Skipped(SKIP.to_string());
+        assert_eq!(star_of(&c, &Lean::Passed, "Mark"), (5, String::new()));
+        assert_eq!(star_of(&c, &skipped, "Mark"), (4, SKIP.to_string()));
+        let all = stars(&c, &Lean::Passed);
+        let m = all.iter().find(|s| s.rule == "Mark").unwrap();
+        assert_eq!(m.formal, Formal::Union);
+        // A union contradiction no category sees stops the mark at three.
+        let c = marked("x & y", "!x & y", true);
+        let (n, why) = star_of(&c, &Lean::Passed, "Mark");
+        assert_eq!(n, 3);
+        assert!(why.contains("contradiction between"), "{why}");
+        // A stale mark is declared only.
+        let c = marked("x", "x", false);
+        let (n, why) = star_of(&c, &Lean::Passed, "Mark");
+        assert_eq!(n, 1);
+        assert!(why.contains("stale"), "{why}");
+        // No atom shared by two categories: the union check proves nothing more.
+        let c = marked("x", "y", true);
+        let (n, why) = star_of(&c, &Lean::Passed, "Mark");
+        assert_eq!(n, 1);
+        assert!(why.contains("the union check is vacuous"), "{why}");
     }
 }

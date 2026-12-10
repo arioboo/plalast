@@ -595,6 +595,10 @@ pub fn read_clauses(cfg: &Value) -> (Vec<Clause>, Vec<String>) {
                 });
                 continue;
             }
+            if v.get("discharged_by").is_some() {
+                read_mark(v, &at, &mut errs);
+                continue;
+            }
             if let Some(c) = read_clause(key, rule, v, &at, &atoms, &mut errs) {
                 found.push(c);
             }
@@ -603,6 +607,68 @@ pub fn read_clauses(cfg: &Value) -> (Vec<Clause>, Vec<String>) {
         out.extend(found);
     }
     (out, errs)
+}
+
+/// Checks a `{discharged_by: "union", text_hash}` mark; the errors go to `errs`. Returns whether
+/// the mark is valid (a valid mark is not a clause: it never enters the union or the space).
+fn read_mark(v: &Value, at: &str, errs: &mut Vec<String>) -> bool {
+    let mut ok = true;
+    if !v.is_object() {
+        errs.push(format!("{at}: must be an object"));
+        return false;
+    }
+    if v.get("discharged_by").and_then(Value::as_str) != Some("union") {
+        errs.push(format!("{at}: `discharged_by` must be \"union\""));
+        ok = false;
+    }
+    if v.get("formula").is_some() {
+        errs.push(format!(
+            "{at}: a clause has either `formula` or `discharged_by`, not both"
+        ));
+        ok = false;
+    }
+    let hash = v.get("text_hash").and_then(Value::as_str).unwrap_or("");
+    if hash.len() != 16 || !hash.chars().all(|c| matches!(c, '0'..='9' | 'a'..='f')) {
+        errs.push(format!(
+            "{at}: `text_hash` must be exactly 16 lowercase hex digits"
+        ));
+        ok = false;
+    }
+    ok
+}
+
+/// A rule whose content is the consistency of all the clauses together: it has no formula, the
+/// union check certifies it (`{discharged_by: "union", text_hash}` in the `formal` map).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Discharged {
+    pub category: &'static str,
+    pub rule: String,
+    pub text_hash: String,
+}
+
+/// The valid `discharged_by: "union"` marks, in category order and then the order of the rules.
+#[must_use]
+pub fn discharged(cfg: &Value) -> Vec<Discharged> {
+    let mut out = Vec::new();
+    for key in crate::fantastic::CATEGORIES {
+        let Some(map) = cfg["primary"]["agents-md"][key]
+            .get("formal")
+            .and_then(Value::as_object)
+        else {
+            continue;
+        };
+        for r in crate::fantastic::get(cfg, key).rules {
+            let Some(v) = map.get(r.name) else { continue };
+            if v.get("discharged_by").is_some() && read_mark(v, "", &mut Vec::new()) {
+                out.push(Discharged {
+                    category: key,
+                    rule: r.name.to_string(),
+                    text_hash: v["text_hash"].as_str().unwrap_or("").to_string(),
+                });
+            }
+        }
+    }
+    out
 }
 
 fn read_clause(
@@ -1036,28 +1102,36 @@ pub fn union_consistent(cfg: &Value) -> Vec<String> {
     )]
 }
 
-/// How many rules have a loaded clause, out of all the rules of AGENTS.md.
+/// How many rules have a loaded clause, how many are discharged by the union check, and how many
+/// rules AGENTS.md has.
 #[must_use]
-pub fn coverage(cfg: &Value) -> (usize, usize) {
+pub fn coverage(cfg: &Value) -> (usize, usize, usize) {
     (
         read_clauses(cfg).0.len(),
+        discharged(cfg).len(),
         crate::fantastic::rules(cfg).len(),
     )
 }
 
-/// The hash of the text the rule of `c` has now; None when the rule is gone.
-fn current_hash(cfg: &Value, c: &Clause) -> Option<String> {
-    crate::fantastic::get(cfg, c.category)
+/// The hash of the text the rule `rule` of `category` has now; None when the rule is gone.
+fn current_hash(cfg: &Value, category: &'static str, rule: &str) -> Option<String> {
+    crate::fantastic::get(cfg, category)
         .rules
         .into_iter()
-        .find(|r| r.name == c.rule)
+        .find(|r| r.name == rule)
         .map(|r| text_hash(r.text))
 }
 
 /// The rule text changed since the clause was written (its stored hash is not the hash now).
 #[must_use]
 pub fn is_stale(cfg: &Value, c: &Clause) -> bool {
-    current_hash(cfg, c).is_some_and(|now| now != c.text_hash)
+    current_hash(cfg, c.category, &c.rule).is_some_and(|now| now != c.text_hash)
+}
+
+/// The same for a rule discharged by the union check.
+#[must_use]
+pub fn is_stale_mark(cfg: &Value, d: &Discharged) -> bool {
+    current_hash(cfg, d.category, &d.rule).is_some_and(|now| now != d.text_hash)
 }
 
 /// What is odd but not wrong, in a fixed order: coverage, stale clauses, params forced by the
@@ -1068,20 +1142,28 @@ pub fn warnings(cfg: &Value) -> Vec<String> {
     let atoms = declared(cfg);
     let all = read_clauses(cfg).0;
     let mut out = Vec::new();
-    let (n, m) = coverage(cfg);
-    if n < m {
+    let (n, d, m) = coverage(cfg);
+    if n + d < m {
+        let by_union = match d {
+            0 => String::new(),
+            1 => " and 1 is discharged by the union check".to_string(),
+            _ => format!(" and {d} are discharged by the union check"),
+        };
         out.push(format!(
-            "formal coverage: {n} of {m} rules have a clause ({} are prose only)",
-            m - n
+            "formal coverage: {n} of {m} rules have a clause{by_union} ({} are prose only)",
+            m - n - d
         ));
     }
-    for c in &all {
-        if let Some(now) = current_hash(cfg, c).filter(|_| is_stale(cfg, c)) {
+    let marks = discharged(cfg);
+    let stored = all
+        .iter()
+        .map(|c| (c.category, &c.rule, &c.text_hash))
+        .chain(marks.iter().map(|d| (d.category, &d.rule, &d.text_hash)));
+    for (category, rule, hash) in stored {
+        if let Some(now) = current_hash(cfg, category, rule).filter(|now| now != hash) {
             out.push(format!(
-                "{}.formal.`{}` [clause-stale]: the rule text changed since the clause was written (text_hash {}, now {now}); review the clause, then store the new hash",
-                crate::fantastic::path_of(c.category),
-                c.rule,
-                c.text_hash
+                "{}.formal.`{rule}` [clause-stale]: the rule text changed since the clause was written (text_hash {hash}, now {now}); review the clause, then store the new hash",
+                crate::fantastic::path_of(category),
             ));
         }
     }
@@ -1132,7 +1214,7 @@ pub fn warnings(cfg: &Value) -> Vec<String> {
 
 /// Whether some atom that is not a param atom (its group mates counted) appears in the clauses
 /// of two or more categories: then the union check can find what the category checks miss.
-fn union_adds_something(atoms: &Atoms, all: &[Clause]) -> bool {
+pub fn union_adds_something(atoms: &Atoms, all: &[Clause]) -> bool {
     let is_param = |n: &String| atoms.params.iter().any(|(a, _)| a == n);
     let mut seen: BTreeMap<String, BTreeSet<&str>> = BTreeMap::new();
     for c in all {
@@ -1466,6 +1548,14 @@ pub fn lean(cfg: &Value) -> String {
                 "-- {scope}: no allowed config listed; nothing certified\n"
             ));
         } else if forall {
+            if scope == "all" {
+                for d in discharged(cfg) {
+                    out.push_str(&format!(
+                        "-- {} ({}): discharged by «all/every allowed config» below\n",
+                        d.rule, d.category
+                    ));
+                }
+            }
             forall_section(&mut out, scope, own, &atoms, &space, &names);
         } else {
             per_config(&mut out, scope, own, &atoms, &space);
@@ -2104,7 +2194,7 @@ mod tests {
         }
         assert!(atom_errors(&cfg).is_empty());
         assert!(union_consistent(&cfg).is_empty());
-        assert_eq!(coverage(&cfg), (0, 6));
+        assert_eq!(coverage(&cfg), (0, 0, 6));
         let w = warnings(&cfg);
         assert!(
             w.iter()
@@ -2463,5 +2553,63 @@ mod tests {
         let (_, clauses) = loaded(&cfg);
         let alpha = clauses.iter().find(|c| c.rule == "Alpha").unwrap();
         assert!(!is_stale(&cfg, alpha));
+    }
+
+    fn marked(extra: Value) -> Value {
+        let mut cfg = world(
+            &["x", "y"],
+            &[
+                ("static_rules", &[("Alpha", "x")]),
+                ("dynamic_premises", &[("Gamma", "y")]),
+            ],
+        );
+        cfg["primary"]["agents-md"]["static_rules"]["formal"]["Beta"] = extra;
+        cfg
+    }
+
+    fn mark() -> Value {
+        json!({"discharged_by": "union", "text_hash": H})
+    }
+
+    #[test]
+    fn a_union_mark_is_no_clause() {
+        let cfg = marked(mark());
+        assert_eq!(read_clauses(&cfg).1, Vec::<String>::new());
+        let (_, clauses) = loaded(&cfg);
+        assert!(clauses.iter().all(|c| c.rule != "Beta"));
+        assert_eq!(
+            discharged(&cfg),
+            vec![Discharged {
+                category: "static_rules",
+                rule: "Beta".to_string(),
+                text_hash: H.to_string()
+            }]
+        );
+        assert!(lean(&cfg)
+            .contains("-- Beta (static_rules): discharged by «all/every allowed config» below\n"));
+        assert!(!lean(&cfg).contains("«Beta»"));
+        assert!(is_stale_mark(&cfg, &discharged(&cfg)[0]));
+        let w = warnings(&cfg).join("\n");
+        assert!(w.contains("`Beta` [clause-stale]"), "{w}");
+    }
+
+    #[test]
+    fn a_bad_union_mark_is_an_error() {
+        let mut both = mark();
+        both["formula"] = json!("x");
+        let e = read_clauses(&marked(both)).1.join("\n");
+        assert!(
+            e.contains("either `formula` or `discharged_by`, not both"),
+            "{e}"
+        );
+        let other = json!({"discharged_by": "other", "text_hash": H});
+        let cfg = marked(other);
+        let e = read_clauses(&cfg).1.join("\n");
+        assert!(e.contains("`discharged_by` must be \"union\""), "{e}");
+        assert!(discharged(&cfg).is_empty());
+        let mut cfg = marked(mark());
+        cfg["primary"]["agents-md"]["static_rules"]["formal"]["Nope"] = mark();
+        let e = read_clauses(&cfg).1.join("\n");
+        assert!(e.contains("orphan clause"), "{e}");
     }
 }

@@ -1106,6 +1106,10 @@
           "Pure calculator": {
             "formula": "number_needed -> calc_used",
             "text_hash": "e808b330272ed74a"
+          },
+          "All-to-all compatible": {
+            "discharged_by": "union",
+            "text_hash": "c138269c43eb8d25"
           }
         },
         "state_intro": "The current state of the repo: it changes as the repo grows, so check it against the repo when in doubt.",
@@ -2267,6 +2271,20 @@
         "commit": "f9d8ffe",
         "change": "merge(main)",
         "descr": "Fast-forward merge of develop."
+      },
+      {
+        "date": "2026-12-10",
+        "branch": "develop",
+        "commit": "1c98595",
+        "change": "feat(formal)",
+        "descr": "Lean certifies every allowed config with one theorem per scope (59 theorems); Stars.has_clause; the 3-round cycle limit is an explained rule; lean.md installs through Nix first."
+      },
+      {
+        "date": "2026-12-10",
+        "branch": "main",
+        "commit": "1c98595",
+        "change": "merge(main)",
+        "descr": "Fast-forward merge of develop."
       }
     ],
     "index": {
@@ -2641,8 +2659,8 @@
           "descr_-": "Not a rule and not the title: only the second line of each doc."
         },
         "primary.agents-md": {
-          "descr_+": "The AGENTS.md text, one key per category of the doc: `intro` (under the title), `static_rules`, `static_premises`, `dynamic_premises`, `good_practices` and `preferences`; `primary.docs.content.agents_md` gives the doc its shape and points at them with `ref`. A category may also hold `formal`: rule name (as it starts in AGENTS.md) to `{formula, text_hash}`, a propositional model of that rule over the declared `atoms`, with the hash of the rule text it models.",
-          "descr_-": "Not the shape of AGENTS.md (`primary.docs.content.agents_md`), not the doc itself; `formal` and `atoms` are never rendered and do not replace the prose."
+          "descr_+": "The AGENTS.md text, one key per category of the doc: `intro` (under the title), `static_rules`, `static_premises`, `dynamic_premises`, `good_practices` and `preferences`; `primary.docs.content.agents_md` gives the doc its shape and points at them with `ref`. A category may also hold `formal`: rule name (as it starts in AGENTS.md) to `{formula, text_hash}`, a propositional model of that rule over the declared `atoms`, with the hash of the rule text it models, or `{discharged_by: \"union\", text_hash}` for a rule whose content is the consistency of all the clauses together, certified by the union check instead of a formula.",
+          "descr_-": "Not the shape of AGENTS.md (`primary.docs.content.agents_md`), not the doc itself; `formal` and `atoms` are never rendered and do not replace the prose. `discharged_by` is never a way to skip writing a formula: only for a rule that *is* the union check."
         },
         "primary.agents-md.intro": {
           "descr_+": "Paragraphs under the title.",

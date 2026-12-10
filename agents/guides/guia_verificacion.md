@@ -33,7 +33,7 @@ L0 [#]  L1 [#]  L2 [#*]  L3 [#]  L4 [~]  L5 [ ]  L6 [ ]  L7 [#]  L8 [~]  L9 [~] 
 # en uso   ~ parcial   [ ] candidato o planeado   * fuera de pla-verify
 ```
 
-Lo sólido es la parte baja. Lo formal es pequeño: tres funciones con prueba, pocos contratos con test y veintiséis reglas con cláusula certificada en Lean. L2 funciona, pero hay que acordarse de lanzar `pla-audit` aparte.
+Lo sólido es la parte baja. Lo formal es pequeño: tres funciones con prueba, pocos contratos con test y veintisiete reglas (26 con cláusula y 1 por la unión) con cláusula certificada en Lean. L2 funciona, pero hay que acordarse de lanzar `pla-audit` aparte.
 
 ## El método
 
@@ -53,6 +53,8 @@ Antes de cada commit, en este orden (de lo barato a lo caro, parando en el prime
 | 3 | consistente en su categoría | L7 |
 | 4 | consistente con todas, con el modelo recomprobado por otra implementación | L7 |
 | 5 | certificada por `lake build` | L9 |
+
+*All-to-all compatible* no tiene fórmula: la certifica la comprobación de la unión (estrella 2 si la unión comparte átomos entre categorías, 4 si es consistente, 5 si Lean prueba «all/every allowed config»).
 
 Una regla sin cláusula se queda en 1 estrella: es honesto, no un fallo. Sin `lake` el máximo es 4 y se dice con su motivo.
 
