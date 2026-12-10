@@ -55,6 +55,7 @@ fn real_brain_clauses_load() {
             ("static_premises", "Specific formats"),
             ("static_premises", "No duplication"),
             ("static_premises", "Open source"),
+            ("static_premises", "Pareto rule"),
             ("static_premises", "Conservative, in small verified steps"),
             ("static_premises", "Lean memory"),
             ("dynamic_premises", "Master architecture"),
@@ -73,6 +74,7 @@ fn real_brain_clauses_load() {
             ("good_practices", "Log"),
             ("good_practices", "Zettelkasten markdown spirit"),
             ("good_practices", "Where things go"),
+            ("preferences", "Formal verification"),
             ("preferences", "Languages"),
         ]
     );
@@ -128,19 +130,15 @@ fn real_brain_warnings() {
     let total = plalast::fantastic::rules(&cfg).len();
     let w = plalast::formal::warnings(&cfg);
     let all = w.join("\n");
-    assert!(
-        w.iter()
-            .any(|x| x.starts_with(&format!("formal coverage: 26 of {total} rules"))),
-        "{all}"
-    );
-    assert!(all.contains("1 is discharged by the union check"), "{all}");
+    assert!(!all.contains("formal coverage"), "{all}");
+    assert_eq!(plalast::formal::coverage(&cfg), (28, 1, total));
     assert!(!all.contains("union-consistent adds nothing"), "{all}");
     for bad in ["is forced to", "are outside", "no clause uses it"] {
         assert!(!all.contains(bad), "{bad}: {all}");
     }
 }
 
-const FORMALIZED: [&str; 27] = [
+const FORMALIZED: [&str; 29] = [
     "Single source",
     "Write only inside the root",
     "Params untouchable, Memory updatable",
@@ -168,6 +166,8 @@ const FORMALIZED: [&str; 27] = [
     "Where things go",
     "Languages",
     "All-to-all compatible",
+    "Pareto rule",
+    "Formal verification",
 ];
 
 #[test]
@@ -180,8 +180,8 @@ fn real_brain_stars_without_lean_stop_at_four() {
         let want = if FORMALIZED.contains(&r.rule) { 4 } else { 1 };
         assert_eq!(r.stars, want, "{}/{}: {}", r.category, r.rule, r.why);
     }
-    assert_eq!(s.iter().filter(|r| r.stars == 4).count(), 27);
-    assert_eq!(s.iter().filter(|r| r.stars == 1).count(), s.len() - 27);
+    assert_eq!(s.iter().filter(|r| r.stars == 4).count(), 29);
+    assert_eq!(s.iter().filter(|r| r.stars == 1).count(), s.len() - 29);
 }
 
 #[test]

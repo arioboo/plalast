@@ -523,10 +523,18 @@ fn lint_problems(cfg: &Value, f: &mut Findings) {
             f.error(M, format!("{ctx}: `solved_by` must name at least one rule"));
         }
         for n in names.iter().filter_map(Value::as_str) {
-            if !rules.iter().any(|(_, r)| *r == n) {
+            // A rule name, or the path of a non-rule block of primary.agents-md (the glossary):
+            // not a category of rules, not the atoms.
+            let is_block = n.strip_prefix("primary.agents-md.").is_some_and(|key| {
+                let top = key.split('.').next().unwrap_or("");
+                plalast::lookup(cfg, n).is_some()
+                    && !plalast::fantastic::CATEGORIES.contains(&top)
+                    && !matches!(top, "atoms" | "atom_groups")
+            });
+            if !is_block && !rules.iter().any(|(_, r)| *r == n) {
                 f.error(
                     M,
-                    format!("{ctx}: `{n}` is not the name of a rule in primary.agents-md"),
+                    format!("{ctx}: `{n}` is not the name of a rule, nor the path of a non-rule block of primary.agents-md (such as the glossary)"),
                 );
             }
         }
@@ -1558,6 +1566,43 @@ mod tests {
             "list block ref `primary.nowhere` does not point",
         ] {
             assert!(all.contains(expected), "missing `{expected}` in:\n{all}");
+        }
+    }
+
+    #[test]
+    fn a_problem_may_be_solved_by_a_rule_or_a_path_of_the_memory() {
+        let cfg = |by: &str| {
+            json!({
+                "primary": {
+                    "log": [],
+                    "agents-md": {
+                        "static_rules": {"items": ["Alpha: a."]},
+                        "glossary": {"items": ["word"]}
+                    },
+                    "problems": {"definition": "d", "items": {"p-one": {
+                        "title": "T", "statement": "A problem in words.", "solved_by": [by]
+                    }}}
+                }
+            })
+        };
+        let run = |by: &str| {
+            let mut f = Findings::default();
+            lint_problems(&cfg(by), &mut f);
+            f.items.into_iter().map(|(_, _, m)| m).collect::<Vec<_>>()
+        };
+        assert!(run("Alpha").is_empty());
+        assert!(run("primary.agents-md.glossary").is_empty());
+        for bad in [
+            "primary.agents-md.nowhere",
+            "primary.log",
+            "primary.agents-md.static_rules",
+            "primary.agents-md.static_rules.items",
+        ] {
+            let e = run(bad).join("\n");
+            assert!(
+                e.contains(&format!("`{bad}` is not the name of a rule")),
+                "{bad}: {e}"
+            );
         }
     }
 }

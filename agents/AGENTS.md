@@ -5,6 +5,10 @@ This repo is a public and living creature. Turn on your VPS or machine, connect 
 
 The servers will be 24/7 on. This is a personal project on autonomous coding and living information systems, but everyone is welcome in.
 
+Glossary (words, not rules):
+
+- When the user says "la memoria", "el contexto" or "el json" (memory, context, the json), they mean `memory.json`. "Los 4 fantásticos" are the sections of AGENTS.md (Reglas - estáticas, Premisas - estáticas, Premisas - dinámicas, Buenas prácticas, Preferencias): there are more than four, the name stays.
+
 ## Reglas - estáticas (obligatory)
 
 - Single source: every `.md` in the repo root and in `agents/` is generated from `memory.json` and `params.yaml`: change `memory.json` (and `params.yaml` only as Params untouchable allows), then run `cargo run --release --bin pla-build` (see `agents/BUILD.md`); never edit a generated file by hand. Hand-written: the Rust code, the scripts and the modules in `agents/` subfolders.
@@ -42,7 +46,7 @@ Dynamic premises are still to be verified: each one is the current state of how 
 - All-to-all compatible: every premise or rule added must be compatible with all the others (all_to_all) and, ideally, verified in software and formally, so the memory can feed back on itself in a wanted and controlled recursion.
 - Problem-first: say, in plain human language, the problem that a tool or a set of tools solves, before naming any tool. Do not get carried away by proper names: names change, the problem stays. Follow "All models are wrong, but some are useful": every tool and every description is a model, judged by how useful it is and not by how true it is. This is the pragmatic philosophy the Pareto rule installs in our learning by reinforcement.
 - Better deterministic and explained than interpreted: prefer a rule that a tool checks the same way every time, with its reason written next to it, over one that depends on how someone reads a text. When a rule can be a check, make it one: rules that must never bend (generated files, docs in sync with the brain) are hooks or checks, not just instructions; when a rule cannot be a check, explain it well enough to follow it without guessing.
-- Rust-only: Rust for backend and scripts. TypeScript occasionally (web pages and user interfaces). Rust and C/C++ tools allowed. Something done in another language (a Python prototype, a one-off script) is ported to Rust before it stays in the repo.
+- Rust-only: Rust for backend and scripts. TypeScript occasionally (web pages and user interfaces). Rust and C/C++ tools allowed. Languages made for LLM programming: desirable at some point, used with caution. Something done in another language (a Python prototype, a one-off script) is ported to Rust before it stays in the repo.
 - Pure calculator: use it to isolate calculation. `plalast::calc` (the library, `src/calc.rs`) and `pla-calc <expression>` (the command) evaluate arithmetic exactly, as fractions, with no side effects: `+ - * /`, integer `^`, parentheses and decimals; division by zero and overflow are errors, never a wrong number. Do not compute numbers in your head or in a free-form script: use its exact result.
 - Verification (precarious, growing): `pla-verify` checks a change at several levels: `consistency` (the repo agrees with the brain: `pla-build --check`, `pla-lint memory modules`), `logic` (`pla-lint rust`, that is fmt and clippy, then the logic tests: `cargo test`, with `tests/logic.rs` checking at run time the contracts that `src/verified.rs` proves), `formal` (`cargo verus verify`, skipped with a warning where Verus is not installed; then `lake build` in `agents/lean/`, skipped with a warning without lake; then the star ladder per rule, computed every run and never stored) and a last human level (it lists the changed files to review). There are still few proofs and few logic tests. Run it before every commit and say what each level said; a skipped level is said, never hidden. A new pure function with a clear contract goes in `src/verified.rs` with `requires`/`ensures` and gets a logic test in `tests/logic.rs` for the same contract; when a test or a proof fails, fix the code or the contract, never weaken the check.
 
@@ -94,7 +98,5 @@ Candidates (possible, not in use yet):
 
 ## Preferencias (preferential)
 
-- Naming: when the user says "la memoria", "el contexto" or "el json" (memory, context, the json), they mean `memory.json`. "Los 4 fantásticos" are the sections of AGENTS.md (Reglas - estáticas, Premisas - estáticas, Premisas - dinámicas, Buenas prácticas, Preferencias): there are more than four, the name stays.
-- LLM-friendly languages: desirable, Rust first (see Rust-only). Languages made for LLM programming are a tool to use with caution, but desirable at some point.
 - Formal verification: desirable, but very expensive. Watch out and connect to others' ideas instead of reinventing the wheel.
 - Languages: English for code, the repo (guides excepted) and orders to orchestrators (agents and tools); Spanish for guides and for talking with the user.

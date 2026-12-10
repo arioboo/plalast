@@ -49,7 +49,7 @@ Solved by: Pareto rule; Problem-first.
 
 Tools chosen by their name or by fashion, instead of by the problem they solve, turn into a collection nobody masters.
 
-Solved by: Problem-first; Rust-only; Specific formats; LLM-friendly languages.
+Solved by: Problem-first; Rust-only; Specific formats.
 
 ## Wrong numbers
 
@@ -79,7 +79,7 @@ Solved by: Open source.
 
 A person names things in their own words; an agent that does not map those words to the right thing acts on the wrong one.
 
-Solved by: Naming.
+Solved by: primary.agents-md.glossary.
 
 ## Misplaced knowledge
 

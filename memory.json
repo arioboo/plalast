@@ -328,6 +328,14 @@
             {
               "type": "paragraph",
               "ref": "primary.agents-md.intro.1"
+            },
+            {
+              "type": "paragraph",
+              "ref": "primary.agents-md.glossary.intro"
+            },
+            {
+              "type": "list",
+              "ref": "primary.agents-md.glossary.items"
             }
           ],
           "sections": [
@@ -1057,6 +1065,10 @@
           "Lean memory": {
             "formula": "!always_on_over_budget & !reference_always_on",
             "text_hash": "d69a75f7d8bb5f23"
+          },
+          "Pareto rule": {
+            "formula": "new_field_proposed -> key_has_both_descr",
+            "text_hash": "09156210b2fc48a5"
           }
         },
         "brain_keys_intro": "The memory (`memory.json`) has exactly three primary keys, each saying what it is (`descr_+`) and what it is not (`descr_-`):"
@@ -1070,7 +1082,7 @@
           "All-to-all compatible: every premise or rule added must be compatible with all the others (all_to_all) and, ideally, verified in software and formally, so the memory can feed back on itself in a wanted and controlled recursion.",
           "Problem-first: say, in plain human language, the problem that a tool or a set of tools solves, before naming any tool. Do not get carried away by proper names: names change, the problem stays. Follow \"All models are wrong, but some are useful\": every tool and every description is a model, judged by how useful it is and not by how true it is. This is the pragmatic philosophy the Pareto rule installs in our learning by reinforcement.",
           "Better deterministic and explained than interpreted: prefer a rule that a tool checks the same way every time, with its reason written next to it, over one that depends on how someone reads a text. When a rule can be a check, make it one: rules that must never bend (generated files, docs in sync with the brain) are hooks or checks, not just instructions; when a rule cannot be a check, explain it well enough to follow it without guessing.",
-          "Rust-only: Rust for backend and scripts. TypeScript occasionally (web pages and user interfaces). Rust and C/C++ tools allowed. Something done in another language (a Python prototype, a one-off script) is ported to Rust before it stays in the repo.",
+          "Rust-only: Rust for backend and scripts. TypeScript occasionally (web pages and user interfaces). Rust and C/C++ tools allowed. Languages made for LLM programming: desirable at some point, used with caution. Something done in another language (a Python prototype, a one-off script) is ported to Rust before it stays in the repo.",
           "Pure calculator: use it to isolate calculation. `plalast::calc` (the library, `src/calc.rs`) and `pla-calc <expression>` (the command) evaluate arithmetic exactly, as fractions, with no side effects: `+ - * /`, integer `^`, parentheses and decimals; division by zero and overflow are errors, never a wrong number. Do not compute numbers in your head or in a free-form script: use its exact result.",
           "Verification (precarious, growing): `pla-verify` checks a change at several levels: `consistency` (the repo agrees with the brain: `pla-build --check`, `pla-lint memory modules`), `logic` (`pla-lint rust`, that is fmt and clippy, then the logic tests: `cargo test`, with `tests/logic.rs` checking at run time the contracts that `src/verified.rs` proves), `formal` (`cargo verus verify`, skipped with a warning where Verus is not installed; then `lake build` in `agents/lean/`, skipped with a warning without lake; then the star ladder per rule, computed every run and never stored) and a last human level (it lists the changed files to review). There are still few proofs and few logic tests. Run it before every commit and say what each level said; a skipped level is said, never hidden. A new pure function with a clear contract goes in `src/verified.rs` with `requires`/`ensures` and gets a logic test in `tests/logic.rs` for the same contract; when a test or a proof fails, fix the code or the contract, never weaken the check."
         ],
@@ -1085,7 +1097,7 @@
           },
           "Rust-only": {
             "formula": "other_lang_code_kept -> (web_ui_typescript | thin_bash_launcher) & !(web_ui_typescript & thin_bash_launcher)",
-            "text_hash": "7f3b420ef2809ab1"
+            "text_hash": "a2738272fc5cb3f0"
           },
           "Verification (precarious, growing)": {
             "formula": "(git_commit_made -> verify_run) & (level_skipped -> skip_reported) & !check_weakened",
@@ -1170,8 +1182,6 @@
       },
       "preferences": {
         "items": [
-          "Naming: when the user says \"la memoria\", \"el contexto\" or \"el json\" (memory, context, the json), they mean `memory.json`. \"Los 4 fantásticos\" are the sections of AGENTS.md (Reglas - estáticas, Premisas - estáticas, Premisas - dinámicas, Buenas prácticas, Preferencias): there are more than four, the name stays.",
-          "LLM-friendly languages: desirable, Rust first (see Rust-only). Languages made for LLM programming are a tool to use with caution, but desirable at some point.",
           "Formal verification: desirable, but very expensive. Watch out and connect to others' ideas instead of reinventing the wheel.",
           "Languages: English for code, the repo (guides excepted) and orders to orchestrators (agents and tools); Spanish for guides and for talking with the user."
         ],
@@ -1179,6 +1189,10 @@
           "Languages": {
             "formula": "repo_text_in_english & guide_in_spanish & user_chat_in_spanish",
             "text_hash": "3abc86a7e2a8d0c7"
+          },
+          "Formal verification": {
+            "formula": "verification_tool_built -> existing_tools_reviewed",
+            "text_hash": "8a99fb7fd2de9e0b"
           }
         }
       },
@@ -1387,8 +1401,8 @@
         },
         {
           "name": "new_field_proposed",
-          "descr_+": "A new field with descr_+ and descr_- is proposed because none fits.",
-          "descr_-": "Not a field added without both."
+          "descr_+": "A new field is proposed because no existing one fits.",
+          "descr_-": "Not an existing field reused."
         },
         {
           "name": "assistant_clutters_repo",
@@ -1514,8 +1528,29 @@
           "name": "user_chat_in_spanish",
           "descr_+": "The agent talks with the user in Spanish.",
           "descr_-": "Not orders to agents and tools."
+        },
+        {
+          "name": "key_has_both_descr",
+          "descr_+": "The key has a non-empty descr_+ and descr_- in the schema.",
+          "descr_-": "Not a key described by its name or a comment only."
+        },
+        {
+          "name": "verification_tool_built",
+          "descr_+": "An own verification tool or checker is built for the repo.",
+          "descr_-": "Not an existing tool installed or configured."
+        },
+        {
+          "name": "existing_tools_reviewed",
+          "descr_+": "Existing tools and others' ideas for that job were reviewed first.",
+          "descr_-": "Not a search done after building."
         }
-      ]
+      ],
+      "glossary": {
+        "intro": "Glossary (words, not rules):",
+        "items": [
+          "When the user says \"la memoria\", \"el contexto\" or \"el json\" (memory, context, the json), they mean `memory.json`. \"Los 4 fantásticos\" are the sections of AGENTS.md (Reglas - estáticas, Premisas - estáticas, Premisas - dinámicas, Buenas prácticas, Preferencias): there are more than four, the name stays."
+        ]
+      }
     },
     "commands": [
       {
@@ -2299,6 +2334,20 @@
         "commit": "121061a",
         "change": "merge(main)",
         "descr": "Fast-forward merge of develop."
+      },
+      {
+        "date": "2026-12-10",
+        "branch": "develop",
+        "commit": "a28f9de",
+        "change": "feat(formal)",
+        "descr": "Contradictions, tautologies and unsatisfiable clauses certified in Lean by decide over the minimal conflict, without axioms, up to 12 free atoms."
+      },
+      {
+        "date": "2026-12-10",
+        "branch": "main",
+        "commit": "a28f9de",
+        "change": "merge(main)",
+        "descr": "Fast-forward merge of develop."
       }
     ],
     "index": {
@@ -2450,8 +2499,7 @@
           "solved_by": [
             "Problem-first",
             "Rust-only",
-            "Specific formats",
-            "LLM-friendly languages"
+            "Specific formats"
           ]
         },
         "wrong-numbers": {
@@ -2486,7 +2534,7 @@
           "title": "Misread words",
           "statement": "A person names things in their own words; an agent that does not map those words to the right thing acts on the wrong one.",
           "solved_by": [
-            "Naming"
+            "primary.agents-md.glossary"
           ]
         },
         "misplaced-knowledge": {
@@ -2680,6 +2728,10 @@
           "descr_+": "Paragraphs under the title.",
           "descr_-": "Not a rule: no premise, practice or preference goes here."
         },
+        "primary.agents-md.glossary": {
+          "descr_+": "Words the user uses and what they mean here (such as \"la memoria\" = `memory.json`), rendered in AGENTS.md right after the intro so every session has them: `intro` and `items`.",
+          "descr_-": "Not rules: no clause, no stars, no category; not the descriptions of the memory's keys (those are descr_+/descr_- in `primary.schema.keys`)."
+        },
         "primary.agents-md.static_rules": {
           "descr_+": "The Reglas - estáticas section: `items`, the rules that never bend and that the tools enforce (generation from the brain, writes only inside the root, params only by the user, secrets).",
           "descr_-": "Not premises to reason from (static premises), not things still to verify (dynamic premises)."
@@ -2753,7 +2805,7 @@
           "descr_-": "Not rules (premises, practices), not technical steps with commands or paths."
         },
         "primary.problems": {
-          "descr_+": "Problems: `definition` and `items` (by id: `title`, `statement` in human language with no backticks or file names, and `solved_by`, the names of the rules that solve it). A rule's name is its text up to the first `:` or `. `. Rendered into `agents/PROBLEMS.md` by the `problems` block; `pla-lint` checks every name resolves to exactly one rule and every rule solves a problem.",
+          "descr_+": "Problems: `definition` and `items` (by id: `title`, `statement` in human language with no backticks or file names, and `solved_by`, the names of the rules that solve it, or the path of a non-rule block that does (such as the glossary)). A rule's name is its text up to the first `:` or `. `. Rendered into `agents/PROBLEMS.md` by the `problems` block; `pla-lint` checks every name resolves to exactly one rule and every rule solves a problem.",
           "descr_-": "Not solutions: the rules that solve a problem live in `primary.agents-md` and are only named here."
         },
         "primary.structure": {

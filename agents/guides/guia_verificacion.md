@@ -33,7 +33,7 @@ L0 [#]  L1 [#]  L2 [#*]  L3 [#]  L4 [~]  L5 [ ]  L6 [ ]  L7 [#]  L8 [~]  L9 [~] 
 # en uso   ~ parcial   [ ] candidato o planeado   * fuera de pla-verify
 ```
 
-Lo sólido es la parte baja. Lo formal es pequeño: tres funciones con prueba, pocos contratos con test y veintisiete reglas (26 con cláusula y 1 por la unión) con cláusula certificada en Lean. L2 funciona, pero hay que acordarse de lanzar `pla-audit` aparte.
+Lo sólido es la parte baja. Lo formal es pequeño: tres funciones con prueba, pocos contratos con test y veintinueve reglas, todas certificadas en Lean (28 por su cláusula y 1 por la unión). L2 funciona, pero hay que acordarse de lanzar `pla-audit` aparte.
 
 ## El método
 
