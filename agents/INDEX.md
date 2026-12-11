@@ -5,7 +5,7 @@ Index: every field of the memory and what it is and is not, Pareto-short: first 
 
 | Key | Is (descr_+) | Is not (descr_-) |
 |---|---|---|
-| `config` | What the tools need to run the repo: repository, paths, the structure of the repo (every path, its type and how it is built), audit, lint and hooks. | Not text for the docs (primary), not the prose about each path (primary.structure), not the settings and interruptors only the user sets (`params.yaml`), not secrets (`.secrets/`). |
+| `config` | What the tools need to run the repo: repository, paths, the structure of the repo (every path, its type and how it is built), audit, lint and hooks; and the proven fantastics (`fantastics`, each with its proposition and explanation) over their `atoms`, which the formal tools check and AGENTS.md shows. | Not the other text of the docs (primary), not the prose about each path (primary.structure), not the settings and interruptors only the user sets (`params.yaml`), not secrets (`.secrets/`). |
 | `primary` | What makes the docs: identity, texts, definitions, the shape of every doc, the descriptions of every path, commands, features, log, index, modes, procedures, problems and the schema of the memory itself. | Not tool settings (config), not path settings such as types and flags (config.structure), not hand-written code or modules, not unplaced information (data). |
 | `data` | External memory: the landing place of what is not yet placed; it migrates up, to `primary` or `config`, as soon as a field there fits it (Only migrate UP!). | Not a permanent home: nothing stays here once a field above fits it; not settings (config), not texts of the docs (primary). |
 

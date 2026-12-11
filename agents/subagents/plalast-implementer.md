@@ -16,7 +16,7 @@ There are four kinds of work, each done in its own way:
 - **The memory.** Everything the docs say comes from `memory.json`. Change it there, never in a generated file. Before saving, find the field whose `descr_+` fits and whose `descr_-` does not exclude it (`agents/INDEX.md`); if none fits, say so. A new rule must solve a problem of `primary.problems`. Then rebuild with `cargo run --release --bin pla-build`.
 - **The Rust code** (`src/`, `tests/`). Rust only. A pure function with a clear contract goes in `src/verified.rs` with `requires` and `ensures`, and gets a logic test in `tests/logic.rs`. Numbers come from the pure calculator, never from guessing. Leave `cargo fmt` applied and `cargo clippy` clean.
 - **The guides** (`agents/guides/`). Written in Spanish, with code and commands in English. First the problem the tool solves, then how to install and use it, then the sources. `pla-build` renders the PDF.
-- **The formalization of the rules** (`primary.agents-md.<category>.formal`, `primary.agents-md.atoms`, `src/formal.rs`, the generated Lean). Each clause says its rule faithfully and minimally; the star ladder of `pla-verify formal` must stay at 5 for every rule. What `BUILD.md`, `FEATURES.md`, the schema and the guides say each tool does must match what the code does.
+- **The formalization of the rules** (`config.fantastics`, `config.atoms`, `src/formal.rs`, the generated Lean). Each clause says its rule faithfully and minimally; the star ladder of `pla-verify formal` must stay at 5 for every rule. What `BUILD.md`, `FEATURES.md`, the schema and the guides say each tool does must match what the code does.
 
 Never make a check pass by weakening it: no skipped test, no looser assertion, no removed rule. Fix the code or the contract.
 

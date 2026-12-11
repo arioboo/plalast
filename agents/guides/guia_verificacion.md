@@ -33,7 +33,7 @@ L0 [#]  L1 [#]  L2 [#*]  L3 [#]  L4 [~]  L5 [ ]  L6 [ ]  L7 [#]  L8 [~]  L9 [~] 
 # en uso   ~ parcial   [ ] candidato o planeado   * fuera de pla-verify
 ```
 
-Lo sólido es la parte baja. Lo formal es pequeño: seis funciones con prueba, pocos contratos con test y veintinueve reglas, todas certificadas en Lean (28 por su cláusula y 1 por la unión). L2 funciona, pero hay que acordarse de lanzar `pla-audit` aparte.
+Lo sólido es la parte baja. Lo formal es pequeño: seis funciones con prueba, pocos contratos con test y treinta reglas, todas certificadas en Lean (29 por su proposición y 1 por la unión). L2 funciona, pero hay que acordarse de lanzar `pla-audit` aparte.
 
 ## El método
 
@@ -56,7 +56,7 @@ Antes de cada commit, en este orden (de lo barato a lo caro, parando en el prime
 
 *All-to-all compatible* no tiene fórmula: la certifica la comprobación de la unión (estrella 2 si la unión comparte átomos entre categorías, 4 si es consistente, 5 si Lean prueba «all/every allowed config»).
 
-Una regla sin cláusula ni marca de unión es un error de `pla-lint` (formal-covered), y una cláusula obsoleta también (clause-fresh): revisa la cláusula y guarda el hash nuevo. Sin `lake` el máximo es 4 y se dice con su motivo.
+Las reglas viven en `config.fantastics`: cada una con su id semántico, su `order`, su `type`, su `proposition` (la fórmula, o `union`), su `explanation` (el texto de AGENTS.md), sus `notes` y su `text_hash`; los átomos, en `config.atoms`. Una regla sin proposición es un error de `pla-lint` (formal-covered), y una proposición obsoleta también (clause-fresh): revisa la proposición y guarda el hash nuevo. Sin `lake` el máximo es 4 y se dice con su motivo.
 
 7. Pasadas 3 rondas del ciclo sin que los checks pasen, el orquestador para e informa.
 

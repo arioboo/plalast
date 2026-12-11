@@ -5,6 +5,7 @@ What happened in each commit, merge and branch of this repo, newest first, as `t
 
 | Date | Branch | Commit | Change |
 |---|---|---|---|
+| 2026-12-11 | feat/fantastics-config | `db3bf78` | refactor(memory): The 30 proven rules live in config.fantastics; solved_by names ids; params list types; AGENTS.md, Lean and stars unchanged. |
 | 2026-12-11 | feat/fantastics-config | `07f5954` | feat(fantastic): Loader for config.fantastics: entries, entry_errors, TYPES, category_of. |
 | 2026-12-11 | feat/fantastics-config | `3a222d0` | refactor(formal): Atoms live in config.atoms; their groups in config.atom_groups. |
 | 2026-12-11 | feat/fantastics-config | `8f0fefb` | docs(superpowers): Design and plan of the fantastics in config. |

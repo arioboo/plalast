@@ -181,7 +181,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 9 0 R >>
 endobj
 9 0 obj
-<< /Length 9055 >>
+<< /Length 9054 >>
 stream
 BT /F1 8.0 Tf 59.0 774.8 Td (L6 Model) Tj ET
 BT /F1 8.0 Tf 59.0 763.6 Td (checking) Tj ET
@@ -345,7 +345,7 @@ BT /F1 11.0 Tf 56.0 139.6 Td (Verde L0-L3 y L7, \341mbar L4, L8 y L9, vac\355o L
 BT /F3 9.0 Tf 68.0 119.0 Td (L0 [#]  L1 [#]  L2 [#*]  L3 [#]  L4 [~]  L5 [ ]  L6 [ ]  L7 [#]  L8 [~]  L9 [~]  H [#]) Tj ET
 BT /F3 9.0 Tf 68.0 106.4 Td (# en uso   ~ parcial   [ ] candidato o planeado   * fuera de pla-verify) Tj ET
 BT /F1 11.0 Tf 56.0 83.0 Td (Lo s\363lido es la parte baja. Lo formal es peque\361o: seis funciones con prueba, pocos contratos con) Tj ET
-BT /F1 11.0 Tf 56.0 67.6 Td (test y veintinueve reglas, todas certificadas en Lean \(28 por su cl\341usula y 1 por la uni\363n\). L2) Tj ET
+BT /F1 11.0 Tf 56.0 67.6 Td (test y treinta reglas, todas certificadas en Lean \(29 por su proposici\363n y 1 por la uni\363n\). L2) Tj ET
 BT /F1 9.0 Tf 288.0 28.0 Td (2 / 4) Tj ET
 endstream
 endobj
@@ -353,7 +353,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 11 0 R >>
 endobj
 11 0 obj
-<< /Length 5426 >>
+<< /Length 5499 >>
 stream
 BT /F1 11.0 Tf 56.0 770.6 Td (funciona, pero hay que acordarse de lanzar pla-audit aparte.) Tj ET
 BT /F2 15.0 Tf 56.0 734.6 Td (El m\351todo) Tj ET
@@ -405,23 +405,23 @@ BT /F1 8.0 Tf 517.2 378.6 Td (L9) Tj ET
 BT /F1 11.0 Tf 56.0 349.2 Td (*All-to-all compatible* no tiene f\363rmula: la certifica la comprobaci\363n de la uni\363n \(estrella 2 si la) Tj ET
 BT /F1 11.0 Tf 56.0 333.8 Td (uni\363n comparte \341tomos entre categor\355as, 4 si es consistente, 5 si Lean prueba \253all/every) Tj ET
 BT /F1 11.0 Tf 56.0 318.4 Td (allowed config\273\).) Tj ET
-BT /F1 11.0 Tf 56.0 297.0 Td (Una regla sin cl\341usula ni marca de uni\363n es un error de pla-lint \(formal-covered\), y una cl\341usula) Tj ET
-BT /F1 11.0 Tf 56.0 281.6 Td (obsoleta tambi\351n \(clause-fresh\): revisa la cl\341usula y guarda el hash nuevo. Sin lake el m\341ximo es) Tj ET
-BT /F1 11.0 Tf 56.0 266.2 Td (4 y se dice con su motivo.) Tj ET
-BT /F1 11.0 Tf 78.0 244.8 Td (Pasadas 3 rondas del ciclo sin que los checks pasen, el orquestador para e informa.) Tj ET
-BT /F1 11.0 Tf 62.0 244.8 Td (7.) Tj ET
-BT /F2 15.0 Tf 56.0 211.8 Td (Riesgos y decisiones abiertas) Tj ET
-BT /F1 11.0 Tf 78.0 192.4 Td (Decidido: CaDiCaL \(crate cadical 0.1.16, que incluye CaDiCaL 1.9.5\) sustituye a splr el) Tj ET
-BT /F1 11.0 Tf 62.0 192.4 Td (\225) Tj ET
-BT /F1 11.0 Tf 78.0 177.0 Td (2026-12-10: splr dio un UNSAT err\363neo con el eliminador apagado y fallaba una aserci\363n de) Tj ET
-BT /F1 11.0 Tf 78.0 161.6 Td (depuraci\363n. CaDiCaL admite assumptions: cada consulta construye un solver nuevo y los) Tj ET
-BT /F1 11.0 Tf 78.0 146.2 Td (valores fijos entran como assumptions. Compilar el crate necesita un compilador de C++.) Tj ET
-BT /F1 11.0 Tf 78.0 127.8 Td (Un SAT \(consistente\) se certifica con un testigo que Lean comprueba con decide. Un) Tj ET
-BT /F1 11.0 Tf 62.0 127.8 Td (\225) Tj ET
-BT /F1 11.0 Tf 78.0 112.4 Td (UNSAT \(contradicci\363n, tautolog\355a o cl\341usula insatisfacible\) tambi\351n es un teorema de Lean) Tj ET
-BT /F1 11.0 Tf 78.0 97.0 Td (sobre el conjunto m\355nimo de reglas en conflicto, probado por decide en el kernel sin) Tj ET
-BT /F1 11.0 Tf 78.0 81.6 Td (axiomas, hasta 12 \341tomos libres; por encima solo es la palabra del solver. El chequeador) Tj ET
-BT /F1 11.0 Tf 78.0 66.2 Td (LRAT de bv_decide no se usa: necesita un axioma nativo.) Tj ET
+BT /F1 11.0 Tf 56.0 297.0 Td (Las reglas viven en config.fantastics: cada una con su id sem\341ntico, su order, su type, su) Tj ET
+BT /F1 11.0 Tf 56.0 281.6 Td (proposition \(la f\363rmula, o union\), su explanation \(el texto de AGENTS.md\), sus notes y su) Tj ET
+BT /F1 11.0 Tf 56.0 266.2 Td (text_hash; los \341tomos, en config.atoms. Una regla sin proposici\363n es un error de pla-lint) Tj ET
+BT /F1 11.0 Tf 56.0 250.8 Td (\(formal-covered\), y una proposici\363n obsoleta tambi\351n \(clause-fresh\): revisa la proposici\363n y) Tj ET
+BT /F1 11.0 Tf 56.0 235.4 Td (guarda el hash nuevo. Sin lake el m\341ximo es 4 y se dice con su motivo.) Tj ET
+BT /F1 11.0 Tf 78.0 214.0 Td (Pasadas 3 rondas del ciclo sin que los checks pasen, el orquestador para e informa.) Tj ET
+BT /F1 11.0 Tf 62.0 214.0 Td (7.) Tj ET
+BT /F2 15.0 Tf 56.0 181.0 Td (Riesgos y decisiones abiertas) Tj ET
+BT /F1 11.0 Tf 78.0 161.6 Td (Decidido: CaDiCaL \(crate cadical 0.1.16, que incluye CaDiCaL 1.9.5\) sustituye a splr el) Tj ET
+BT /F1 11.0 Tf 62.0 161.6 Td (\225) Tj ET
+BT /F1 11.0 Tf 78.0 146.2 Td (2026-12-10: splr dio un UNSAT err\363neo con el eliminador apagado y fallaba una aserci\363n de) Tj ET
+BT /F1 11.0 Tf 78.0 130.8 Td (depuraci\363n. CaDiCaL admite assumptions: cada consulta construye un solver nuevo y los) Tj ET
+BT /F1 11.0 Tf 78.0 115.4 Td (valores fijos entran como assumptions. Compilar el crate necesita un compilador de C++.) Tj ET
+BT /F1 11.0 Tf 78.0 97.0 Td (Un SAT \(consistente\) se certifica con un testigo que Lean comprueba con decide. Un) Tj ET
+BT /F1 11.0 Tf 62.0 97.0 Td (\225) Tj ET
+BT /F1 11.0 Tf 78.0 81.6 Td (UNSAT \(contradicci\363n, tautolog\355a o cl\341usula insatisfacible\) tambi\351n es un teorema de Lean) Tj ET
+BT /F1 11.0 Tf 78.0 66.2 Td (sobre el conjunto m\355nimo de reglas en conflicto, probado por decide en el kernel sin) Tj ET
 BT /F1 9.0 Tf 288.0 28.0 Td (3 / 4) Tj ET
 endstream
 endobj
@@ -429,21 +429,23 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 13 0 R >>
 endobj
 13 0 obj
-<< /Length 1153 >>
+<< /Length 1375 >>
 stream
-BT /F1 11.0 Tf 78.0 770.6 Td (Una cl\341usula es un modelo de la regla en prosa, no la regla: "todos los modelos son) Tj ET
-BT /F1 11.0 Tf 62.0 770.6 Td (\225) Tj ET
-BT /F1 11.0 Tf 78.0 755.2 Td (err\363neos, algunos son \372tiles".) Tj ET
-BT /F1 11.0 Tf 78.0 736.8 Td (Z3 \(el "latest" vari\363 entre llamadas\) y Dafny \(v4.11.0 parece vieja\): versiones sin confirmar,) Tj ET
+BT /F1 11.0 Tf 78.0 770.6 Td (axiomas, hasta 12 \341tomos libres; por encima solo es la palabra del solver. El chequeador) Tj ET
+BT /F1 11.0 Tf 78.0 755.2 Td (LRAT de bv_decide no se usa: necesita un axioma nativo.) Tj ET
+BT /F1 11.0 Tf 78.0 736.8 Td (Una cl\341usula es un modelo de la regla en prosa, no la regla: "todos los modelos son) Tj ET
 BT /F1 11.0 Tf 62.0 736.8 Td (\225) Tj ET
-BT /F1 11.0 Tf 78.0 721.4 Td (no se usan.) Tj ET
-BT /F1 11.0 Tf 78.0 703.0 Td (Los costes marcados \(e\) son \363rdenes de magnitud; si uno medido triplica su estimaci\363n, va) Tj ET
+BT /F1 11.0 Tf 78.0 721.4 Td (err\363neos, algunos son \372tiles".) Tj ET
+BT /F1 11.0 Tf 78.0 703.0 Td (Z3 \(el "latest" vari\363 entre llamadas\) y Dafny \(v4.11.0 parece vieja\): versiones sin confirmar,) Tj ET
 BT /F1 11.0 Tf 62.0 703.0 Td (\225) Tj ET
-BT /F1 11.0 Tf 78.0 687.6 Td (a primary.log.) Tj ET
-BT /F2 15.0 Tf 56.0 654.6 Td (Fuentes) Tj ET
-BT /F1 11.0 Tf 56.0 635.2 Td (Todos los enlaces est\341n en la tabla, comprobados en GitHub el 2026-12-01. Prusti cambi\363 de) Tj ET
-BT /F1 11.0 Tf 56.0 619.8 Td (viperproject/prusti-dev a prusti/prusti. Los tiempos vienen de una medici\363n en una m\341quina de 4) Tj ET
-BT /F1 11.0 Tf 56.0 604.4 Td (n\372cleos; lo que no se midi\363 est\341 marcado \(e\).) Tj ET
+BT /F1 11.0 Tf 78.0 687.6 Td (no se usan.) Tj ET
+BT /F1 11.0 Tf 78.0 669.2 Td (Los costes marcados \(e\) son \363rdenes de magnitud; si uno medido triplica su estimaci\363n, va) Tj ET
+BT /F1 11.0 Tf 62.0 669.2 Td (\225) Tj ET
+BT /F1 11.0 Tf 78.0 653.8 Td (a primary.log.) Tj ET
+BT /F2 15.0 Tf 56.0 620.8 Td (Fuentes) Tj ET
+BT /F1 11.0 Tf 56.0 601.4 Td (Todos los enlaces est\341n en la tabla, comprobados en GitHub el 2026-12-01. Prusti cambi\363 de) Tj ET
+BT /F1 11.0 Tf 56.0 586.0 Td (viperproject/prusti-dev a prusti/prusti. Los tiempos vienen de una medici\363n en una m\341quina de 4) Tj ET
+BT /F1 11.0 Tf 56.0 570.6 Td (n\372cleos; lo que no se midi\363 est\341 marcado \(e\).) Tj ET
 BT /F1 9.0 Tf 288.0 28.0 Td (4 / 4) Tj ET
 endstream
 endobj
@@ -459,12 +461,12 @@ xref
 0000000575 00000 n 
 0000008957 00000 n 
 0000009103 00000 n 
-0000018209 00000 n 
-0000018357 00000 n 
-0000023835 00000 n 
-0000023983 00000 n 
+0000018208 00000 n 
+0000018356 00000 n 
+0000023907 00000 n 
+0000024055 00000 n 
 trailer
 << /Size 14 /Root 1 0 R >>
 startxref
-25188
+25482
 %%EOF
