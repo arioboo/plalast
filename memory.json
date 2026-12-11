@@ -1857,6 +1857,20 @@
         "where": "config.lint.max_lines",
         "descr": "With a Formula line under each rule, AGENTS.md at mem_level low is 116 of its 120 lines: a longer rule text will push it over.",
         "status": "open"
+      },
+      {
+        "date": "2026-12-11",
+        "level": "warning",
+        "where": "agents/workspace/worktrees/",
+        "descr": "A worktree does not inherit `git config core.hooksPath agents/hooks` unless it is set in the shared config, so pla-audit repo warns there and the pre-commit check does not run in it.",
+        "status": "open"
+      },
+      {
+        "date": "2026-12-11",
+        "level": "issue",
+        "where": "src/bin/audit.rs",
+        "descr": "pla-audit secrets and deps print nothing when they pass, so a reader cannot tell a pass from a level that did not run; each level should print ok or skipped.",
+        "status": "open"
       }
     ],
     "changes": [
@@ -2601,6 +2615,13 @@
         "commit": "ca4386d",
         "change": "feat(formal)",
         "descr": "Superpowers workflow: new verified dynamic premise; 30 rules at 5 stars."
+      },
+      {
+        "date": "2026-12-11",
+        "branch": "feat/superpowers-integration",
+        "commit": "4fe15a9",
+        "change": "feat(structure)",
+        "descr": ".superpowers links to agents/workspace, so the Superpowers scratch stays git-ignored inside agents/."
       }
     ],
     "index": {
@@ -3025,7 +3046,7 @@
           "descr_-": "Not the subagent files themselves (those are in `agents/subagents/`), not the switch that turns the cycle on (`config.cycle_behavior`)."
         },
         "config.cycle_behavior": {
-          "descr_+": "Whether every task goes through the cycle of `config.subagent_cycle` (`true`, at most 3 rounds: the orchestrator writes 'round N of 3' in every hand-off and stops after the third; no tool sees where a task starts, so this is an explained rule, not a check) or is delegated one by one (`false`). Set in `params.yaml`.",
+          "descr_+": "Whether every task goes through the cycle of `config.subagent_cycle` (`true`: the cycle of superpowers:subagent-driven-development, the reviewer's findings going back to the implementer until the review is clean, in the fix loop of that skill) or is delegated one by one (`false`). Set in `params.yaml`.",
           "descr_-": "Not the order of the subagents (`config.subagent_cycle`), not a switch for the master architecture (`config.master_arch`)."
         },
         "config.obligatory": {

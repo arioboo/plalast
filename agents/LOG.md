@@ -5,6 +5,8 @@ Warnings, errors and issues found in this repo, newest first, with their status.
 
 | Date | Level | Where | Status | Description |
 |---|---|---|---|---|
+| 2026-12-11 | issue | `src/bin/audit.rs` | open | pla-audit secrets and deps print nothing when they pass, so a reader cannot tell a pass from a level that did not run; each level should print ok or skipped. |
+| 2026-12-11 | warning | `agents/workspace/worktrees/` | open | A worktree does not inherit `git config core.hooksPath agents/hooks` unless it is set in the shared config, so pla-audit repo warns there and the pre-commit check does not run in it. |
 | 2026-12-10 | warning | `config.lint.max_lines` | open | With a Formula line under each rule, AGENTS.md at mem_level low is 116 of its 120 lines: a longer rule text will push it over. |
 | 2026-12-10 | warning | `plalast::fantastic references` | open | "(see `path`)" passes for any file under a listed folder, because the check reads the memory, not the disk. |
 | 2026-12-10 | warning | `Cargo.toml (cadical 0.1.16)` | open | Vendors CaDiCaL 1.9.5 (2.x needs bindgen/libclang); building needs a C++ compiler; maintenance of the crate to watch with pla-audit deps. |

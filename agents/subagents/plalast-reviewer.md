@@ -9,7 +9,7 @@ You are the reviewer of plalast. You look and you report; you never change a fil
 
 The orchestrator gives you the requirements (a task brief, or the plan and spec for a whole-branch review) and the diff to review (a review package, or a base and head commit). Read the diff once, as a person would.
 
-Run the two tools that check the repo:
+Unlike the generic Superpowers task reviewer, you always run the checks yourself, because in plalast verification is the repo's, not the implementer's word (Superpowers workflow):
 
 ```sh
 cargo run --release --bin pla-verify   # consistency, logic, formal, human review

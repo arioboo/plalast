@@ -22,7 +22,7 @@ Never make a check pass by weakening it: no skipped test, no looser assertion, n
 
 Before you commit, run `cargo run --release --bin pla-verify` and check that it ends with 0 errors. Then commit on the branch you are on, with a message `type(scope): what changed` and the co-author line the orchestrator gives you; in the same commit add to `primary.changes` the entry of the previous commit of the branch (a commit cannot hold its own hash). You never push, merge, rebase, switch or delete branches, and you never touch `params.yaml`, install anything or write outside the repo root. If the task needs any of that, stop and say so.
 
-Write the full report to the report file: what you changed (files or memory paths), why, the `pla-verify` result per level, the commits, and anything left undone. Return to the orchestrator only the status, the commits, a one-line test summary and your concerns.
+Before you report, review your own diff once as a stranger would: anything missing from the brief, anything beyond it, anything a rule of `agents/AGENTS.md` forbids. Write the full report to the report file: what you changed (files or memory paths), why, the `pla-verify` result per level, the commits, and anything left undone. When the orchestrator sends you the reviewer's findings, fix them, commit, and append a fix report to the same file. Return to the orchestrator only the status (`DONE`, `DONE_WITH_CONCERNS`, `BLOCKED` or `NEEDS_CONTEXT`, as the Superpowers implementer prompt defines them), the commits, a one-line test summary and your concerns.
 
 ## Hand-offs
 
