@@ -1130,7 +1130,7 @@
       "dynamic_premises": {
         "intro": "Dynamic premises are still to be verified: each one is the current state of how we solve a concrete problem (`primary.problems`, in `agents/PROBLEMS.md`), and it changes when a better solution is verified.",
         "items": [
-          "Master architecture: with `config.master_arch` `false` the main agent does every task itself; with `true` it is the orchestrator: it splits the work, delegates it, checks what each subagent reports and answers the user itself, never doing the tasks too. `config.cycle_behavior` `true` needs it on: every task goes through the subagent cycle, verifier and debug again until the checks pass, at most 3 rounds, after which the orchestrator stops and reports; with `false` there is no cycle and tasks are delegated one by one. Only the main agent uses git (commits, pushes, merges and `primary.changes`), and only when the user asks; a subagent never does. Both params are set in `params.yaml`; the subagents are the files of `agents/subagents/` (linked for Claude Code as `.claude/agents`, each says what its role does); `config.subagent_cycle` names the cycle in order, `-`-separated, each `x` being `plalast-x` (such as `writer-verifier-debug`); formalization tasks enter at the verifier (it plans, the debugger implements, the verifier checks); `plalast-researcher` is outside the cycle, called on demand to consult sources on the Internet; subagents cannot call each other, each hands back to the orchestrator saying who should continue.",
+          "Master architecture: with `config.master_arch` `false` the main agent does every task itself; with `true` it is the orchestrator: it splits the work, delegates it, checks what each subagent reports and answers the user itself, never doing the tasks too. `config.cycle_behavior` `true` needs it on: every task of a plan goes through the cycle of superpowers:subagent-driven-development, the reviewer's findings going back to the implementer until the review is clean; with `false` there is no cycle and tasks are delegated one by one. Git follows Superpowers: the work happens in a worktree inside the `worktrees` folder of `agents/workspace/`, on a branch from `develop`, and a subagent uses git only to commit on that branch, never to push, merge, rebase or change branches; push, merge and pull requests are asked first (Conservative), and every commit gets its entry in `primary.changes`. Both params are set in `params.yaml`; the subagents are the files of `agents/subagents/` (linked for Claude Code as `.claude/agents`, each says what its role does); `config.subagent_cycle` names the cycle in order, `-`-separated, each `x` being `plalast-x` (`implementer-reviewer`: `plalast-implementer` takes the implementer's task, `plalast-reviewer` the task and final reviews); `plalast-researcher` is outside the cycle, called on demand to consult sources on the Internet; a subagent never dispatches another, it hands back to the orchestrator.",
           "Memory level: every session starts with `pla-recall --session` (a Claude Code hook), and an on-demand item comes into the context only through `pla-recall --show <id>` or `pla-recall <term>`, never read from `memory.json` by hand. `config.mem_level` (`low`, `mid` or `hard`, set in `params.yaml`) chooses how much of the memory is always in context, and a param written as `{low: …, mid: …, hard: …}` takes the value of the current level. `hard` holds the most; each level has its own interruptors, and AGENTS.md is generated at the current level.",
           "Write order: delete > modify/edit > add. Something new is added only when neither deleting what is obsolete nor editing what exists would cover the need, and a duplicate is never added. So first delete what is no longer needed, then edit what exists, and add only what neither covers.",
           "All-to-all compatible: a rule added must not contradict any other, and all the rules together stay consistent (checked on the union of all their formulas, so this rule has none of its own). Ideally each is also verified in software and formally, so the memory can feed back on itself in a controlled way.",
@@ -1142,8 +1142,8 @@
         ],
         "formal": {
           "Master architecture": {
-            "formula": "(master_arch -> orchestrator_delegates) & (!master_arch -> main_does_tasks) & !(orchestrator_delegates & main_does_tasks) & (cycle_behavior -> master_arch) & (master_arch & main_uses_git -> user_asked_git) & !subagent_uses_git",
-            "text_hash": "c8a3a17766e8c152"
+            "formula": "(master_arch -> orchestrator_delegates) & (!master_arch -> main_does_tasks) & !(orchestrator_delegates & main_does_tasks) & (cycle_behavior -> master_arch) & (subagent_uses_git -> subagent_commits_only)",
+            "text_hash": "826e101766e6d1e4"
           },
           "Write order": {
             "formula": "(adds_new -> !delete_or_modify_covers) & (duplicate_added -> adds_new & delete_or_modify_covers)",
@@ -1329,19 +1329,14 @@
           "descr_-": "Not delegation to subagents."
         },
         {
-          "name": "main_uses_git",
-          "descr_+": "The main agent commits, pushes, merges or records a change.",
-          "descr_-": "Not reading git history or status."
-        },
-        {
-          "name": "user_asked_git",
-          "descr_+": "The user asked for that git action.",
-          "descr_-": "Not a request implied by finishing a task."
-        },
-        {
           "name": "subagent_uses_git",
-          "descr_+": "A subagent commits, pushes or merges.",
+          "descr_+": "A subagent uses git to change something: a commit, push, merge, rebase or branch change.",
           "descr_-": "Not a subagent reading git history or diffs."
+        },
+        {
+          "name": "subagent_commits_only",
+          "descr_+": "Every git change a subagent makes is a commit on the work branch it was given.",
+          "descr_-": "Not a push, merge, rebase, branch change or deletion."
         },
         {
           "name": "irreversible_change",
@@ -2545,6 +2540,13 @@
         "commit": "318f43b",
         "change": "docs(superpowers)",
         "descr": "Design and plan of the Superpowers integration in agents/superpowers/specs and plans, registered in config.structure."
+      },
+      {
+        "date": "2026-12-11",
+        "branch": "feat/superpowers-integration",
+        "commit": "8a72ced",
+        "change": "refactor(agents)",
+        "descr": "plalast-implementer and plalast-reviewer replace writer, verifier and debug; config.subagent_cycle is implementer-reviewer; pla-recall describes the Superpowers cycle."
       }
     ],
     "index": {

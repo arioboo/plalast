@@ -2134,7 +2134,7 @@ mod tests {
 
     #[test]
     fn negated_master_arch_clause_has_a_model() {
-        let src = "(master_arch -> orchestrator_delegates) & (!master_arch -> main_does_tasks) & !(orchestrator_delegates & main_does_tasks) & (cycle_behavior -> master_arch) & (master_arch & main_uses_git -> user_asked_git) & !subagent_uses_git";
+        let src = "(master_arch -> orchestrator_delegates) & (!master_arch -> main_does_tasks) & !(orchestrator_delegates & main_does_tasks) & (cycle_behavior -> master_arch) & (subagent_uses_git -> subagent_commits_only)";
         let f = parse(src).unwrap();
         let negated = Formula::Not(Box::new(f.clone()));
         let m = solve(std::slice::from_ref(&negated), &Assignment::new()).unwrap();
