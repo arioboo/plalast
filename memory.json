@@ -290,6 +290,11 @@
         "target": "../agents/rules"
       },
       {
+        "path": ".superpowers",
+        "type": "symlink",
+        "target": "agents/workspace"
+      },
+      {
         "path": ".claude/settings.local.json",
         "type": "ignored"
       },
@@ -2589,6 +2594,13 @@
         "commit": "dde6f9e",
         "change": "feat(formal)",
         "descr": "Master architecture follows Superpowers in git and subagents: a subagent only commits on its work branch."
+      },
+      {
+        "date": "2026-12-11",
+        "branch": "feat/superpowers-integration",
+        "commit": "ca4386d",
+        "change": "feat(formal)",
+        "descr": "Superpowers workflow: new verified dynamic premise; 30 rules at 5 stars."
       }
     ],
     "index": {
@@ -3388,6 +3400,9 @@
       },
       ".claude/rules": {
         "description": "Claude Code rules: a link to agents/rules."
+      },
+      ".superpowers": {
+        "description": "Superpowers scratch (task briefs, reports, review packages, the progress ledger of a plan): a link to agents/workspace, so it stays git-ignored inside agents/."
       },
       ".claude/settings.local.json": {
         "description": "Claude Code per-user local settings: not created, ignored by git, so it never counts as a file of the repo."

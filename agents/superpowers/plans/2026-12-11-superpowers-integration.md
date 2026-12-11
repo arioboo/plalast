@@ -9,5 +9,5 @@ Global constraints: never edit a generated file (change `memory.json`, run `pla-
 - [ ] Task 3: `plalast-writer.md` -> `plalast-implementer.md` (absorbs `plalast-debug.md`, which is removed); `plalast-verifier.md` -> `plalast-reviewer.md`; at most one `opus` (the reviewer).
 - [ ] Task 4: Master architecture: new text and formula, new `text_hash`, atoms (`subagent_commits_only` in, unused ones out); the literal formula in the test of `src/formal.rs`.
 - [ ] Task 5: new dynamic premise "Superpowers workflow": item, clause, atoms, `solved_by` (unverified-knowledge, wasted-effort); AGENTS.md within `config.lint.max_lines`.
-- [ ] Task 6: `.superpowers` link to `agents/workspace/superpowers`, its target created by `pla-build` when missing; `sdd-workspace` writes through it.
+- [ ] Task 6: `.superpowers` link to `agents/workspace` (always present, so never dangling); `sdd-workspace` writes through it.
 - [ ] Task 7: `pla-build`, `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test`, `pla-verify` (30 rules at 5/5); final review; finish the branch.

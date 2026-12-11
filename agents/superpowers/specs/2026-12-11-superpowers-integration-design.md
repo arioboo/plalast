@@ -29,7 +29,7 @@ The user installed the Superpowers plugin (v7.0.2) and wants plalast to work the
 | task reviewer and final review | `plalast-reviewer` (was verifier): spec and quality verdicts, `pla-verify`, `pla-audit`; read-only |
 | on demand | `plalast-researcher`, unchanged |
 | `docs/superpowers/specs/`, `docs/superpowers/plans/` | `agents/superpowers/specs/`, `agents/superpowers/plans/` (hand-written, committed) |
-| `.superpowers/sdd/` | `.superpowers` is a link built by `pla-build` to `agents/workspace/superpowers` (git-ignored) |
+| `.superpowers/sdd/` | `.superpowers` is a link built by `pla-build` to `agents/workspace` (git-ignored), so the scratch lands in `agents/workspace/sdd/` |
 | verification-before-completion | the evidence is the output of `pla-verify` |
 | templates `Subagent (general-purpose)` | dispatched as `plalast-implementer` and `plalast-reviewer` |
 
@@ -40,4 +40,4 @@ The user installed the Superpowers plugin (v7.0.2) and wants plalast to work the
 
 ## Left to the builder
 
-Wording of the texts, atom descriptions, and how `pla-build` creates the target of the `.superpowers` link.
+Wording of the texts, atom descriptions, and the descriptions of the new paths.
