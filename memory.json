@@ -2838,6 +2838,13 @@
         "commit": "e2bbae7",
         "change": "feat(lint)",
         "descr": "pla-lint fails on a feat/<task> branch without its plan, design or PRD."
+      },
+      {
+        "date": "2026-12-11",
+        "branch": "feat/prd-per-task",
+        "commit": "72f8b6e",
+        "change": "feat(formal)",
+        "descr": "Superpowers workflow requires the PRD: the template skill plalast-task-docs, the atom prd_generated."
       }
     ],
     "index": {

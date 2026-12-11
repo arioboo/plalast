@@ -112,36 +112,36 @@ These rules bind the work; each line under a rule is the rule in logic (`!` not,
 **Interfaces:**
 - Produces: `pub struct Docs { pub task: String, pub design: String, pub plan: String }` (paths relative to the root, and their texts read by the caller); `pub fn find(root: &Path) -> Result<Vec<(String, PathBuf, PathBuf)>, String>` (task, design path, plan path, from `agents/superpowers/plans/*.md` with a `**Task:**` line, sorted by task); `pub fn section(text: &str, heading: &str) -> Option<String>` (body under `## heading` up to the next `## `); `pub fn missing(text: &str, headings: &[&str]) -> Vec<String>`; `pub const DESIGN_HEADINGS`, `pub const PLAN_HEADINGS`; `pub fn render(cfg: &Value, task: &str, design: &str, plan: &str) -> Result<String, String>`.
 
-- [ ] Step 1: tests `section_takes_the_body_up_to_the_next_heading`, `missing_lists_absent_headings`, `render_has_every_part_in_order` (a fixture design and plan, two fantastics obligatory and one preferential named, one not named: the output contains the titles in the template order, both obligatory explanations with their `Formula:` lines, the named preferential, not the other, and ends with the closing sentence), `render_rejects_unknown_preferential`; run `cargo test --lib prd` → FAIL.
-- [ ] Step 2: implement; `cargo test --lib prd` → PASS; `pla-verify` → 0 errors.
-- [ ] Step 3: commit `feat(prd): template and renderer of the PRD of a task`.
+- [x] Step 1: tests `section_takes_the_body_up_to_the_next_heading`, `missing_lists_absent_headings`, `render_has_every_part_in_order` (a fixture design and plan, two fantastics obligatory and one preferential named, one not named: the output contains the titles in the template order, both obligatory explanations with their `Formula:` lines, the named preferential, not the other, and ends with the closing sentence), `render_rejects_unknown_preferential`; run `cargo test --lib prd` → FAIL.
+- [x] Step 2: implement; `cargo test --lib prd` → PASS; `pla-verify` → 0 errors.
+- [x] Step 3: commit `feat(prd): template and renderer of the PRD of a task`.
 
 ### Task 2: `pla-build` writes the PRDs
 
 **Files:** Modify `src/bin/build.rs` (`wanted`: for each task of `prd::find`, `add_file("agents/superpowers/prds/PRD_<task>.md", render(...))`, errors from Review Focus 1 and 2 stop the build), `memory.json` (`config.structure`: `agents/superpowers/prds/` dir with `.gitkeep`; `primary.structure` description).
 
-- [ ] Step 1: test in `src/bin/build.rs` `prds_are_built_from_design_and_plan` (a temp root with one design and plan: `wanted` has the PRD file; without the design: error naming it); run → FAIL.
-- [ ] Step 2: implement; `pla-build`; `agents/superpowers/prds/PRD_prd-per-task.md` appears; `pla-build --check` clean; editing this plan without rebuilding makes `--check` fail (Review Focus 3), then rebuild.
-- [ ] Step 3: `pla-verify` → 0 errors; commit `feat(build): one generated PRD per task`.
+- [x] Step 1: test in `src/bin/build.rs` `prds_are_built_from_design_and_plan` (a temp root with one design and plan: `wanted` has the PRD file; without the design: error naming it); run → FAIL.
+- [x] Step 2: implement; `pla-build`; `agents/superpowers/prds/PRD_prd-per-task.md` appears; `pla-build --check` clean; editing this plan without rebuilding makes `--check` fail (Review Focus 3), then rebuild.
+- [x] Step 3: `pla-verify` → 0 errors; commit `feat(build): one generated PRD per task`.
 
 ### Task 3: `pla-lint` checks the branch
 
 **Files:** Modify `src/bin/lint.rs` (`lint_modules`: on branch `feat/<task>` from `git rev-parse --abbrev-ref HEAD`, require the task in `prd::find` and its PRD file; other branches nothing; no git → a warning saying it was skipped).
 
-- [ ] Step 1: test `a_feat_branch_needs_its_prd` with a pure helper `branch_findings(branch: Option<&str>, tasks: &[String], root: &Path) -> Vec<String>`; run → FAIL.
-- [ ] Step 2: implement; `pla-verify` → 0 errors (this branch has its PRD); commit `feat(lint): a feat branch needs its PRD`.
+- [x] Step 1: test `a_feat_branch_needs_its_prd` with a pure helper `branch_findings(branch: Option<&str>, tasks: &[String], root: &Path) -> Vec<String>`; run → FAIL.
+- [x] Step 2: implement; `pla-verify` → 0 errors (this branch has its PRD); commit `feat(lint): a feat branch needs its PRD`.
 
 ### Task 4: the rule, the atom and the skill
 
 **Files:** `memory.json` (`config.fantastics.superpowers-workflow`: text adds the template, the PRD and the closing sentence; proposition gains `& (plan_written -> prd_generated)`; new `text_hash`; `notes`; atom `prd_generated` in `config.atoms`), `agents/skills/plalast-task-docs/SKILL.md` (hand-written: the template headings, the `**Task:**` and `**Preferential:**` lines, where files go, that `pla-build` makes the PRD), `primary.schema`/structure entries as needed.
 
-- [ ] Step 1: `pla-lint memory` shows the clause stale after the text edit (→ FAIL as expected), store the new hash; `pla-verify` → 0 errors, the rule at 5 stars.
-- [ ] Step 2: commit `feat(formal): Superpowers workflow requires the PRD`.
+- [x] Step 1: `pla-lint memory` shows the clause stale after the text edit (→ FAIL as expected), store the new hash; `pla-verify` → 0 errors, the rule at 5 stars.
+- [x] Step 2: commit `feat(formal): Superpowers workflow requires the PRD`.
 
 ### Task 5: close
 
-- [ ] Step 1: rebuild; read `PRD_prd-per-task.md` as a fresh agent would: every section filled, nothing points outside it without saying what it is.
-- [ ] Step 2: final review of the branch; superpowers:finishing-a-development-branch.
+- [x] Step 1: rebuild; read `PRD_prd-per-task.md` as a fresh agent would: every section filled, nothing points outside it without saying what it is.
+- [x] Step 2: final review of the branch; superpowers:finishing-a-development-branch.
 
 ## Acceptance criteria
 
@@ -154,7 +154,7 @@ These rules bind the work; each line under a rule is the rule in logic (`!` not,
 ## When blocked
 
 - A check fails: use superpowers:systematic-debugging; never weaken the check.
-- A decision the design does not settle: take the smallest choice that satisfies the design, write it in the ledger as a ruling, and go on.
+- A decision the design does not settle: take the smallest choice that satisfies the design, write it down as a ruling (what you decided, why, what it costs if wrong) for the final report, and go on.
 - Anything that would touch `params.yaml`, write outside the repo root, push, merge or open a pull request: stop and ask the user.
 
 ## Delivery
