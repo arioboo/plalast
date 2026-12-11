@@ -1806,8 +1806,8 @@
       },
       "feature_6": {
         "descr": "The features of the memory record the tasks: final commit, status and PRD",
-        "status": "in progress",
-        "commit": "",
+        "status": "done",
+        "commit": "366525f",
         "prd": "agents/superpowers/prds/PRD_features-as-tasks.md"
       }
     },
@@ -2919,6 +2919,13 @@
         "commit": "1385fde",
         "change": "branch(features-as-tasks)",
         "descr": "Created from develop to record the tasks in primary.features."
+      },
+      {
+        "date": "2026-12-11",
+        "branch": "feat/features-as-tasks",
+        "commit": "366525f",
+        "change": "feat(memory)",
+        "descr": "The features record the tasks: final commit, status and PRD; pla-lint checks the commit and the PRD exist."
       }
     ],
     "index": {

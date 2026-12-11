@@ -5,6 +5,7 @@ What happened in each commit, merge and branch of this repo, newest first, as `t
 
 | Date | Branch | Commit | Change |
 |---|---|---|---|
+| 2026-12-11 | feat/features-as-tasks | `366525f` | feat(memory): The features record the tasks: final commit, status and PRD; pla-lint checks the commit and the PRD exist. |
 | 2026-12-11 | feat/features-as-tasks | `1385fde` | branch(features-as-tasks): Created from develop to record the tasks in primary.features. |
 | 2026-12-11 | main | `1385fde` | merge(main): Fast-forward of main to develop. |
 | 2026-12-11 | develop | `1385fde` | docs(agents): A finished task's branch is pushed and its pull request into develop opened without asking. |
