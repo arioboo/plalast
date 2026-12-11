@@ -5,6 +5,8 @@ What happened in each commit, merge and branch of this repo, newest first, as `t
 
 | Date | Branch | Commit | Change |
 |---|---|---|---|
+| 2026-12-10 | main | `c508826` | merge(main): Fast-forward merge of develop. |
+| 2026-12-10 | develop | `c508826` | docs(agents): Every rule explains its formula in plain words with a generated Formula line; the glossary explains the symbols. |
 | 2026-12-10 | main | `ce6961a` | merge(main): Fast-forward merge of develop. |
 | 2026-12-10 | develop | `ce6961a` | feat(fantastic): The battery grows to 10 checks: formal-covered, clause-fresh and references (uncovered and stale clauses are now lint errors). |
 | 2026-12-10 | main | `263374d` | merge(main): Fast-forward merge of develop. |

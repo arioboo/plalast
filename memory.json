@@ -135,6 +135,11 @@
         "build": "features_md"
       },
       {
+        "path": "agents/MCP.md",
+        "type": "file",
+        "build": "mcp_md"
+      },
+      {
         "path": "agents/LOG.md",
         "type": "file",
         "build": "log_md"
@@ -884,6 +889,41 @@
                 "{key}",
                 "{descr}",
                 "{status}"
+              ]
+            }
+          ],
+          "sections": []
+        },
+        "mcp_md": {
+          "head": [
+            {
+              "type": "heading",
+              "level": 1,
+              "text": "MCP"
+            },
+            {
+              "type": "agent_note"
+            },
+            {
+              "type": "paragraph",
+              "text": "MCP servers give an agent tools it does not have: each row says the problem first, then the server. Researched 2026-12-10; versions differ by nixpkgs pin. Nothing here is installed; adding one means declaring it in the system flake and asking the user. Source: `primary.connectors.candidates` in `memory.json`."
+            },
+            {
+              "type": "table",
+              "ref": "primary.connectors.candidates",
+              "header": [
+                "Problem",
+                "Server",
+                "Install on NixOS",
+                "Risk and note",
+                "Verdict"
+              ],
+              "row": [
+                "{problem}",
+                "{server}",
+                "{install}",
+                "{risk}",
+                "{verdict}"
               ]
             }
           ],
@@ -2456,6 +2496,20 @@
         "commit": "ce6961a",
         "change": "merge(main)",
         "descr": "Fast-forward merge of develop."
+      },
+      {
+        "date": "2026-12-10",
+        "branch": "develop",
+        "commit": "c508826",
+        "change": "docs(agents)",
+        "descr": "Every rule explains its formula in plain words with a generated Formula line; the glossary explains the symbols."
+      },
+      {
+        "date": "2026-12-10",
+        "branch": "main",
+        "commit": "c508826",
+        "change": "merge(main)",
+        "descr": "Fast-forward merge of develop."
       }
     ],
     "index": {
@@ -2471,7 +2525,100 @@
       "definition": "Rules: modular instructions by topic, one non-empty markdown file each. Hand-written."
     },
     "connectors": {
-      "definition": "Connectors: one MCP server per json file, in a neutral format: `name` (the file name), `transport` (`stdio` or `http`), `command` and `args` (stdio) or `url` (http), and `env`. Secrets are never written in them: `env` values are `${VAR}` references whose values live in `.secrets/`. Provider configs (such as Claude Code's `.mcp.json`) are not generated yet."
+      "definition": "Connectors: one MCP server per json file, in a neutral format: `name` (the file name), `transport` (`stdio` or `http`), `command` and `args` (stdio) or `url` (http), and `env`. Secrets are never written in them: `env` values are `${VAR}` references whose values live in `.secrets/`. Provider configs (such as Claude Code's `.mcp.json`) are not generated yet.",
+  "candidates": {
+        "lean_lsp": {
+          "problem": "See Lean goals and errors without rebuilding the whole project.",
+          "server": "[lean-lsp-mcp](https://github.com/oOo0oOo/lean-lsp-mcp) (community, MIT, active, v0.33.0)",
+          "install": "nixpkgs `lean-lsp-mcp`",
+          "risk": "Its lemma search sends queries to public services (LeanSearch, Loogle); a proof still must pass `lake build` and `pla-verify`.",
+          "verdict": "use now"
+        },
+        "nixos": {
+          "problem": "Get real Nix package and option names for the system flake.",
+          "server": "[mcp-nixos](https://github.com/utensils/mcp-nixos) (community, MIT, 3.1.1)",
+          "install": "nixpkgs `mcp-nixos`",
+          "risk": "Read-only; queries search.nixos.org.",
+          "verdict": "use now"
+        },
+        "crate_docs": {
+          "problem": "Read the exact API of a Rust crate.",
+          "server": "[docsrs-mcp](https://github.com/dmvk/docsrs-mcp) or [rust-docs-mcp](https://github.com/snowmead/rust-docs-mcp)",
+          "install": "not in nixpkgs",
+          "risk": "Young projects; Context7 and `cargo doc` come first.",
+          "verdict": "later"
+        },
+        "rust_nav": {
+          "problem": "Navigate Rust code by symbol.",
+          "server": "[rust-analyzer-mcp](https://github.com/zeenix/rust-analyzer-mcp)",
+          "install": "not in nixpkgs",
+          "risk": "Low gain in a small repo.",
+          "verdict": "later"
+        },
+        "github": {
+          "problem": "Pull requests, issues and CI without `gh`.",
+          "server": "[github-mcp-server](https://github.com/github/github-mcp-server) (official)",
+          "install": "nixpkgs `github-mcp-server`",
+          "risk": "Needs a token in `.secrets/`; restrict with `--toolsets` and read-only mode. Git stays with the main agent, and only on request.",
+          "verdict": "later"
+        },
+        "browser": {
+          "problem": "Test the future TypeScript UI in a browser.",
+          "server": "[playwright-mcp](https://github.com/microsoft/playwright-mcp) (official)",
+          "install": "nixpkgs `playwright-mcp` (npx browsers do not run on NixOS)",
+          "risk": "Use `--isolated --headless`.",
+          "verdict": "later"
+        },
+        "vault": {
+          "problem": "Search and link the zettelkasten vault.",
+          "server": "[mcpvault](https://github.com/bitbonsai/mcpvault)",
+          "install": "not in nixpkgs",
+          "risk": "Claude Code's own file tools probably suffice.",
+          "verdict": "later"
+        },
+        "verus_loop": {
+          "problem": "A faster Verus proof loop.",
+          "server": "Sail (site unreachable on 2026-12-10, repo unverified) or [verus_mcp](https://github.com/emugnier/verus_mcp)",
+          "install": "not checked",
+          "risk": "Young; they would add solvers the repo does not control.",
+          "verdict": "later"
+        },
+        "solvers": {
+          "problem": "SAT/SMT solving from an agent.",
+          "server": "SAT/SMT servers such as [mcp-solver](https://github.com/szeider/mcp-solver)",
+          "install": "not applicable",
+          "risk": "A second trusted solver goes against Conservative; a `pla-` binary in Rust would be the way.",
+          "verdict": "avoid"
+        },
+        "reference": {
+          "problem": "Git, files and step-by-step thinking for an agent.",
+          "server": "mcp-server-git, filesystem and sequential-thinking ([reference servers](https://github.com/modelcontextprotocol/servers))",
+          "install": "not applicable",
+          "risk": "They duplicate Claude Code's tools or the guard; the git one had a critical advisory fixed in v2.7.0.",
+          "verdict": "avoid"
+        },
+        "graph_memory": {
+          "problem": "Remember facts between sessions.",
+          "server": "The memory knowledge-graph server",
+          "install": "not applicable",
+          "risk": "A second persistent store goes against Only one brain.",
+          "verdict": "avoid"
+        },
+        "context7": {
+          "problem": "Current docs of a library.",
+          "server": "Context7",
+          "install": "connected through claude.ai",
+          "risk": "Queries leave the machine.",
+          "verdict": "connected"
+        },
+        "papers": {
+          "problem": "Find and read papers, search the web.",
+          "server": "alphaXiv and Jina",
+          "install": "connected through claude.ai",
+          "risk": "Queries leave the machine.",
+          "verdict": "connected"
+        }
+      }
     },
     "guides": {
       "definition": "Guides: short how-tos for humans and agents about the tools of this project. Each is a hand-written markdown source; `pla-build` renders it to a PDF next to it.",
@@ -2893,8 +3040,16 @@
           "descr_-": "Not the rules of AGENTS.md (premises, practices, preferences): these are hand-written modules."
         },
         "primary.connectors": {
-          "descr_+": "MCP connectors: `definition`; its folder and provider links are in `config.paths.modules`. `pla-lint` checks each file's neutral format.",
+          "descr_+": "MCP connectors: `definition`; its folder and provider links are in `config.paths.modules`. `pla-lint` checks each file's neutral format; `candidates`: the servers considered (see `agents/MCP.md`).",
           "descr_-": "Not the connectors themselves, and never their secrets (those live in `.secrets/`)."
+        },
+        "primary.connectors.definition": {
+          "descr_+": "The text that defines the connector json format (`name`, `transport`, `command`, `args`, `url`, `env`).",
+          "descr_-": "Not a connector itself, and never a secret."
+        },
+        "primary.connectors.candidates": {
+          "descr_+": "MCP servers considered, as `<id>` -> `{problem, server, install, risk, verdict}`: the problem each solves, its origin, install route and verdict; rendered in `agents/MCP.md`.",
+          "descr_-": "Not the connector configs (the json files in `agents/mcp/`), not installed tools (the system flake), never secrets."
         },
         "primary.guides": {
           "descr_+": "Guides: `definition` and `render` (`pdf`: each .md is rendered to a .pdf by `pla-build`); folder and links in `config.paths.modules.guides`.",
@@ -3020,7 +3175,7 @@
       },
       "agents/": {
         "description": "Neutral source of all agent documentation and modules. Providers get symlinks into it.",
-        "table": "Single, provider-neutral source. Its `.md` files (`AGENTS.md`, `CLAUDE.md`, `PROCEDURES.md`, `PROBLEMS.md`, `BUILD.md`, `FEATURES.md`, `LOG.md`, `CHANGES.md`, `INDEX.md`, `user_guide.md` with its `.pdf`) are generated, and so are `structure.md` and `mode-ultra_conservative.md` when on_demand; its subfolders hold hand-written modules and the agent's scratch (`workspace/`)"
+        "table": "Single, provider-neutral source. Its `.md` files (`AGENTS.md`, `CLAUDE.md`, `PROCEDURES.md`, `PROBLEMS.md`, `BUILD.md`, `FEATURES.md`, `MCP.md`, `LOG.md`, `CHANGES.md`, `INDEX.md`, `user_guide.md` with its `.pdf`) are generated, and so are `structure.md` and `mode-ultra_conservative.md` when on_demand; its subfolders hold hand-written modules and the agent's scratch (`workspace/`)"
       },
       "agents/workspace/": {
         "description": "Agent workspace: scratch output of any assistant agent, git-ignored except .gitkeep.",
@@ -3046,6 +3201,9 @@
       },
       "agents/FEATURES.md": {
         "description": "Features doc. Generated from primary.docs.content.features_md: a table of primary.features."
+      },
+      "agents/MCP.md": {
+        "description": "MCP servers considered for the agents: the problem each solves, its install route and verdict. Generated from primary.docs.content.mcp_md: a table of primary.connectors.candidates."
       },
       "agents/LOG.md": {
         "description": "Log doc: warnings, errors and issues with their status. Generated from primary.log."
