@@ -23,14 +23,6 @@
           "dir": "agents/subagents",
           "links": {}
         },
-        "rules": {
-          "dir": "agents/rules",
-          "links": {}
-        },
-        "connectors": {
-          "dir": "agents/mcp",
-          "links": {}
-        },
         "guides": {
           "dir": "agents/guides",
           "links": {}
@@ -165,11 +157,6 @@
         "gitkeep": true
       },
       {
-        "path_ref": "config.paths.modules.rules.dir",
-        "type": "dir",
-        "gitkeep": true
-      },
-      {
         "path_ref": "config.paths.modules.guides.dir",
         "type": "dir",
         "gitkeep": true
@@ -217,11 +204,6 @@
         "path": "agents/hooks/claude-settings.json",
         "type": "file",
         "build": "claude_settings"
-      },
-      {
-        "path_ref": "config.paths.modules.connectors.dir",
-        "type": "dir",
-        "gitkeep": true
       },
       {
         "path_ref": "config.paths.lean",
@@ -288,11 +270,6 @@
         "path": ".claude/agents",
         "type": "symlink",
         "target": "../agents/subagents"
-      },
-      {
-        "path": ".claude/rules",
-        "type": "symlink",
-        "target": "../agents/rules"
       },
       {
         "path": ".superpowers",
@@ -1786,12 +1763,6 @@
         "commit": "",
         "prd": ""
       },
-      "feature_2": {
-        "descr": "agent-zettelkasten",
-        "status": "pending",
-        "commit": "",
-        "prd": ""
-      },
       "feature_3": {
         "descr": "Superpowers integration: plalast-implementer and plalast-reviewer, the Superpowers workflow premise",
         "status": "done",
@@ -1821,6 +1792,12 @@
         "status": "done",
         "commit": "7fd62fa",
         "prd": "agents/superpowers/prds/PRD_memory-cleanup.md"
+      },
+      "feature_8": {
+        "descr": "Remove the empty module folders (rules, mcp) and feature_2, which is not a task of this repo",
+        "status": "in progress",
+        "commit": "",
+        "prd": "agents/superpowers/prds/PRD_remove-empty-modules.md"
       }
     },
     "log": [
@@ -2966,6 +2943,27 @@
         "commit": "7fd62fa",
         "change": "fix(hooks)",
         "descr": "Portable shebang in the three hooks, which never ran on NixOS; the binary found from a worktree; pla-audit says ok; core.hooksPath set."
+      },
+      {
+        "date": "2026-12-11",
+        "branch": "develop",
+        "commit": "d119c6d",
+        "change": "docs(memory)",
+        "descr": "feature_7 done; the memory-cleanup plan ticked."
+      },
+      {
+        "date": "2026-12-11",
+        "branch": "develop",
+        "commit": "d119c6d",
+        "change": "merge(develop)",
+        "descr": "Fast-forward merge of feat/memory-cleanup through pull request 3."
+      },
+      {
+        "date": "2026-12-11",
+        "branch": "feat/remove-empty-modules",
+        "commit": "d119c6d",
+        "change": "branch(remove-empty-modules)",
+        "descr": "Created from develop to delete the empty module folders and feature_2."
       }
     ],
     "index": {
@@ -2977,11 +2975,8 @@
     "agents": {
       "definition": "Subagents: one markdown file per subagent, whose body is its system prompt and whose frontmatter has `name` (the file name, kebab-case) and `description` (when to delegate to it), `model` (`haiku`, `sonnet` or `opus`; at most one subagent with `opus`) and `tools`. Hand-written."
     },
-    "rules": {
-      "definition": "Rules: modular instructions by topic, one non-empty markdown file each. Hand-written."
-    },
     "connectors": {
-      "definition": "Connectors: one MCP server per json file, in a neutral format: `name` (the file name), `transport` (`stdio` or `http`), `command` and `args` (stdio) or `url` (http), and `env`. Secrets are never written in them: `env` values are `${VAR}` references whose values live in `.secrets/`. Provider configs (such as Claude Code's `.mcp.json`) are not generated yet.",
+      "definition": "Connectors: MCP servers considered for the agents, as candidates with the problem each solves; none is configured in the repo yet, and a real one would keep its secrets in `.secrets/`, referred to by environment variable.",
       "candidates": {
         "lean_lsp": {
           "problem": "See Lean goals and errors without rebuilding the whole project.",
@@ -3485,10 +3480,6 @@
           "descr_+": "Subagents: `definition`; its folder and provider links are in `config.paths.modules`.",
           "descr_-": "Not the subagents themselves (they are hand-written in their folder)."
         },
-        "primary.rules": {
-          "descr_+": "Rules: `definition`; its folder and provider links are in `config.paths.modules`.",
-          "descr_-": "Not the rules of AGENTS.md (premises, practices, preferences): these are hand-written modules."
-        },
         "primary.connectors": {
           "descr_+": "MCP connectors: `definition`; its folder and provider links are in `config.paths.modules`. `pla-lint` checks each file's neutral format; `candidates`: the servers considered (see `agents/MCP.md`).",
           "descr_-": "Not the connectors themselves, and never their secrets (those live in `.secrets/`)."
@@ -3499,7 +3490,7 @@
         },
         "primary.connectors.candidates": {
           "descr_+": "MCP servers considered, as `<id>` -> `{problem, server, install, risk, verdict}`: the problem each solves, its origin, install route and verdict; rendered in `agents/MCP.md`.",
-          "descr_-": "Not the connector configs (the json files in `agents/mcp/`), not installed tools (the system flake), never secrets."
+          "descr_-": "Not connector configs (none is in the repo), not installed tools (the system flake), never secrets."
         },
         "primary.guides": {
           "descr_+": "Guides: `definition` and `render` (`pdf`: each .md is rendered to a .pdf by `pla-build`); folder and links in `config.paths.modules.guides`.",
@@ -3672,11 +3663,6 @@
         "table": "Subagents of the cycle (`config.subagent_cycle`) and, outside it, the researcher",
         "label": "{path}<name>.md"
       },
-      "agents/rules/": {
-        "description": "Rule files loaded on demand.",
-        "table": "Modular rules by topic",
-        "label": "{path}*.md"
-      },
       "agents/guides/": {
         "description": "Guides (primary.guides). Sources are hand-written; their PDFs are generated.",
         "table": "Guides: hand-written .md sources and the .pdf that `pla-build` renders from each",
@@ -3710,11 +3696,6 @@
       },
       "agents/hooks/claude-settings.json": {
         "description": "Claude Code project settings: the hooks of config.hooks.claude. Generated; .claude/settings.json links to it."
-      },
-      "agents/mcp/": {
-        "description": "Neutral MCP server definitions: name, transport, command/args or url, env.",
-        "table": "One MCP connector per file",
-        "label": "{path}<server>.json"
       },
       "agents/lean/": {
         "description": "The Lean 4 project that certifies the formal clauses (config.paths.lean).",
@@ -3759,9 +3740,6 @@
       },
       ".claude/agents": {
         "description": "Claude Code subagents: a link to agents/subagents."
-      },
-      ".claude/rules": {
-        "description": "Claude Code rules: a link to agents/rules."
       },
       ".superpowers": {
         "description": "Superpowers scratch (task briefs, reports, review packages, the progress ledger of a plan): a link to agents/workspace, so it stays git-ignored inside agents/."

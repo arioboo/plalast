@@ -15,11 +15,9 @@ Paths are added here as they are created:
 | `agents/workspace/` | The assistant agent's own scratch: its scripts, reports, `.md` and `.pdf` files; git-ignored except `.gitkeep`, never part of the brain |
 | `agents/skills/<name>/SKILL.md` | Skills, one folder each |
 | `agents/subagents/<name>.md` | Subagents of the cycle (`config.subagent_cycle`) and, outside it, the researcher |
-| `agents/rules/*.md` | Modular rules by topic |
 | `agents/guides/<name>.md` | Guides: hand-written .md sources and the .pdf that `pla-build` renders from each |
 | `agents/superpowers/` | Superpowers work documents: approved designs in `specs/`, implementation plans in `plans/`, and the PRD generated from both for each task in `prds/` |
 | `agents/hooks/` | Hook scripts: `protect-generated.sh` and `session-recall.sh` (Claude Code), `pre-commit` (git), and the generated `claude-settings.json`; their config is `config.hooks` |
-| `agents/mcp/<server>.json` | One MCP connector per file |
 | `agents/lean/` | Lean 4 project: `lake build` here checks, by `decide`, the witnesses of the formal clauses of AGENTS.md (see `agents/guides/lean.md`); `pla-verify formal` runs it |
 | `.claude/` | Claude Code adapter: only symlinks into `agents/` (`CLAUDE.md`, `AGENTS.md`, `settings.json`, `skills`, `agents`, `rules`); `pla-lint` refuses anything else |
 | `modules/` | Folder for links to the external modules of `primary.modules` (none is built now) |

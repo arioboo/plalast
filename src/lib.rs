@@ -374,7 +374,7 @@ pub const CONFIG_KEYS: [(&str, &str); 18] = [
 ];
 
 /// Keys of `primary`, in file order, and the tools that handle each.
-pub const PRIMARY_KEYS: [(&str, &str); 21] = [
+pub const PRIMARY_KEYS: [(&str, &str); 20] = [
     ("descr_+", "build (brain_keys), recall, lint"),
     ("descr_-", "build (brain_keys), recall, lint"),
     ("project", "build (title, logo), recall"),
@@ -390,8 +390,7 @@ pub const PRIMARY_KEYS: [(&str, &str); 21] = [
     ("index", "recall, lint"),
     ("skills", "build (links), recall, lint"),
     ("agents", "build (links), recall, lint"),
-    ("rules", "build (links), recall, lint"),
-    ("connectors", "build (links), recall, lint (format)"),
+    ("connectors", "build (MCP.md), recall"),
     ("guides", "build (links, pdf), recall, lint"),
     ("modules", "build (link target), recall, lint"),
     ("mode", "build (modes block, on_demand files), recall, lint"),
@@ -434,7 +433,7 @@ pub const LOG_FIELDS: [&str; 5] = ["date", "level", "where", "descr", "status"];
 
 /// Kinds of hand-written module: `primary.<kind>` holds the definition,
 /// `config.paths.modules.<kind>` the folder and the provider links.
-pub const MODULE_KINDS: [&str; 5] = ["skills", "agents", "rules", "connectors", "guides"];
+pub const MODULE_KINDS: [&str; 3] = ["skills", "agents", "guides"];
 
 /// External modules (`primary.modules.<name>`), in file order: name, path
 /// (`config.paths.modules.<name>`, relative to the folder of its link) and definition.

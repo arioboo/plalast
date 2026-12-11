@@ -5,6 +5,9 @@ What happened in each commit, merge and branch of this repo, newest first, as `t
 
 | Date | Branch | Commit | Change |
 |---|---|---|---|
+| 2026-12-11 | feat/remove-empty-modules | `d119c6d` | branch(remove-empty-modules): Created from develop to delete the empty module folders and feature_2. |
+| 2026-12-11 | develop | `d119c6d` | merge(develop): Fast-forward merge of feat/memory-cleanup through pull request 3. |
+| 2026-12-11 | develop | `d119c6d` | docs(memory): feature_7 done; the memory-cleanup plan ticked. |
 | 2026-12-11 | feat/memory-cleanup | `7fd62fa` | fix(hooks): Portable shebang in the three hooks, which never ran on NixOS; the binary found from a worktree; pla-audit says ok; core.hooksPath set. |
 | 2026-12-11 | feat/memory-cleanup | `e6b6056` | docs(memory): Stale texts fixed; the vault path is ../../agent_zettelkasten and pla-build builds its local link. |
 | 2026-12-11 | feat/memory-cleanup | `ef63c44` | branch(memory-cleanup): Created from develop to clean stale text and solvable warnings. |
