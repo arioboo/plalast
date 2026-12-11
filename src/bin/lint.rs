@@ -501,7 +501,10 @@ fn lint_problems(cfg: &Value, f: &mut Findings) {
     if blank(str_of(&primary(cfg)["problems"], "definition")) {
         f.error(M, "primary.problems: missing `definition`");
     }
-    let rules = plalast::fantastic::rules(cfg);
+    let ids: Vec<&str> = plalast::fantastic::entries(cfg)
+        .iter()
+        .map(|e| e.id)
+        .collect();
     let file_name =
         regex::Regex::new(r"\b[\w-]+\.(md|json|yaml|yml|rs|toml|sh|py)\b").expect("valid pattern");
     for (id, p) in plalast::problems(cfg) {
@@ -523,16 +526,16 @@ fn lint_problems(cfg: &Value, f: &mut Findings) {
             f.error(M, format!("{ctx}: `solved_by` must name at least one rule"));
         }
         for n in names.iter().filter_map(Value::as_str) {
-            // A rule name, or the path of a non-rule block of primary.agents-md (the glossary):
-            // not a category of rules.
+            // The id of a fantastic, or the path of a non-rule block of primary.agents-md (the
+            // glossary); never a category of rules.
             let is_block = n.strip_prefix("primary.agents-md.").is_some_and(|key| {
                 let top = key.split('.').next().unwrap_or("");
                 plalast::lookup(cfg, n).is_some() && !plalast::fantastic::CATEGORIES.contains(&top)
             });
-            if !is_block && !rules.iter().any(|(_, r)| *r == n) {
+            if !is_block && !ids.contains(&n) {
                 f.error(
                     M,
-                    format!("{ctx}: `{n}` is not the name of a rule, nor the path of a non-rule block of primary.agents-md (such as the glossary)"),
+                    format!("{ctx}: `{n}` is not the id of a fantastic (config.fantastics), nor the path of a non-rule block of primary.agents-md (such as the glossary)"),
                 );
             }
         }
@@ -543,19 +546,26 @@ fn lint_problems(cfg: &Value, f: &mut Findings) {
 /// params that list a category that does not exist.
 fn lint_fantastic(cfg: &Value, f: &mut Findings) {
     for (kind, p) in plalast::fantastic::unknown_kinds(cfg) {
-        f.error(M, format!("config.{kind}: `{p}` is not a category of AGENTS.md (primary.agents-md.<category>)"));
+        f.error(
+            M,
+            format!("config.{kind}: `{p}` is not a type of config.fantastics"),
+        );
+    }
+    for e in plalast::fantastic::entry_errors(cfg) {
+        f.error(M, e);
     }
     for (key, check, msg) in plalast::fantastic::check(cfg) {
-        f.error(M, format!("primary.agents-md.{key} [{check}]: {msg}"));
+        let kind = plalast::fantastic::path_of(key);
+        f.error(M, format!("config.fantastics ({kind}) [{check}]: {msg}"));
     }
     for e in plalast::formal::atom_errors(cfg) {
-        f.error(M, format!("primary.agents-md [clause-atoms]: {e}"));
+        f.error(M, format!("config.atoms [clause-atoms]: {e}"));
     }
     for e in plalast::formal::union_consistent(cfg) {
-        f.error(M, format!("primary.agents-md [union-consistent]: {e}"));
+        f.error(M, format!("config.fantastics [union-consistent]: {e}"));
     }
     for w in plalast::formal::warnings(cfg) {
-        f.warn(M, format!("primary.agents-md [formal]: {w}"));
+        f.warn(M, format!("config.fantastics [formal]: {w}"));
     }
 }
 
@@ -1568,13 +1578,15 @@ mod tests {
     }
 
     #[test]
-    fn a_problem_may_be_solved_by_a_rule_or_a_path_of_the_memory() {
+    fn a_problem_may_be_solved_by_a_fantastic_or_a_path_of_the_memory() {
         let cfg = |by: &str| {
             json!({
+                "config": {"fantastics": {"alpha": {"order": 101, "type": "static_rule", "proposition": "x",
+                    "explanation": "Alpha: a.", "notes": "", "text_hash": "0123456789abcdef"}}},
                 "primary": {
                     "log": [],
                     "agents-md": {
-                        "static_rules": {"items": ["Alpha: a."]},
+                        "static_premises": {"brain_keys_intro": "intro"},
                         "glossary": {"items": ["word"]}
                     },
                     "problems": {"definition": "d", "items": {"p-one": {
@@ -1588,17 +1600,19 @@ mod tests {
             lint_problems(&cfg(by), &mut f);
             f.items.into_iter().map(|(_, _, m)| m).collect::<Vec<_>>()
         };
-        assert!(run("Alpha").is_empty());
+        assert!(run("alpha").is_empty());
         assert!(run("primary.agents-md.glossary").is_empty());
         for bad in [
+            "Alpha",
+            "beta",
             "primary.agents-md.nowhere",
             "primary.log",
-            "primary.agents-md.static_rules",
-            "primary.agents-md.static_rules.items",
+            "primary.agents-md.static_premises",
+            "primary.agents-md.static_premises.brain_keys_intro",
         ] {
             let e = run(bad).join("\n");
             assert!(
-                e.contains(&format!("`{bad}` is not the name of a rule")),
+                e.contains(&format!("`{bad}` is not the id of a fantastic")),
                 "{bad}: {e}"
             );
         }

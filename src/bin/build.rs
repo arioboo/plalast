@@ -254,9 +254,17 @@ fn problems_block(cfg: &Value) -> Res<String> {
         let ctx = format!("primary.problems.items.{id}");
         let title = req(p, "title", &ctx)?;
         let statement = req(p, "statement", &ctx)?;
+        // A fantastic is shown by its name (its explanation up to the first `:` or `. `).
+        let fantastics = plalast::fantastic::entries(cfg);
         let solved: Vec<&str> = arr(p, "solved_by")
             .iter()
             .filter_map(Value::as_str)
+            .map(|n| {
+                fantastics
+                    .iter()
+                    .find(|e| e.id == n)
+                    .map_or(n, |e| plalast::fantastic::rule_name(e.explanation))
+            })
             .collect();
         if solved.is_empty() {
             return Err(format!("{ctx}: needs a non-empty `solved_by` list"));
@@ -331,23 +339,29 @@ fn mode_files(cfg: &Value) -> Res<Vec<(String, String)>> {
     Ok(out)
 }
 
-/// The generated line under a rule of a category of AGENTS.md (a `list` block whose `ref` is
-/// `primary.agents-md.<category>.items`): its clause from `<category>.formal`, never copied into
-/// the text. A union mark says it has no formula of its own. Empty for any other list or rule.
-fn formula_line(cfg: &Value, b: &Value, item: &str) -> String {
-    let Some(category) = str_of(b, "ref")
-        .and_then(|r| r.strip_prefix("primary.agents-md."))
-        .and_then(|r| r.strip_suffix(".items"))
-    else {
-        return String::new();
-    };
-    let clause =
-        &primary(cfg)["agents-md"][category]["formal"][plalast::fantastic::rule_name(item)];
-    match (str_of(clause, "formula"), str_of(clause, "discharged_by")) {
-        (Some(f), _) => format!("\n  Formula: `{f}`"),
-        (None, Some("union")) => "\n  Formula: none of its own; it holds when all clauses together are consistent (union check).".to_string(),
-        _ => String::new(),
+/// The generated line under a fantastic in AGENTS.md: its proposition, never copied into the
+/// text; `union` says it has no formula of its own.
+fn formula_line(proposition: &str) -> String {
+    if proposition == plalast::fantastic::UNION {
+        "\n  Formula: none of its own; it holds when all clauses together are consistent (union check).".to_string()
+    } else {
+        format!("\n  Formula: `{proposition}`")
     }
+}
+
+/// A `fantastics` block: every fantastic of `fantastic_type`, in `order`, as a list item with its
+/// explanation and its Formula line.
+fn fantastics_block(cfg: &Value, b: &Value) -> Res<String> {
+    let kind = req(b, "fantastic_type", "fantastics block")?;
+    if plalast::fantastic::category_of(kind).is_none() {
+        return Err(format!("fantastics block: unknown fantastic_type `{kind}`"));
+    }
+    Ok(plalast::fantastic::entries(cfg)
+        .into_iter()
+        .filter(|e| e.kind == kind)
+        .map(|e| format!("- {}{}", e.explanation, formula_line(e.proposition)))
+        .collect::<Vec<_>>()
+        .join("\n"))
 }
 
 /// Markdown for a list of blocks, separated by one blank line, without a trailing newline.
@@ -365,7 +379,7 @@ fn render_blocks(blocks: &[Value], cfg: &Value) -> Res<String> {
             "paragraph" => text(cfg, b, kind)?,
             "list" => items(cfg, b, kind)?
                 .iter()
-                .map(|i| format!("- {i}{}", formula_line(cfg, b, i)))
+                .map(|i| format!("- {i}"))
                 .collect::<Vec<_>>()
                 .join("\n"),
             "ordered_list" => items(cfg, b, kind)?
@@ -393,6 +407,7 @@ fn render_blocks(blocks: &[Value], cfg: &Value) -> Res<String> {
             "procedures" => procedures_block(cfg)?,
             "always_read" => always_read(cfg, b)?,
             "problems" => problems_block(cfg)?,
+            "fantastics" => fantastics_block(cfg, b)?,
             other => return Err(format!("unknown content block type `{other}`")),
         };
         // A block with nothing to show (such as `modes` with every mode disabled) adds no lines.
@@ -945,21 +960,25 @@ mod tests {
     }
 
     #[test]
-    fn a_rule_gets_its_formula_line_from_its_clause() {
+    fn a_fantastic_gets_its_formula_line_from_its_proposition() {
         let mut c = cfg(&json!({}));
-        c["primary"]["agents-md"] = json!({"static_rules": {
-            "items": ["Alpha: a.", "Beta: b.", "Gamma: c."],
-            "formal": {
-                "Alpha": {"formula": "x -> y", "text_hash": "h"},
-                "Beta": {"discharged_by": "union", "text_hash": "h"}
-            }
-        }});
-        let blocks = json!([{"type": "list", "ref": "primary.agents-md.static_rules.items"}]);
+        let f = |order: u64, kind: &str, prop: &str, text: &str| {
+            json!({"order": order, "type": kind, "proposition": prop, "explanation": text,
+                   "notes": "", "text_hash": "0123456789abcdef"})
+        };
+        c["config"]["fantastics"] = json!({
+            "beta": f(102, "static_rule", "union", "Beta: b."),
+            "alpha": f(101, "static_rule", "x -> y", "Alpha: a."),
+            "other": f(201, "static_premise", "x", "Other: o.")
+        });
+        let blocks = json!([{"type": "fantastics", "fantastic_type": "static_rule"}]);
         let out = render_blocks(blocks.as_array().unwrap(), &c).unwrap();
         assert_eq!(
             out,
-            "- Alpha: a.\n  Formula: `x -> y`\n- Beta: b.\n  Formula: none of its own; it holds when all clauses together are consistent (union check).\n- Gamma: c."
+            "- Alpha: a.\n  Formula: `x -> y`\n- Beta: b.\n  Formula: none of its own; it holds when all clauses together are consistent (union check)."
         );
+        let bad = json!([{"type": "fantastics", "fantastic_type": "rule"}]);
+        assert!(render_blocks(bad.as_array().unwrap(), &c).is_err());
         // A list that is not a category gets no formula line.
         let plain = json!([{"type": "list", "items": ["Alpha: a."]}]);
         assert_eq!(
@@ -1074,6 +1093,17 @@ mod tests {
         assert_eq!(
             problems_block(&c).unwrap(),
             "## P\n\nThings break.\n\nSolved by: A; B."
+        );
+        let ids = json!({
+            "config": {"fantastics": {"single-source": {"order": 101, "type": "static_rule",
+                "proposition": "x", "explanation": "Single source: one brain.", "notes": "", "text_hash": "0123456789abcdef"}}},
+            "primary": {"problems": {"items": {
+                "p": {"title": "P", "statement": "Things break.", "solved_by": ["single-source", "primary.agents-md.glossary"]}
+            }}}
+        });
+        assert_eq!(
+            problems_block(&ids).unwrap(),
+            "## P\n\nThings break.\n\nSolved by: Single source; primary.agents-md.glossary."
         );
     }
 
@@ -1278,11 +1308,13 @@ mod tests {
     #[test]
     fn lean_clauses_build_is_the_generated_lean() {
         let c = view(json!({
-            "config": {"atoms": [{"name": "x", "descr_+": "It is on.", "descr_-": "It is off."}]},
+            "config": {
+                "atoms": [{"name": "x", "descr_+": "It is on.", "descr_-": "It is off."}],
+                "fantastics": {"alpha": {"order": 101, "type": "static_rule", "proposition": "x",
+                    "explanation": "Alpha: a.", "notes": "", "text_hash": "0123456789abcdef"}}
+            },
             "structure": [{"path": "agents/lean/Plalast/Clauses.lean", "type": "file", "build": "lean_clauses"}],
-            "primary": {"agents-md": {
-                "static_rules": {"items": ["Alpha: a."], "formal": {"Alpha": {"formula": "x", "text_hash": "0123456789abcdef"}}}
-            }}
+            "primary": {}
         }));
         let got = wanted(Path::new("/r"), &c).unwrap();
         let text = got.iter().find_map(|w| match w {

@@ -2,15 +2,15 @@
 //! premises, good practices, preferences; there are more than four, the name stays), handled
 //! one by one.
 //!
-//! Each category is a [`Fantastic`]: its key, its path in the memory
-//! (`primary.agents-md.<key>`), its kind (`obligatory` or `preferential`, from
-//! `config.obligatory` / `config.preferential`) and its rules, each with a name and a text.
+//! Each category is a [`Fantastic`]: its key, its type in `config.fantastics` (such as
+//! `static_rule`), its kind (`obligatory` or `preferential`, from `config.obligatory` /
+//! `config.preferential`, which list types) and its rules, each with an id, a name and a text.
 //!
 //! [`CHECKS`] is the battery every category goes through: a check takes the brain and one
 //! category and returns its failures. A check added to the table runs on every category, in the
 //! lint (`pla-lint memory`) and in `tests/fantastic.rs`.
 
-use crate::{arr, config, primary, problems, strings};
+use crate::{arr, config, problems, strings};
 use serde_json::Value;
 
 /// The categories of AGENTS.md, in their order, as keys of `primary.agents-md`.
@@ -192,6 +192,8 @@ pub fn entry_errors(cfg: &Value) -> Vec<String> {
 /// One rule of a category: its name (its text up to the first `:` or `. `) and its full text.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Rule<'a> {
+    /// Its semantic id, the key of `config.fantastics` (such as `single-source`).
+    pub id: &'a str,
     pub name: &'a str,
     pub text: &'a str,
 }
@@ -199,9 +201,9 @@ pub struct Rule<'a> {
 /// One category of AGENTS.md with its rules.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Fantastic<'a> {
-    /// Key in `primary.agents-md`, such as `static_rules`.
+    /// Key of the category, such as `static_rules`.
     pub key: &'static str,
-    /// Its path in the memory, such as `primary.agents-md.static_rules`.
+    /// Its type in `config.fantastics`, such as `static_rule`.
     pub path: String,
     /// `obligatory` or `preferential`; None when no param lists it.
     pub kind: Option<&'static str>,
@@ -219,13 +221,14 @@ pub fn rule_name(text: &str) -> &str {
     text[..end].trim_end_matches('.').trim()
 }
 
-/// Path of a category in the memory.
+/// The type of a category as `config.obligatory` and `config.preferential` list it (such as
+/// `static_rule` for `static_rules`); the key itself when it is no category.
 #[must_use]
 pub fn path_of(key: &str) -> String {
-    format!("primary.agents-md.{key}")
+    type_of(key).unwrap_or(key).to_string()
 }
 
-/// The kind of the category at `path`: the first of [`KINDS`] whose param lists it.
+/// The kind of the category of type `path`: the first of [`KINDS`] whose param lists it.
 #[must_use]
 pub fn kind_of(cfg: &Value, path: &str) -> Option<&'static str> {
     KINDS
@@ -237,12 +240,13 @@ pub fn kind_of(cfg: &Value, path: &str) -> Option<&'static str> {
 #[must_use]
 pub fn get<'a>(cfg: &'a Value, key: &'static str) -> Fantastic<'a> {
     let path = path_of(key);
-    let rules = arr(&primary(cfg)["agents-md"][key], "items")
-        .iter()
-        .filter_map(Value::as_str)
-        .map(|text| Rule {
-            name: rule_name(text),
-            text,
+    let rules = entries(cfg)
+        .into_iter()
+        .filter(|e| e.kind == path)
+        .map(|e| Rule {
+            id: e.id,
+            name: rule_name(e.explanation),
+            text: e.explanation,
         })
         .collect();
     Fantastic {
@@ -268,20 +272,17 @@ pub fn rules(cfg: &Value) -> Vec<(&'static str, &str)> {
         .collect()
 }
 
-/// ` (obligatory)` or ` (preferential)` for a doc section whose blocks point at a listed
-/// category (a `ref` equal to its path or under it); empty otherwise. AGENTS.md titles use it.
+/// ` (obligatory)` or ` (preferential)` for a doc section with a `fantastics` block whose
+/// `fantastic_type` is listed in that param; empty otherwise. AGENTS.md titles use it.
 #[must_use]
 pub fn section_mark(cfg: &Value, section: &Value) -> String {
     for kind in KINDS {
         let listed = strings(config(cfg), kind);
         let hit = arr(section, "blocks")
             .iter()
-            .filter_map(|b| b["ref"].as_str())
-            .any(|r| {
-                listed
-                    .iter()
-                    .any(|p| r == p || r.starts_with(&format!("{p}.")))
-            });
+            .filter(|b| b["type"] == "fantastics")
+            .filter_map(|b| b["fantastic_type"].as_str())
+            .any(|t| listed.iter().any(|p| p == t));
         if hit {
             return format!(" ({kind})");
         }
@@ -289,7 +290,8 @@ pub fn section_mark(cfg: &Value, section: &Value) -> String {
     String::new()
 }
 
-/// Paths in `config.obligatory` or `config.preferential` that are not a category.
+/// Entries of `config.obligatory` or `config.preferential` that are not a type of
+/// `config.fantastics`.
 #[must_use]
 pub fn unknown_kinds(cfg: &Value) -> Vec<(&'static str, String)> {
     let known: Vec<String> = CATEGORIES.iter().map(|k| path_of(k)).collect();
@@ -490,50 +492,54 @@ fn one_kind(cfg: &Value, f: &Fantastic) -> Vec<String> {
     }
 }
 
-/// No rule name of the category is used by another rule, here or in another category (problems
-/// point at rules by name).
+/// No rule name of the category is used by another rule, here or in another category (the
+/// display name is the rule's handle in the docs and in the formal checks).
 fn unique_names(cfg: &Value, f: &Fantastic) -> Vec<String> {
     let everyone = rules(cfg);
     f.rules
         .iter()
         .filter(|r| everyone.iter().filter(|(_, n)| *n == r.name).count() > 1)
-        .map(|r| format!("rule name `{}` is used twice in primary.agents-md; problems could not tell them apart", r.name))
+        .map(|r| format!("rule name `{}` is used twice in config.fantastics; the checks could not tell them apart", r.name))
         .collect()
 }
 
-/// Whether the rule `name` is in the `solved_by` of some problem of `primary.problems`.
-fn solves(cfg: &Value, name: &str) -> bool {
+/// Whether the fantastic `id` is in the `solved_by` of some problem of `primary.problems`.
+fn solves(cfg: &Value, id: &str) -> bool {
     problems(cfg)
         .into_iter()
-        .any(|(_, p)| arr(p, "solved_by").iter().any(|v| v.as_str() == Some(name)))
+        .any(|(_, p)| arr(p, "solved_by").iter().any(|v| v.as_str() == Some(id)))
 }
 
 /// Every rule of the category solves a problem of `primary.problems` (Lean memory).
 fn solves_a_problem(cfg: &Value, f: &Fantastic) -> Vec<String> {
     f.rules
         .iter()
-        .filter(|r| !solves(cfg, r.name))
+        .filter(|r| !solves(cfg, r.id))
         .map(|r| {
             format!(
                 "`{}` solves no problem in primary.problems (Lean memory)",
-                r.name
+                r.id
             )
         })
         .collect()
 }
 
-/// The category is shown in AGENTS.md: a section of `primary.docs.content.agents_md` points at
-/// its rules.
+/// The category is shown in AGENTS.md: a section of `primary.docs.content.agents_md` has a
+/// `fantastics` block of its type.
 fn rendered(cfg: &Value, f: &Fantastic) -> Vec<String> {
-    let items = format!("{}.items", f.path);
     let shown = arr(&crate::content(cfg)["agents_md"], "sections")
         .iter()
         .flat_map(|s| arr(s, "blocks"))
-        .any(|b| b["ref"].as_str() == Some(items.as_str()));
+        .any(|b| {
+            b["type"] == "fantastics" && b["fantastic_type"].as_str() == Some(f.path.as_str())
+        });
     if shown {
         vec![]
     } else {
-        vec![format!("no section of AGENTS.md shows `{items}`")]
+        vec![format!(
+            "no section of AGENTS.md has a fantastics block of type `{}`",
+            f.path
+        )]
     }
 }
 
@@ -641,7 +647,7 @@ pub fn stars<'a>(cfg: &'a Value, lean: &Lean) -> Vec<Stars<'a>> {
             if named > 1 {
                 why.push(format!("rule name `{}` is used twice", r.name));
             }
-            if !solves(cfg, r.name) {
+            if !solves(cfg, r.id) {
                 why.push("it solves no problem in primary.problems".to_string());
             }
             let d = why.is_empty();
@@ -725,6 +731,112 @@ pub fn stars<'a>(cfg: &'a Value, lean: &Lean) -> Vec<Stars<'a>> {
     out
 }
 
+/// Test support: turns a fixture written in the old shape (`primary.agents-md.<category>` with
+/// `items` and `formal`, `config.obligatory`/`config.preferential` as category paths, list
+/// blocks with `ref` to the items, `solved_by` by rule name) into `config.fantastics` and the
+/// rest of the new shape, keeping the old keys (the code no longer reads them). Ids are
+/// `<type>-<name>` in kebab-case, orders follow the items. Call it again after mutating a fixture.
+#[cfg(test)]
+pub mod testing {
+    use super::{arr, rule_name, TYPES};
+    use serde_json::{json, Map, Value};
+
+    fn slug(name: &str) -> String {
+        let mut out = String::new();
+        for c in name.to_lowercase().chars() {
+            if c.is_ascii_alphanumeric() {
+                out.push(c);
+            } else if !out.ends_with('-') {
+                out.push('-');
+            }
+        }
+        out.trim_matches('-').to_string()
+    }
+
+    pub fn sync(cfg: &mut Value) {
+        let mut fan = Map::new();
+        let mut ids: Vec<(String, String)> = Vec::new();
+        for (i, (kind, cat)) in TYPES.iter().enumerate() {
+            let c = cfg["primary"]["agents-md"][*cat].clone();
+            for (j, text) in arr(&c, "items")
+                .iter()
+                .filter_map(Value::as_str)
+                .enumerate()
+            {
+                let name = rule_name(text);
+                let id = format!("{}-{}", kind.replace('_', "-"), slug(name));
+                let f = &c["formal"][name];
+                let prop = match (f["formula"].as_str(), f["discharged_by"].as_str()) {
+                    (Some(x), None) => x.to_string(),
+                    (None, Some(d)) => d.to_string(),
+                    _ => String::new(),
+                };
+                fan.insert(
+                    id.clone(),
+                    json!({"order": 100 * (i as u64 + 1) + j as u64 + 1, "type": kind,
+                           "proposition": prop, "explanation": text, "notes": "",
+                           "text_hash": f["text_hash"].as_str().unwrap_or("")}),
+                );
+                ids.push((name.to_string(), id));
+            }
+        }
+        cfg["config"]["fantastics"] = Value::Object(fan);
+        for k in ["obligatory", "preferential"] {
+            if let Some(list) = cfg["config"][k].as_array_mut() {
+                for v in list.iter_mut() {
+                    if let Some(t) = v
+                        .as_str()
+                        .and_then(|p| p.strip_prefix("primary.agents-md."))
+                        .and_then(super::type_of)
+                    {
+                        *v = json!(t);
+                    }
+                }
+            }
+        }
+        if let Some(items) = cfg["primary"]["problems"]["items"].as_object_mut() {
+            for p in items.values_mut() {
+                if let Some(list) = p["solved_by"].as_array_mut() {
+                    for v in list.iter_mut() {
+                        if let Some((_, id)) =
+                            ids.iter().find(|(n, _)| Some(n.as_str()) == v.as_str())
+                        {
+                            *v = json!(id);
+                        }
+                    }
+                }
+            }
+        }
+        if let Some(sections) =
+            cfg["primary"]["docs"]["content"]["agents_md"]["sections"].as_array_mut()
+        {
+            for s in sections {
+                if let Some(blocks) = s["blocks"].as_array_mut() {
+                    for b in blocks {
+                        let t = b["ref"]
+                            .as_str()
+                            .and_then(|r| r.strip_prefix("primary.agents-md."))
+                            .and_then(|r| r.strip_suffix(".items"))
+                            .and_then(super::type_of);
+                        if let (Some(t), Some("list")) = (t, b["type"].as_str()) {
+                            *b = json!({"type": "fantastics", "fantastic_type": t});
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// The id `sync` gives the rule `name` of category `cat`.
+    pub fn id(cat: &str, name: &str) -> String {
+        format!(
+            "{}-{}",
+            super::type_of(cat).unwrap_or(cat).replace('_', "-"),
+            slug(name)
+        )
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -802,7 +914,7 @@ mod tests {
     use serde_json::json;
 
     fn brain() -> Value {
-        json!({
+        let mut c = json!({
             "config": {
                 "obligatory": ["primary.agents-md.static_rules"],
                 "preferential": ["primary.agents-md.preferences", "primary.agents-md.preferences"]
@@ -817,14 +929,16 @@ mod tests {
                     {"blocks": [{"type": "list", "ref": "primary.agents-md.static_rules.items"}]}
                 ]}}}
             }
-        })
+        });
+        testing::sync(&mut c);
+        c
     }
 
     #[test]
     fn categories_carry_their_path_kind_and_named_rules() {
         let c = brain();
         let f = get(&c, "static_rules");
-        assert_eq!(f.path, "primary.agents-md.static_rules");
+        assert_eq!(f.path, "static_rule");
         assert_eq!(f.kind, Some("obligatory"));
         assert_eq!(
             f.rules.iter().map(|r| r.name).collect::<Vec<_>>(),
@@ -837,19 +951,12 @@ mod tests {
     #[test]
     fn section_marks_follow_the_kind_of_the_category() {
         let c = brain();
-        let s = |r: &str| json!({"blocks": [{"type": "list", "ref": r}]});
-        assert_eq!(
-            section_mark(&c, &s("primary.agents-md.static_rules.items")),
-            " (obligatory)"
-        );
-        assert_eq!(
-            section_mark(&c, &s("primary.agents-md.preferences.items")),
-            " (preferential)"
-        );
-        assert_eq!(
-            section_mark(&c, &s("primary.agents-md.static_rulesets")),
-            ""
-        );
+        let s = |t: &str| json!({"blocks": [{"type": "fantastics", "fantastic_type": t}]});
+        assert_eq!(section_mark(&c, &s("static_rule")), " (obligatory)");
+        assert_eq!(section_mark(&c, &s("preference")), " (preferential)");
+        assert_eq!(section_mark(&c, &s("static_rules")), "");
+        let list = json!({"blocks": [{"type": "list", "ref": "static_rule"}]});
+        assert_eq!(section_mark(&c, &list), "");
     }
 
     #[test]
@@ -867,19 +974,19 @@ mod tests {
         );
         assert!(has("static_rules", "unique-names", "`Alpha`"), "{found:?}");
         assert!(
-            has("static_rules", "solves-a-problem", "`Beta`"),
+            has("static_rules", "solves-a-problem", "`static-rule-beta`"),
             "{found:?}"
         );
         assert!(
-            has("preferences", "rendered", "preferences.items"),
+            has("preferences", "rendered", "type `preference`"),
             "{found:?}"
         );
         assert!(!has("static_rules", "rendered", ""), "{found:?}");
     }
 
     #[test]
-    fn unknown_kinds_are_paths_that_are_no_category() {
-        let c = json!({"config": {"obligatory": ["primary.agents-md.static_rules", "primary.nowhere"]}});
+    fn unknown_kinds_are_entries_that_are_no_type() {
+        let c = json!({"config": {"obligatory": ["static_rule", "primary.nowhere"]}});
         assert_eq!(
             unknown_kinds(&c),
             vec![("obligatory", "primary.nowhere".to_string())]
@@ -921,9 +1028,9 @@ mod tests {
                 json!({"items": items, "formal": formal}),
             );
             paths.push(path_of(key));
-            blocks.push(json!({"type": "list", "ref": format!("{}.items", path_of(key))}));
+            blocks.push(json!({"type": "fantastics", "fantastic_type": path_of(key)}));
         }
-        json!({
+        let mut c = json!({
             "config": {"obligatory": paths, "atoms": [
                 {"name": "x", "descr_+": "It is on.", "descr_-": "It is off."},
                 {"name": "y", "descr_+": "It is up.", "descr_-": "It is down."}
@@ -933,7 +1040,9 @@ mod tests {
                 "problems": {"items": {"p": {"solved_by": solved}}},
                 "docs": {"content": {"agents_md": {"sections": [{"blocks": blocks}]}}}
             }
-        })
+        });
+        testing::sync(&mut c);
+        c
     }
 
     fn has_clause(cfg: &Value, rule: &str) -> bool {
@@ -1135,7 +1244,7 @@ mod tests {
     }
 
     fn with_texts(a: &str) -> Value {
-        json!({
+        let mut c = json!({
             "config": {"obligatory": ["primary.agents-md.static_rules"], "keep": 1, "paths": {"lean": "agents/lean"}},
             "structure": [
                 {"path": "agents/", "type": "dir"},
@@ -1147,7 +1256,9 @@ mod tests {
                 "agents-md": {"static_rules": {"items": [a, "Beta: b."]}},
                 "docs": {"content": {"agents_md": {"sections": [{"title": "Reglas - estáticas", "blocks": []}]}}}
             }
-        })
+        });
+        testing::sync(&mut c);
+        c
     }
 
     #[test]

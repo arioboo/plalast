@@ -66,6 +66,7 @@ Switching a section from `on_demand` to `disabled` leaves its old file behind: `
 | `procedures` | one `## <title>` per procedure of `primary.procedures.items`, followed by its paragraphs |
 | `problems` | one `## <title>` per problem of `primary.problems.items`: its statement and a `Solved by:` line with the names of its rules |
 | `always_read` | the intro of its `ref` and one `- path` line per generated doc whose interruptor is `enabled`; nothing when there are none |
+| `fantastics` | every fantastic of `fantastic_type` (a type of `config.fantastics`), in `order`, as a `- explanation` line with its generated `Formula:` line under it |
 
 Each section is rendered as `## <title>` followed by its blocks. Blocks are separated by one blank line, except `agent_note`, which goes right under the first line; every file ends with one newline.
 

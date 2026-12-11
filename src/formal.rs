@@ -3,8 +3,8 @@
 //! cannot hold together), pure and without side effects. Syntax: atoms `[a-z][a-z0-9_]*`, `true`, `false`, `!`, `&`, `|`, `->`,
 //! `<->` and parentheses; precedence `!` > `&` > `|` > `->` > `<->`, with `->` right associative.
 //!
-//! The memory holds them as clauses: `config.atoms` declares the atoms and each
-//! category may hold a `formal` map (rule name to `{formula, text_hash}`). [`load_atoms`] and
+//! The memory holds them as the propositions of `config.fantastics` (each with its `text_hash`),
+//! over the atoms `config.atoms` declares. [`load_atoms`] and
 //! [`load_clauses`] read and check them, collecting every error; [`text_hash`] hashes a rule text.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -608,10 +608,10 @@ fn read_atom(cfg: &Value, i: usize, a: &Value, out: &mut Atoms, errs: &mut Vec<S
     }
 }
 
-/// Reads the `formal` map of every category of AGENTS.md (`primary.agents-md.<key>.formal`):
-/// rule name to `{formula, text_hash}`. Output order: category order, then the rule's position
-/// in `items`. Every error is collected, none panics. The stored hash is not compared with the
-/// rule text here.
+/// Reads the proposition of every fantastic of `config.fantastics` as a clause of its category
+/// (the one `union` discharges is no clause, see [`discharged`]). Output order: category order,
+/// then `order`. Every error is collected, none panics. The stored hash is not compared with the
+/// explanation here.
 ///
 /// # Errors
 /// Atom errors (see [`load_atoms`]) and every malformed clause.
@@ -631,81 +631,25 @@ pub fn read_clauses(cfg: &Value) -> (Vec<Clause>, Vec<String>) {
     let (atoms, mut errs) = read_atoms(cfg);
     let mut out = Vec::new();
     for key in crate::fantastic::CATEGORIES {
-        let Some(formal) = cfg["primary"]["agents-md"][key].get("formal") else {
-            continue;
-        };
-        let base = format!("{}.formal", crate::fantastic::path_of(key));
-        let Some(map) = formal.as_object() else {
-            errs.push(format!("{base}: must be an object of rule name to clause"));
-            continue;
-        };
-        let names: Vec<&str> = crate::fantastic::get(cfg, key)
-            .rules
-            .iter()
-            .map(|r| r.name)
-            .collect();
-        let mut found = Vec::new();
-        for (rule, v) in map {
-            let at = format!("{base}.`{rule}`");
-            if !names.contains(&rule.as_str()) {
-                let other = crate::fantastic::CATEGORIES.into_iter().find(|c| {
-                    crate::fantastic::get(cfg, c)
-                        .rules
-                        .iter()
-                        .any(|r| r.name == rule)
-                });
-                errs.push(match other {
-                    Some(c) => format!(
-                        "{at}: orphan clause: `{rule}` is not a rule of {key}, it is a rule of {c}"
-                    ),
-                    None => format!("{at}: orphan clause: `{rule}` is not a rule of {key}"),
-                });
-                continue;
-            }
-            if v.get("discharged_by").is_some() {
-                read_mark(v, &at, &mut errs);
-                continue;
-            }
-            if let Some(c) = read_clause(key, rule, v, &at, &atoms, &mut errs) {
-                found.push(c);
+        let kind = crate::fantastic::path_of(key);
+        for e in crate::fantastic::entries(cfg).into_iter().filter(|e| {
+            e.kind == kind
+                && e.proposition != crate::fantastic::UNION
+                && !e.proposition.trim().is_empty()
+        }) {
+            let rule = crate::fantastic::rule_name(e.explanation);
+            let at = format!("config.fantastics.{} (`{rule}`)", e.id);
+            let v = serde_json::json!({"formula": e.proposition, "text_hash": e.text_hash});
+            if let Some(c) = read_clause(key, rule, &v, &at, &atoms, &mut errs) {
+                out.push(c);
             }
         }
-        found.sort_by_key(|c| names.iter().position(|n| *n == c.rule));
-        out.extend(found);
     }
     (out, errs)
 }
 
-/// Checks a `{discharged_by: "union", text_hash}` mark; the errors go to `errs`. Returns whether
-/// the mark is valid (a valid mark is not a clause: it never enters the union or the space).
-fn read_mark(v: &Value, at: &str, errs: &mut Vec<String>) -> bool {
-    let mut ok = true;
-    if !v.is_object() {
-        errs.push(format!("{at}: must be an object"));
-        return false;
-    }
-    if v.get("discharged_by").and_then(Value::as_str) != Some("union") {
-        errs.push(format!("{at}: `discharged_by` must be \"union\""));
-        ok = false;
-    }
-    if v.get("formula").is_some() {
-        errs.push(format!(
-            "{at}: a clause has either `formula` or `discharged_by`, not both"
-        ));
-        ok = false;
-    }
-    let hash = v.get("text_hash").and_then(Value::as_str).unwrap_or("");
-    if hash.len() != 16 || !hash.chars().all(|c| matches!(c, '0'..='9' | 'a'..='f')) {
-        errs.push(format!(
-            "{at}: `text_hash` must be exactly 16 lowercase hex digits"
-        ));
-        ok = false;
-    }
-    ok
-}
-
 /// A rule whose content is the consistency of all the clauses together: it has no formula, the
-/// union check certifies it (`{discharged_by: "union", text_hash}` in the `formal` map).
+/// union check certifies it (its proposition is `union` in `config.fantastics`).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Discharged {
     pub category: &'static str,
@@ -713,26 +657,21 @@ pub struct Discharged {
     pub text_hash: String,
 }
 
-/// The valid `discharged_by: "union"` marks, in category order and then the order of the rules.
+/// The fantastics whose proposition is `union`, in category order and then their `order`.
 #[must_use]
 pub fn discharged(cfg: &Value) -> Vec<Discharged> {
     let mut out = Vec::new();
     for key in crate::fantastic::CATEGORIES {
-        let Some(map) = cfg["primary"]["agents-md"][key]
-            .get("formal")
-            .and_then(Value::as_object)
-        else {
-            continue;
-        };
-        for r in crate::fantastic::get(cfg, key).rules {
-            let Some(v) = map.get(r.name) else { continue };
-            if v.get("discharged_by").is_some() && read_mark(v, "", &mut Vec::new()) {
-                out.push(Discharged {
-                    category: key,
-                    rule: r.name.to_string(),
-                    text_hash: v["text_hash"].as_str().unwrap_or("").to_string(),
-                });
-            }
+        let kind = crate::fantastic::path_of(key);
+        for e in crate::fantastic::entries(cfg)
+            .into_iter()
+            .filter(|e| e.kind == kind && e.proposition == crate::fantastic::UNION)
+        {
+            out.push(Discharged {
+                category: key,
+                rule: crate::fantastic::rule_name(e.explanation).to_string(),
+                text_hash: e.text_hash.to_string(),
+            });
         }
     }
     out
@@ -813,14 +752,27 @@ pub fn atom_errors(cfg: &Value) -> Vec<String> {
     read_atoms(cfg).1
 }
 
-/// The errors of reading the clauses of category `key` (they start with its `.formal` path).
+/// The errors of reading the clauses of category `key` (they start with the path
+/// `config.fantastics.<id>` of one of its fantastics).
 #[must_use]
 pub fn wellformed(cfg: &Value, key: &str) -> Vec<String> {
-    let base = format!("{}.formal", crate::fantastic::path_of(key));
+    let Some(key) = crate::fantastic::CATEGORIES.into_iter().find(|c| *c == key) else {
+        return Vec::new();
+    };
+    let bases: Vec<String> = crate::fantastic::get(cfg, key)
+        .rules
+        .iter()
+        .map(|r| format!("config.fantastics.{}", r.id))
+        .collect();
     read_clauses(cfg)
         .1
         .into_iter()
-        .filter(|e| e.starts_with(&base))
+        .filter(|e| {
+            bases.iter().any(|b| {
+                e.strip_prefix(b.as_str())
+                    .is_some_and(|rest| rest.starts_with([':', '.', ' ']))
+            })
+        })
         .collect()
 }
 
@@ -1257,9 +1209,13 @@ pub fn stale(cfg: &Value, key: &str) -> Vec<String> {
     let mut out = Vec::new();
     for (category, rule, hash) in stored.filter(|(c, _, _)| *c == key) {
         if let Some(now) = current_hash(cfg, category, rule).filter(|now| now != hash) {
+            let id = crate::fantastic::get(cfg, category)
+                .rules
+                .into_iter()
+                .find(|r| r.name == rule.as_str())
+                .map_or("", |r| r.id);
             out.push(format!(
-                "{}.formal.`{rule}` [clause-stale]: the rule text changed since the clause was written (text_hash {hash}, now {now}); review the clause, then store the new hash",
-                crate::fantastic::path_of(category),
+                "config.fantastics.{id}: `{rule}` [clause-stale]: the explanation changed since the proposition was written (text_hash {hash}, now {now}); review the proposition, then store the new hash",
             ));
         }
     }
@@ -2152,7 +2108,7 @@ mod tests {
     }
 
     fn brain(atoms: Value, formal: Value) -> Value {
-        json!({
+        let mut cfg = json!({
             "config": {"master_arch": true, "name": "x", "atoms": atoms},
             "primary": {"agents-md": {
                 "static_rules": {
@@ -2164,7 +2120,9 @@ mod tests {
                 "good_practices": {"items": ["Delta: fourth."]},
                 "preferences": {"items": ["Pref: a preference."]}
             }}
-        })
+        });
+        crate::fantastic::testing::sync(&mut cfg);
+        cfg
     }
 
     const H: &str = "0123456789abcdef";
@@ -2256,6 +2214,7 @@ mod tests {
             json!({"Beta": entry("a -> b"), "Alpha": entry("a")}),
         );
         cfg["primary"]["agents-md"]["static_premises"]["formal"] = json!({"Alpha": entry("!b")});
+        crate::fantastic::testing::sync(&mut cfg);
         let cl = load_clauses(&cfg).unwrap();
         let got: Vec<(&str, &str)> = cl.iter().map(|c| (c.category, c.rule.as_str())).collect();
         assert_eq!(
@@ -2279,14 +2238,6 @@ mod tests {
             "{e}"
         );
         assert!(e.contains("Alpha"), "{e}");
-    }
-
-    #[test]
-    fn load_clauses_rejects_unknown_rule_name() {
-        let cfg = brain(json!([atom("a")]), json!({"Pref": entry("a")}));
-        let e = err_text(load_clauses(&cfg));
-        assert!(e.contains("`Pref` is not a rule of static_rules"), "{e}");
-        assert!(e.contains("preferences"), "{e}");
     }
 
     #[test]
@@ -2319,12 +2270,12 @@ mod tests {
     fn load_clauses_collects_every_error() {
         let cfg = brain(
             json!([atom("a"), atom("a")]),
-            json!({"Alpha": entry("a & zed"), "Beta": entry("a ->"), "Nope": entry("a")}),
+            json!({"Alpha": entry("a & zed"), "Beta": entry("a ->")}),
         );
         let errs = load_clauses(&cfg).unwrap_err();
         let e = errs.join("\n");
         assert!(errs.len() >= 3, "{e}");
-        for k in ["`a`", "Beta", "Nope"] {
+        for k in ["`a`", "Alpha", "Beta"] {
             assert!(e.contains(k), "{k}: {e}");
         }
     }
@@ -2353,6 +2304,7 @@ mod tests {
     fn same_name_in_two_categories_is_two_clauses() {
         let mut cfg = brain(json!([atom("a")]), json!({"Alpha": entry("a")}));
         cfg["primary"]["agents-md"]["static_premises"]["formal"] = json!({"Alpha": entry("!a")});
+        crate::fantastic::testing::sync(&mut cfg);
         let cl = load_clauses(&cfg).unwrap();
         assert_eq!(cl.len(), 2);
         assert_ne!(cl[0].formula, cl[1].formula);
@@ -2381,7 +2333,9 @@ mod tests {
                 .map(|(r, f)| ((*r).to_string(), entry(f)))
                 .collect();
             cfg["primary"]["agents-md"][*cat]["formal"] = Value::Object(map);
+            crate::fantastic::testing::sync(&mut cfg);
         }
+        crate::fantastic::testing::sync(&mut cfg);
         cfg
     }
 
@@ -2542,6 +2496,7 @@ mod tests {
         let mut cfg = brain(json!(list), json!({"Alpha": entry("p00 | p01")}));
         cfg["primary"]["agents-md"]["static_premises"]["formal"] =
             json!({"Alpha": entry("p02 | !p03")});
+        crate::fantastic::testing::sync(&mut cfg);
         for a in &names {
             cfg["config"][a] = json!(true);
         }
@@ -2576,15 +2531,6 @@ mod tests {
             out[0].contains("cycle_behavior=true") && out[0].contains("master_arch=false"),
             "{w:?}"
         );
-    }
-
-    #[test]
-    fn orphan_message_text() {
-        let mut cfg = brain(json!([atom("a")]), json!({}));
-        cfg["primary"]["agents-md"]["static_premises"]["formal"] = json!({"Beta": entry("a")});
-        let e = load_clauses(&cfg).unwrap_err().join("\n");
-        assert!(e.contains("orphan clause"), "{e}");
-        assert!(e.contains("it is a rule of static_rules"), "{e}");
     }
 
     #[test]
@@ -2633,6 +2579,7 @@ mod tests {
         );
         cfg["primary"]["agents-md"]["static_rules"]["formal"]["Alpha"]["text_hash"] =
             json!(text_hash("Alpha: first rule. More."));
+        crate::fantastic::testing::sync(&mut cfg);
         let w = stale(&cfg, "static_rules");
         assert_eq!(w.len(), 1, "{w:?}");
         assert!(w[0].contains("`Beta`"), "{w:?}");
@@ -2649,13 +2596,14 @@ mod tests {
             )],
         );
         cfg["primary"]["agents-md"]["preferences"]["formal"] = json!({"Alpha": entry("a")});
+        crate::fantastic::testing::sync(&mut cfg);
         let mut got: Vec<String> = crate::fantastic::CATEGORIES
             .iter()
             .flat_map(|k| wellformed(&cfg, k))
             .chain(atom_errors(&cfg))
             .collect();
         let mut want = read_clauses(&cfg).1;
-        assert!(want.len() >= 5, "{want:?}");
+        assert!(want.len() >= 4, "{want:?}");
         got.sort();
         want.sort();
         assert_eq!(got, want);
@@ -2851,6 +2799,7 @@ mod tests {
     fn a_guillemet_in_a_rule_name_is_an_error() {
         let mut cfg = world(&["x"], &[("static_rules", &[("Al«pha", "x")])]);
         cfg["primary"]["agents-md"]["static_rules"]["items"] = json!(["Al«pha: first."]);
+        crate::fantastic::testing::sync(&mut cfg);
         let e = load_clauses(&cfg).unwrap_err().join("\n");
         assert!(e.contains("cannot be written in the generated Lean"), "{e}");
         assert!(!lean(&cfg).contains("Al«pha"));
@@ -2872,6 +2821,7 @@ mod tests {
         );
         cfg["primary"]["agents-md"]["static_rules"]["formal"]["Alpha"]["text_hash"] =
             json!(text_hash("Alpha: first rule. More."));
+        crate::fantastic::testing::sync(&mut cfg);
         let (_, clauses) = loaded(&cfg);
         let alpha = clauses.iter().find(|c| c.rule == "Alpha").unwrap();
         assert!(!is_stale(&cfg, alpha));
@@ -2886,6 +2836,7 @@ mod tests {
             ],
         );
         cfg["primary"]["agents-md"]["static_rules"]["formal"]["Beta"] = extra;
+        crate::fantastic::testing::sync(&mut cfg);
         cfg
     }
 
@@ -2915,26 +2866,6 @@ mod tests {
         assert!(w.contains("`Beta` [clause-stale]"), "{w}");
     }
 
-    #[test]
-    fn a_bad_union_mark_is_an_error() {
-        let mut both = mark();
-        both["formula"] = json!("x");
-        let e = read_clauses(&marked(both)).1.join("\n");
-        assert!(
-            e.contains("either `formula` or `discharged_by`, not both"),
-            "{e}"
-        );
-        let other = json!({"discharged_by": "other", "text_hash": H});
-        let cfg = marked(other);
-        let e = read_clauses(&cfg).1.join("\n");
-        assert!(e.contains("`discharged_by` must be \"union\""), "{e}");
-        assert!(discharged(&cfg).is_empty());
-        let mut cfg = marked(mark());
-        cfg["primary"]["agents-md"]["static_rules"]["formal"]["Nope"] = mark();
-        let e = read_clauses(&cfg).1.join("\n");
-        assert!(e.contains("orphan clause"), "{e}");
-    }
-
     fn toy(atoms: &[&str], params: &[(&str, &str)], rules: &[(&str, &str, &str)]) -> Value {
         let mut list: Vec<Value> = atoms.iter().map(|n| atom(n)).collect();
         for (n, p) in params {
@@ -2952,6 +2883,7 @@ mod tests {
             md["items"].as_array_mut().unwrap().push(json!(text));
             md["formal"][*name] = json!({"formula": f, "text_hash": text_hash(&text)});
         }
+        crate::fantastic::testing::sync(&mut cfg);
         cfg
     }
 

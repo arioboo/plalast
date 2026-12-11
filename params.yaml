@@ -21,12 +21,12 @@ config.hooks.claude:
         - type: command
           command: '"$CLAUDE_PROJECT_DIR"/agents/hooks/session-recall.sh'
 config.obligatory:
-  - primary.agents-md.static_rules
-  - primary.agents-md.static_premises
-  - primary.agents-md.dynamic_premises
+  - static_rule
+  - static_premise
+  - dynamic_premise
 config.preferential:
-  - primary.agents-md.good_practices
-  - primary.agents-md.preferences
+  - good_practice
+  - preference
 #---INTERRUPTORS---
 primary.docs.content.agents_md.sections.reglas-estaticas: enabled
 primary.docs.content.agents_md.sections.premisas-estaticas: enabled
