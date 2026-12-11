@@ -2786,6 +2786,20 @@
         "commit": "66256b1",
         "change": "merge(main)",
         "descr": "Fast-forward of main to develop over SSH, after the account key replaced the deploy key."
+      },
+      {
+        "date": "2026-12-11",
+        "branch": "develop",
+        "commit": "b94c60e",
+        "change": "docs(changes)",
+        "descr": "Recorded the fast-forward of main."
+      },
+      {
+        "date": "2026-12-11",
+        "branch": "feat/prd-per-task",
+        "commit": "b94c60e",
+        "change": "branch(prd-per-task)",
+        "descr": "Created from develop, in a worktree of agents/workspace, to generate a PRD per task."
       }
     ],
     "index": {
