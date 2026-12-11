@@ -1815,6 +1815,12 @@
         "status": "done",
         "commit": "366525f",
         "prd": "agents/superpowers/prds/PRD_features-as-tasks.md"
+      },
+      "feature_7": {
+        "descr": "Memory cleanup: stale texts, the vault link, portable hooks, pla-audit ok lines",
+        "status": "done",
+        "commit": "7fd62fa",
+        "prd": "agents/superpowers/prds/PRD_memory-cleanup.md"
       }
     },
     "log": [
@@ -2953,6 +2959,13 @@
         "commit": "e6b6056",
         "change": "docs(memory)",
         "descr": "Stale texts fixed; the vault path is ../../agent_zettelkasten and pla-build builds its local link."
+      },
+      {
+        "date": "2026-12-11",
+        "branch": "feat/memory-cleanup",
+        "commit": "7fd62fa",
+        "change": "fix(hooks)",
+        "descr": "Portable shebang in the three hooks, which never ran on NixOS; the binary found from a worktree; pla-audit says ok; core.hooksPath set."
       }
     ],
     "index": {

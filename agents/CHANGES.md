@@ -5,6 +5,7 @@ What happened in each commit, merge and branch of this repo, newest first, as `t
 
 | Date | Branch | Commit | Change |
 |---|---|---|---|
+| 2026-12-11 | feat/memory-cleanup | `7fd62fa` | fix(hooks): Portable shebang in the three hooks, which never ran on NixOS; the binary found from a worktree; pla-audit says ok; core.hooksPath set. |
 | 2026-12-11 | feat/memory-cleanup | `e6b6056` | docs(memory): Stale texts fixed; the vault path is ../../agent_zettelkasten and pla-build builds its local link. |
 | 2026-12-11 | feat/memory-cleanup | `ef63c44` | branch(memory-cleanup): Created from develop to clean stale text and solvable warnings. |
 | 2026-12-11 | develop | `ef63c44` | merge(develop): Fast-forward merge of feat/features-as-tasks through pull request 2. |

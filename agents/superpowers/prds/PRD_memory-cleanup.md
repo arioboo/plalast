@@ -96,15 +96,15 @@ These rules bind the work; each line under a rule is the rule in logic (`!` not,
 
 ### Task 1: stale text and the zettelkasten link
 
-- [ ] Fix the `config.obligatory` example of the user guide, `config.paths.modules.agent_zettelkasten`, the `modules/agent_zettelkasten` local link and `primary.modules`; sweep the memory and the hand-written docs for names that no longer exist; close the log entry of the vault path.
+- [x] Fix the `config.obligatory` example of the user guide, `config.paths.modules.agent_zettelkasten`, the `modules/agent_zettelkasten` local link and `primary.modules`; sweep the memory and the hand-written docs for names that no longer exist; close the log entry of the vault path.
 
 ### Task 2: solvable warnings
 
-- [ ] Test first: `pla-audit` prints `ok` or `skipped` for secrets and deps; implement; set `core.hooksPath`; close the two log entries.
+- [x] Test first: `pla-audit` prints `ok` or `skipped` for secrets and deps; implement; set `core.hooksPath`; close the two log entries.
 
 ### Task 3: order
 
-- [ ] Review `config.structure`, `primary.structure`, `primary.schema` and the empty folders against the fantastics; move or delete what is out of place; list each change for the pull request.
+- [x] Review `config.structure`, `primary.structure`, `primary.schema` and the empty folders against the fantastics; move or delete what is out of place; list each change for the pull request.
 
 ## Acceptance criteria
 

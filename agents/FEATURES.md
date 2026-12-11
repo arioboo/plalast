@@ -11,3 +11,4 @@ The tasks of the project, with their status, final commit and PRD. Source: `prim
 | feature_4 | The proven fantastics in config.fantastics and their atoms in config.atoms | done | 2882eaf |  |
 | feature_5 | A generated PRD per task, required on every feat branch | done | 1a36a00 | agents/superpowers/prds/PRD_prd-per-task.md |
 | feature_6 | The features of the memory record the tasks: final commit, status and PRD | done | 366525f | agents/superpowers/prds/PRD_features-as-tasks.md |
+| feature_7 | Memory cleanup: stale texts, the vault link, portable hooks, pla-audit ok lines | done | 7fd62fa | agents/superpowers/prds/PRD_memory-cleanup.md |
