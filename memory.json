@@ -1976,15 +1976,15 @@
         "date": "2026-12-11",
         "level": "warning",
         "where": "agents/workspace/worktrees/",
-        "descr": "A worktree does not inherit `git config core.hooksPath agents/hooks` unless it is set in the shared config, so pla-audit repo warns there and the pre-commit check does not run in it.",
-        "status": "open"
+        "descr": "A worktree does not inherit `git config core.hooksPath agents/hooks` unless it is set in the shared config, so pla-audit repo warns there and the pre-commit check does not run in it. Closed: core.hooksPath is set in the shared configuration of the clone, so every worktree runs the pre-commit check.",
+        "status": "closed"
       },
       {
         "date": "2026-12-11",
         "level": "issue",
         "where": "src/bin/audit.rs",
-        "descr": "pla-audit secrets and deps print nothing when they pass, so a reader cannot tell a pass from a level that did not run; each level should print ok or skipped.",
-        "status": "open"
+        "descr": "pla-audit secrets and deps print nothing when they pass, so a reader cannot tell a pass from a level that did not run; each level should print ok or skipped. Closed: every area that ran prints `ok` when it found nothing; a skipped one has its warning.",
+        "status": "closed"
       }
     ],
     "changes": [
@@ -2946,6 +2946,13 @@
         "commit": "ef63c44",
         "change": "branch(memory-cleanup)",
         "descr": "Created from develop to clean stale text and solvable warnings."
+      },
+      {
+        "date": "2026-12-11",
+        "branch": "feat/memory-cleanup",
+        "commit": "e6b6056",
+        "change": "docs(memory)",
+        "descr": "Stale texts fixed; the vault path is ../../agent_zettelkasten and pla-build builds its local link."
       }
     ],
     "index": {
