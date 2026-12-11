@@ -339,16 +339,6 @@ fn mode_files(cfg: &Value) -> Res<Vec<(String, String)>> {
     Ok(out)
 }
 
-/// The generated line under a fantastic in AGENTS.md: its proposition, never copied into the
-/// text; `union` says it has no formula of its own.
-fn formula_line(proposition: &str) -> String {
-    if proposition == plalast::fantastic::UNION {
-        "\n  Formula: none of its own; it holds when all clauses together are consistent (union check).".to_string()
-    } else {
-        format!("\n  Formula: `{proposition}`")
-    }
-}
-
 /// A `fantastics` block: every fantastic of `fantastic_type`, in `order`, as a list item with its
 /// explanation and its Formula line.
 fn fantastics_block(cfg: &Value, b: &Value) -> Res<String> {
@@ -359,7 +349,13 @@ fn fantastics_block(cfg: &Value, b: &Value) -> Res<String> {
     Ok(plalast::fantastic::entries(cfg)
         .into_iter()
         .filter(|e| e.kind == kind)
-        .map(|e| format!("- {}{}", e.explanation, formula_line(e.proposition)))
+        .map(|e| {
+            format!(
+                "- {}{}",
+                e.explanation,
+                plalast::fantastic::formula_line(e.proposition)
+            )
+        })
         .collect::<Vec<_>>()
         .join("\n"))
 }

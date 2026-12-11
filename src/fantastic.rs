@@ -48,6 +48,17 @@ const ENTRY_FIELDS: [&str; 6] = [
 /// The proposition of a fantastic that the union check discharges (it has no formula of its own).
 pub const UNION: &str = "union";
 
+/// The generated line under a fantastic (in AGENTS.md and in a PRD): its proposition, never
+/// copied into the text; [`UNION`] says it has no formula of its own.
+#[must_use]
+pub fn formula_line(proposition: &str) -> String {
+    if proposition == UNION {
+        "\n  Formula: none of its own; it holds when all clauses together are consistent (union check).".to_string()
+    } else {
+        format!("\n  Formula: `{proposition}`")
+    }
+}
+
 /// The category key of a type, such as `static_rules` for `static_rule`.
 #[must_use]
 pub fn category_of(kind: &str) -> Option<&'static str> {

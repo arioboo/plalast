@@ -2800,6 +2800,13 @@
         "commit": "b94c60e",
         "change": "branch(prd-per-task)",
         "descr": "Created from develop, in a worktree of agents/workspace, to generate a PRD per task."
+      },
+      {
+        "date": "2026-12-11",
+        "branch": "feat/prd-per-task",
+        "commit": "e7d1e16",
+        "change": "docs(superpowers)",
+        "descr": "Design and plan of a PRD per task."
       }
     ],
     "index": {

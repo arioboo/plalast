@@ -8,6 +8,7 @@ pub mod calc;
 pub mod fantastic;
 pub mod formal;
 pub mod pdf;
+pub mod prd;
 pub mod verified;
 
 use serde_json::Value;
