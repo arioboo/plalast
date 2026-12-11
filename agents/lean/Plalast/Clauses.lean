@@ -112,7 +112,7 @@ def «Lean memory» (w : World) : Bool := (!(w.«always_on_over_budget») && !(w
 end «static_premises»
 
 namespace «dynamic_premises»
--- text_hash 826e101766e6d1e4
+-- text_hash 7f7d823657dde0bb
 def «Master architecture» (w : World) : Bool := (((((!(w.«master_arch») || w.«orchestrator_delegates») && (!(!(w.«master_arch»)) || w.«main_does_tasks»)) && !((w.«orchestrator_delegates» && w.«main_does_tasks»))) && (!(w.«cycle_behavior») || w.«master_arch»)) && (!(w.«subagent_uses_git») || w.«subagent_commits_only»))
 -- text_hash 8a71e5fd88122ec2
 def «Superpowers workflow» (w : World) : Bool := ((((!(w.«implementation_started») || (w.«design_approved» && w.«plan_written»)) && (!(w.«task_done») || w.«task_reviewed»)) && (!(w.«work_claimed_done») || w.«verify_run»)) && (!(w.«plan_written») || w.«prd_generated»))

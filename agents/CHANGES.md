@@ -5,6 +5,7 @@ What happened in each commit, merge and branch of this repo, newest first, as `t
 
 | Date | Branch | Commit | Change |
 |---|---|---|---|
+| 2026-12-11 | develop | `2dfa5ee` | docs(changes): Recorded the PRD-per-task merge. |
 | 2026-12-11 | develop | `1a36a00` | merge(develop): Fast-forward merge of feat/prd-per-task: a generated PRD per task. |
 | 2026-12-11 | feat/prd-per-task | `1a36a00` | docs(superpowers): When blocked, a ruling goes to the final report; the plan ticked. |
 | 2026-12-11 | feat/prd-per-task | `72f8b6e` | feat(formal): Superpowers workflow requires the PRD: the template skill plalast-task-docs, the atom prd_generated. |
