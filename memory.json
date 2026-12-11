@@ -2845,6 +2845,20 @@
         "commit": "72f8b6e",
         "change": "feat(formal)",
         "descr": "Superpowers workflow requires the PRD: the template skill plalast-task-docs, the atom prd_generated."
+      },
+      {
+        "date": "2026-12-11",
+        "branch": "feat/prd-per-task",
+        "commit": "1a36a00",
+        "change": "docs(superpowers)",
+        "descr": "When blocked, a ruling goes to the final report; the plan ticked."
+      },
+      {
+        "date": "2026-12-11",
+        "branch": "develop",
+        "commit": "1a36a00",
+        "change": "merge(develop)",
+        "descr": "Fast-forward merge of feat/prd-per-task: a generated PRD per task."
       }
     ],
     "index": {
