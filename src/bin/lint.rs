@@ -1116,8 +1116,60 @@ fn read(f: &mut Findings, dir: &Path, name: &str, rel: &str) -> Option<String> {
         .ok()
 }
 
+/// What a branch needs: on `feat/<task>`, a plan with `**Task:** <task>` (and its design, which
+/// `prd::find` already requires) among `tasks`, and its generated PRD; nothing on other branches.
+fn branch_findings(branch: &str, tasks: &[String], root: &Path) -> Vec<String> {
+    let Some(task) = branch.strip_prefix("feat/") else {
+        return Vec::new();
+    };
+    if !tasks.iter().any(|t| t == task) {
+        return vec![format!(
+            "branch {branch}: no plan in {} has the line `**Task:** {task}` (Superpowers workflow: every feat branch has its design, plan and PRD)",
+            plalast::prd::PLANS_DIR
+        )];
+    }
+    let prd = plalast::prd::prd_path(task);
+    if root.join(&prd).is_file() {
+        Vec::new()
+    } else {
+        vec![format!(
+            "branch {branch}: its PRD {prd} is missing; run `cargo run --release --bin pla-build`"
+        )]
+    }
+}
+
+/// The PRD of the current branch (see [`branch_findings`]); outside a git checkout it is skipped
+/// and said.
+fn lint_branch_prd(root: &Path, f: &mut Findings) {
+    const A: &str = "modules";
+    let branch = std::process::Command::new("git")
+        .args(["rev-parse", "--abbrev-ref", "HEAD"])
+        .current_dir(root)
+        .output()
+        .ok()
+        .filter(|o| o.status.success())
+        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string());
+    let Some(branch) = branch else {
+        f.warn(
+            A,
+            "branch PRD check skipped: no git checkout here".to_string(),
+        );
+        return;
+    };
+    match plalast::prd::find(root) {
+        Err(e) => f.error(A, e),
+        Ok(docs) => {
+            let tasks: Vec<String> = docs.into_iter().map(|d| d.task).collect();
+            for e in branch_findings(&branch, &tasks, root) {
+                f.error(A, e);
+            }
+        }
+    }
+}
+
 fn lint_modules(root: &Path, cfg: &Value, f: &mut Findings) {
     const A: &str = "modules";
+    lint_branch_prd(root, f);
     let dir_of = |kind: &str| module_dir(cfg, kind).unwrap_or_default();
     // Skills: <dir>/<name>/SKILL.md, name in kebab-case and in the frontmatter.
     let skills_dir = dir_of("skills");
@@ -1274,6 +1326,26 @@ fn lint_rust(root: &Path, f: &mut Findings) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_feat_branch_needs_its_prd() {
+        let root = std::env::temp_dir().join(format!("plalast-lint-prd-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        let tasks = vec!["thing".to_string()];
+        assert!(branch_findings("develop", &tasks, &root).is_empty());
+        assert!(branch_findings("fix/other", &tasks, &root).is_empty());
+        let e = branch_findings("feat/other", &tasks, &root).join("\n");
+        assert!(
+            e.contains("feat/other") && e.contains("**Task:** other"),
+            "{e}"
+        );
+        let e = branch_findings("feat/thing", &tasks, &root).join("\n");
+        assert!(e.contains("PRD_thing.md"), "{e}");
+        fs::create_dir_all(root.join(plalast::prd::PRDS_DIR)).unwrap();
+        fs::write(root.join(plalast::prd::prd_path("thing")), "x").unwrap();
+        assert!(branch_findings("feat/thing", &tasks, &root).is_empty());
+        let _ = fs::remove_dir_all(&root);
+    }
     use serde_json::json;
 
     /// A fixture written with `data.structure` / `data.content`, as `load` joins it: the derived

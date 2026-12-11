@@ -5,6 +5,7 @@ What happened in each commit, merge and branch of this repo, newest first, as `t
 
 | Date | Branch | Commit | Change |
 |---|---|---|---|
+| 2026-12-11 | feat/prd-per-task | `d36f031` | feat(build): pla-build writes one PRD per task in agents/superpowers/prds; the guard names the design and the plan. |
 | 2026-12-11 | feat/prd-per-task | `e83e50f` | feat(prd): Template and renderer of the PRD of a task (src/prd.rs). |
 | 2026-12-11 | feat/prd-per-task | `e7d1e16` | docs(superpowers): Design and plan of a PRD per task. |
 | 2026-12-11 | feat/prd-per-task | `b94c60e` | branch(prd-per-task): Created from develop, in a worktree of agents/workspace, to generate a PRD per task. |
