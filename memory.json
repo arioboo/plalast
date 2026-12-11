@@ -175,6 +175,20 @@
         "gitkeep": true
       },
       {
+        "path": "agents/superpowers/",
+        "type": "dir"
+      },
+      {
+        "path": "agents/superpowers/specs/",
+        "type": "dir",
+        "gitkeep": true
+      },
+      {
+        "path": "agents/superpowers/plans/",
+        "type": "dir",
+        "gitkeep": true
+      },
+      {
         "path_ref": "config.hooks.dir",
         "type": "dir",
         "gitkeep": true
@@ -2510,6 +2524,20 @@
         "commit": "c508826",
         "change": "merge(main)",
         "descr": "Fast-forward merge of develop."
+      },
+      {
+        "date": "2026-12-11",
+        "branch": "develop",
+        "commit": "0f6f37b",
+        "change": "docs(agents)",
+        "descr": "MCP servers considered, in primary.connectors.candidates and agents/MCP.md."
+      },
+      {
+        "date": "2026-12-11",
+        "branch": "feat/superpowers-integration",
+        "commit": "0f6f37b",
+        "change": "branch(superpowers-integration)",
+        "descr": "Created from develop, in the worktree agents/workspace/worktrees/superpowers-integration, to integrate plalast with Superpowers."
       }
     ],
     "index": {
@@ -2526,7 +2554,7 @@
     },
     "connectors": {
       "definition": "Connectors: one MCP server per json file, in a neutral format: `name` (the file name), `transport` (`stdio` or `http`), `command` and `args` (stdio) or `url` (http), and `env`. Secrets are never written in them: `env` values are `${VAR}` references whose values live in `.secrets/`. Provider configs (such as Claude Code's `.mcp.json`) are not generated yet.",
-  "candidates": {
+      "candidates": {
         "lean_lsp": {
           "problem": "See Lean goals and errors without rebuilding the whole project.",
           "server": "[lean-lsp-mcp](https://github.com/oOo0oOo/lean-lsp-mcp) (community, MIT, active, v0.33.0)",
@@ -3230,6 +3258,18 @@
         "description": "Guides (primary.guides). Sources are hand-written; their PDFs are generated.",
         "table": "Guides: hand-written .md sources and the .pdf that `pla-build` renders from each",
         "label": "{path}<name>.md"
+      },
+      "agents/superpowers/": {
+        "description": "Superpowers documents of the work: designs and plans, hand-written and committed.",
+        "table": "Superpowers work documents: approved designs in `specs/`, implementation plans in `plans/`"
+      },
+      "agents/superpowers/specs/": {
+        "description": "Approved designs (brainstorming), one per piece of work: YYYY-MM-DD-<topic>-design.md. Hand-written.",
+        "label": "{path}YYYY-MM-DD-<topic>-design.md"
+      },
+      "agents/superpowers/plans/": {
+        "description": "Implementation plans (writing-plans), one per piece of work: YYYY-MM-DD-<topic>.md. Hand-written.",
+        "label": "{path}YYYY-MM-DD-<topic>.md"
       },
       "agents/hooks/": {
         "description": "Executable hook scripts.",

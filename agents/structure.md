@@ -17,6 +17,7 @@ Paths are added here as they are created:
 | `agents/subagents/<name>.md` | Subagents of the cycle (`config.subagent_cycle`) and, outside it, the researcher |
 | `agents/rules/*.md` | Modular rules by topic |
 | `agents/guides/<name>.md` | Guides: hand-written .md sources and the .pdf that `pla-build` renders from each |
+| `agents/superpowers/` | Superpowers work documents: approved designs in `specs/`, implementation plans in `plans/` |
 | `agents/hooks/` | Hook scripts: `protect-generated.sh` and `session-recall.sh` (Claude Code), `pre-commit` (git), and the generated `claude-settings.json`; their config is `config.hooks` |
 | `agents/mcp/<server>.json` | One MCP connector per file |
 | `agents/lean/` | Lean 4 project: `lake build` here checks, by `decide`, the witnesses of the formal clauses of AGENTS.md (see `agents/guides/lean.md`); `pla-verify formal` runs it |

@@ -5,6 +5,8 @@ What happened in each commit, merge and branch of this repo, newest first, as `t
 
 | Date | Branch | Commit | Change |
 |---|---|---|---|
+| 2026-12-11 | feat/superpowers-integration | `0f6f37b` | branch(superpowers-integration): Created from develop, in the worktree agents/workspace/worktrees/superpowers-integration, to integrate plalast with Superpowers. |
+| 2026-12-11 | develop | `0f6f37b` | docs(agents): MCP servers considered, in primary.connectors.candidates and agents/MCP.md. |
 | 2026-12-10 | main | `c508826` | merge(main): Fast-forward merge of develop. |
 | 2026-12-10 | develop | `c508826` | docs(agents): Every rule explains its formula in plain words with a generated Formula line; the glossary explains the symbols. |
 | 2026-12-10 | main | `ce6961a` | merge(main): Fast-forward merge of develop. |
