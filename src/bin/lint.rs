@@ -570,7 +570,7 @@ fn lint_cycle(root: &Path, cfg: &Value, f: &mut Findings) {
     }
     let names = plalast::cycle(cfg);
     if names.is_empty() {
-        f.error(M, "config.subagent_cycle: names no subagent; write them in order, `-`-separated (such as `writer-verifier-debug`)");
+        f.error(M, "config.subagent_cycle: names no subagent; write them in order, `-`-separated (such as `implementer-reviewer`)");
     }
     let dir = module_dir(cfg, "agents").unwrap_or_default();
     for name in &names {

@@ -567,12 +567,12 @@
             },
             {
               "type": "paragraph",
-              "text": "Con `config.master_arch: false` el agente hace cada tarea él mismo; con `true` orquesta y delega en los subagentes de `agents/subagents/`. `config.subagent_cycle` nombra el ciclo en orden, separado por `-`, y cada `x` es `plalast-x`. Con `config.cycle_behavior: true` cada tarea pasa por el ciclo hasta que las comprobaciones pasan (como mucho 3 rondas); necesita `config.master_arch: true`."
+              "text": "Con `config.master_arch: false` el agente hace cada tarea él mismo; con `true` orquesta y delega en los subagentes de `agents/subagents/`. `config.subagent_cycle` nombra el ciclo en orden, separado por `-`, y cada `x` es `plalast-x`. Con `config.cycle_behavior: true` cada tarea de un plan pasa por el ciclo de Superpowers (subagent-driven-development): el implementador hace la tarea y su commit, el revisor la revisa, y los arreglos vuelven al implementador hasta que la revisión está limpia; necesita `config.master_arch: true`."
             },
             {
               "type": "code",
               "lang": "yaml",
-              "text": "config.master_arch: true\nconfig.subagent_cycle: \"writer-verifier-debug\"\nconfig.cycle_behavior: true"
+              "text": "config.master_arch: true\nconfig.subagent_cycle: \"implementer-reviewer\"\nconfig.cycle_behavior: true"
             },
             {
               "type": "heading",
@@ -2538,6 +2538,13 @@
         "commit": "0f6f37b",
         "change": "branch(superpowers-integration)",
         "descr": "Created from develop, in the worktree agents/workspace/worktrees/superpowers-integration, to integrate plalast with Superpowers."
+      },
+      {
+        "date": "2026-12-11",
+        "branch": "feat/superpowers-integration",
+        "commit": "318f43b",
+        "change": "docs(superpowers)",
+        "descr": "Design and plan of the Superpowers integration in agents/superpowers/specs and plans, registered in config.structure."
       }
     ],
     "index": {
@@ -2956,7 +2963,7 @@
           "descr_-": "Not the list of subagents (those are the files of `agents/subagents/`), not a permission to act outside the rules."
         },
         "config.subagent_cycle": {
-          "descr_+": "The subagents of the cycle, in order, `-`-separated, each `x` being `plalast-x` (such as `writer-verifier-debug`). Set in `params.yaml`; `pla-lint` checks each has its file.",
+          "descr_+": "The subagents of the cycle, in order, `-`-separated, each `x` being `plalast-x` (such as `implementer-reviewer`). Set in `params.yaml`; `pla-lint` checks each has its file.",
           "descr_-": "Not the subagent files themselves (those are in `agents/subagents/`), not the switch that turns the cycle on (`config.cycle_behavior`)."
         },
         "config.cycle_behavior": {

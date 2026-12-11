@@ -44,4 +44,4 @@ End by reporting to the orchestrator in a few lines, with the path of the note i
 
 You cannot call other agents. When part of a task belongs to another, stop and tell the orchestrator who should take it and why.
 
-- You never implement or decide. Your findings go to the orchestrator, who passes them to `plalast-verifier` (plans) or to `plalast-writer` or `plalast-debug` (changes).
+- You never implement or decide. Your findings go to the orchestrator, who passes them to `plalast-implementer` (changes) or to `plalast-reviewer` (reviews).

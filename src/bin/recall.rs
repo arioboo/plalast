@@ -114,19 +114,10 @@ fn session(root: &Path, cfg: &Value) -> bool {
         _ => println!("master architecture: off (config.master_arch); work alone"),
     }
     if plalast::cycle_on(cfg) {
-        let again = if steps.len() > 1 {
-            format!(", {} again", steps[1..].join(" and "))
-        } else {
-            String::new()
-        };
         println!(
-            "cycle: on (config.cycle_behavior): every task goes {}{again} until it passes, at most 3 rounds (the orchestrator writes 'round N of 3' in every hand-off and stops after the third; an explained rule, not a check); a formalization task skips the first step{}; git stays with the orchestrator",
+            "cycle: on (config.cycle_behavior): every task of a plan goes {} (superpowers:subagent-driven-development); the reviewer's findings go back to {} until the review is clean, in the fix loop of that skill; the implementer commits on the work branch, and push, merge and pull requests are asked first",
             steps.join(" → "),
-            if steps.len() > 1 {
-                format!(" and enters at {}, which plans it, then {} implements and {} checks", steps[1], steps.get(2).map_or("the next step", |s| s.as_str()), steps[1])
-            } else {
-                String::new()
-            }
+            steps.first().map_or("the first step", String::as_str)
         );
     } else {
         println!(

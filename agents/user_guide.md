@@ -25,11 +25,11 @@ primary.mode.ultra_conservative: enabled
 
 ## Quiero que el agente trabaje solo o con subagentes
 
-Con `config.master_arch: false` el agente hace cada tarea él mismo; con `true` orquesta y delega en los subagentes de `agents/subagents/`. `config.subagent_cycle` nombra el ciclo en orden, separado por `-`, y cada `x` es `plalast-x`. Con `config.cycle_behavior: true` cada tarea pasa por el ciclo hasta que las comprobaciones pasan (como mucho 3 rondas); necesita `config.master_arch: true`.
+Con `config.master_arch: false` el agente hace cada tarea él mismo; con `true` orquesta y delega en los subagentes de `agents/subagents/`. `config.subagent_cycle` nombra el ciclo en orden, separado por `-`, y cada `x` es `plalast-x`. Con `config.cycle_behavior: true` cada tarea de un plan pasa por el ciclo de Superpowers (subagent-driven-development): el implementador hace la tarea y su commit, el revisor la revisa, y los arreglos vuelven al implementador hasta que la revisión está limpia; necesita `config.master_arch: true`.
 
 ```yaml
 config.master_arch: true
-config.subagent_cycle: "writer-verifier-debug"
+config.subagent_cycle: "implementer-reviewer"
 config.cycle_behavior: true
 ```
 
