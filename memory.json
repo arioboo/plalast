@@ -2744,6 +2744,20 @@
         "commit": "db3bf78",
         "change": "refactor(memory)",
         "descr": "The 30 proven rules live in config.fantastics; solved_by names ids; params list types; AGENTS.md, Lean and stars unchanged."
+      },
+      {
+        "date": "2026-12-11",
+        "branch": "feat/fantastics-config",
+        "commit": "2882eaf",
+        "change": "docs(memory)",
+        "descr": "Notes of every fantastic; config describes the fantastics and the atoms."
+      },
+      {
+        "date": "2026-12-11",
+        "branch": "develop",
+        "commit": "2882eaf",
+        "change": "merge(develop)",
+        "descr": "Fast-forward merge of feat/fantastics-config into develop."
       }
     ],
     "index": {
