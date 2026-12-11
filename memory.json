@@ -2622,6 +2622,20 @@
         "commit": "4fe15a9",
         "change": "feat(structure)",
         "descr": ".superpowers links to agents/workspace, so the Superpowers scratch stays git-ignored inside agents/."
+      },
+      {
+        "date": "2026-12-11",
+        "branch": "feat/superpowers-integration",
+        "commit": "48e500e",
+        "change": "fix(agents)",
+        "descr": "Final review findings: cycle_behavior describes the Superpowers fix loop; implementer statuses and self-review; two open log entries."
+      },
+      {
+        "date": "2026-12-11",
+        "branch": "develop",
+        "commit": "48e500e",
+        "change": "merge(develop)",
+        "descr": "Fast-forward merge of feat/superpowers-integration; its worktree removed and the branch deleted."
       }
     ],
     "index": {

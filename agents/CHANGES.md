@@ -5,6 +5,8 @@ What happened in each commit, merge and branch of this repo, newest first, as `t
 
 | Date | Branch | Commit | Change |
 |---|---|---|---|
+| 2026-12-11 | develop | `48e500e` | merge(develop): Fast-forward merge of feat/superpowers-integration; its worktree removed and the branch deleted. |
+| 2026-12-11 | feat/superpowers-integration | `48e500e` | fix(agents): Final review findings: cycle_behavior describes the Superpowers fix loop; implementer statuses and self-review; two open log entries. |
 | 2026-12-11 | feat/superpowers-integration | `4fe15a9` | feat(structure): .superpowers links to agents/workspace, so the Superpowers scratch stays git-ignored inside agents/. |
 | 2026-12-11 | feat/superpowers-integration | `ca4386d` | feat(formal): Superpowers workflow: new verified dynamic premise; 30 rules at 5 stars. |
 | 2026-12-11 | feat/superpowers-integration | `dde6f9e` | feat(formal): Master architecture follows Superpowers in git and subagents: a subagent only commits on its work branch. |
