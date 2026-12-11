@@ -2636,6 +2636,20 @@
         "commit": "48e500e",
         "change": "merge(develop)",
         "descr": "Fast-forward merge of feat/superpowers-integration; its worktree removed and the branch deleted."
+      },
+      {
+        "date": "2026-12-11",
+        "branch": "develop",
+        "commit": "14ca241",
+        "change": "docs(changes)",
+        "descr": "Recorded the Superpowers integration merge."
+      },
+      {
+        "date": "2026-12-11",
+        "branch": "feat/fantastics-config",
+        "commit": "14ca241",
+        "change": "branch(fantastics-config)",
+        "descr": "Created from develop, in a worktree of agents/workspace, to move the proven rules to config.fantastics."
       }
     ],
     "index": {
