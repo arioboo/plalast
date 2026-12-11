@@ -2772,6 +2772,20 @@
         "commit": "3f7d9f4",
         "change": "merge(main)",
         "descr": "Fast-forward merge of develop through pull request 1."
+      },
+      {
+        "date": "2026-12-11",
+        "branch": "develop",
+        "commit": "66256b1",
+        "change": "docs(changes)",
+        "descr": "Recorded the merge of develop into main through pull request 1."
+      },
+      {
+        "date": "2026-12-11",
+        "branch": "main",
+        "commit": "66256b1",
+        "change": "merge(main)",
+        "descr": "Fast-forward of main to develop over SSH, after the account key replaced the deploy key."
       }
     ],
     "index": {

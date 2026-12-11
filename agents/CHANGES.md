@@ -5,6 +5,8 @@ What happened in each commit, merge and branch of this repo, newest first, as `t
 
 | Date | Branch | Commit | Change |
 |---|---|---|---|
+| 2026-12-11 | main | `66256b1` | merge(main): Fast-forward of main to develop over SSH, after the account key replaced the deploy key. |
+| 2026-12-11 | develop | `66256b1` | docs(changes): Recorded the merge of develop into main through pull request 1. |
 | 2026-12-11 | main | `3f7d9f4` | merge(main): Fast-forward merge of develop through pull request 1. |
 | 2026-12-11 | develop | `3f7d9f4` | docs(changes): Recorded the fantastics merge. |
 | 2026-12-11 | develop | `2882eaf` | merge(develop): Fast-forward merge of feat/fantastics-config into develop. |
