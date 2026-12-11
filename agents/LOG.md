@@ -28,4 +28,4 @@ Warnings, errors and issues found in this repo, newest first, with their status.
 | 2026-11-28 | issue | `agents/guides` | closed | The guides were in English, but the Languages preference asks for Spanish; translated. |
 | 2026-11-28 | issue | `primary.features.feature_3` | closed | language support is too vague to know which problem it solves or when it is done (Problem-first). Closed: deleted; Rust-only and the tools and candidates lists cover languages. |
 | 2026-11-28 | warning | `pla-build --guard` | open | The Claude Code hook sees Edit, Write and NotebookEdit, not what a shell command writes; for those writes only the rule Write only inside the root protects the machine. |
-| 2026-11-28 | warning | `config.paths.modules.agent_zettelkasten` | open | The zettelkasten vault does not exist on this machine, so pla-lint warns about its path. |
+| 2026-11-28 | warning | `config.paths.modules.agent_zettelkasten` | closed | The zettelkasten vault does not exist on this machine, so pla-lint warns about its path. Closed: the path is now ../../agent_zettelkasten (relative to modules/) and pla-build builds the local link. |

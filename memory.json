@@ -35,7 +35,7 @@
           "dir": "agents/guides",
           "links": {}
         },
-        "agent_zettelkasten": "../../../Projects/agent_zettelkasten"
+        "agent_zettelkasten": "../../agent_zettelkasten"
       }
     },
     "lint": {
@@ -317,6 +317,12 @@
         "path": "modules/",
         "type": "dir",
         "gitkeep": true
+      },
+      {
+        "path": "modules/agent_zettelkasten",
+        "type": "symlink",
+        "target_ref": "config.paths.modules.agent_zettelkasten",
+        "local": true
       },
       {
         "path": "tmux.conf",
@@ -1217,7 +1223,7 @@
             {
               "type": "code",
               "lang": "yaml",
-              "text": "config.obligatory:\n  - primary.agents-md.static_rules\nconfig.preferential:\n  - primary.agents-md.preferences"
+              "text": "config.obligatory:\n  - static_rule\n  - static_premise\n  - dynamic_premise\nconfig.preferential:\n  - good_practice\n  - preference"
             },
             {
               "type": "heading",
@@ -1816,8 +1822,8 @@
         "date": "2026-11-28",
         "level": "warning",
         "where": "config.paths.modules.agent_zettelkasten",
-        "descr": "The zettelkasten vault does not exist on this machine, so pla-lint warns about its path.",
-        "status": "open"
+        "descr": "The zettelkasten vault does not exist on this machine, so pla-lint warns about its path. Closed: the path is now ../../agent_zettelkasten (relative to modules/) and pla-build builds the local link.",
+        "status": "closed"
       },
       {
         "date": "2026-11-28",
@@ -2926,6 +2932,20 @@
         "commit": "366525f",
         "change": "feat(memory)",
         "descr": "The features record the tasks: final commit, status and PRD; pla-lint checks the commit and the PRD exist."
+      },
+      {
+        "date": "2026-12-11",
+        "branch": "develop",
+        "commit": "ef63c44",
+        "change": "merge(develop)",
+        "descr": "Fast-forward merge of feat/features-as-tasks through pull request 2."
+      },
+      {
+        "date": "2026-12-11",
+        "branch": "feat/memory-cleanup",
+        "commit": "ef63c44",
+        "change": "branch(memory-cleanup)",
+        "descr": "Created from develop to clean stale text and solvable warnings."
       }
     ],
     "index": {
@@ -3042,7 +3062,7 @@
     },
     "modules": {
       "agent_zettelkasten": {
-        "definition": "The single zettelkasten vault the agents use: CDU-named markdown notes outside this repo. Its path is `config.paths.modules.agent_zettelkasten`; the repo builds no link to it."
+        "definition": "The single zettelkasten vault the agents use: CDU-named markdown notes outside this repo. Its path is `config.paths.modules.agent_zettelkasten`, relative to `modules/`; `pla-build` links it inside `modules/` under the same name, a local link git ignores and builds only where the vault exists."
       }
     },
     "mode": {
@@ -3738,6 +3758,9 @@
       "modules/": {
         "description": "External modules, one symlink each.",
         "table": "Folder for links to the external modules of `primary.modules` (none is built now)"
+      },
+      "modules/agent_zettelkasten": {
+        "description": "Local link to the zettelkasten vault (primary.modules.agent_zettelkasten): git-ignored, built only where the vault exists."
       },
       "tmux.conf": {
         "description": "Session-scoped tmux settings (windows agent, build, git and the status bar). Hand-written.",
