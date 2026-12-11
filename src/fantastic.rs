@@ -25,6 +25,170 @@ pub const CATEGORIES: [&str; 5] = [
 /// The kinds a category can have, as the params that list them (`config.<kind>`).
 pub const KINDS: [&str; 2] = ["obligatory", "preferential"];
 
+/// The types of `config.fantastics`, each with the category key of AGENTS.md it renders in, in
+/// order; the ordinal ids of type `i` (from 0) are `100 * (i + 1) + 1` to `100 * (i + 1) + 99`.
+pub const TYPES: [(&str, &str); 5] = [
+    ("static_rule", "static_rules"),
+    ("static_premise", "static_premises"),
+    ("dynamic_premise", "dynamic_premises"),
+    ("good_practice", "good_practices"),
+    ("preference", "preferences"),
+];
+
+/// Fields a child of `config.fantastics` may have.
+const ENTRY_FIELDS: [&str; 6] = [
+    "order",
+    "type",
+    "proposition",
+    "explanation",
+    "notes",
+    "text_hash",
+];
+
+/// The proposition of a fantastic that the union check discharges (it has no formula of its own).
+pub const UNION: &str = "union";
+
+/// The category key of a type, such as `static_rules` for `static_rule`.
+#[must_use]
+pub fn category_of(kind: &str) -> Option<&'static str> {
+    TYPES.iter().find(|(t, _)| *t == kind).map(|(_, c)| *c)
+}
+
+/// The type of a category key, such as `static_rule` for `static_rules`.
+#[must_use]
+pub fn type_of(category: &str) -> Option<&'static str> {
+    TYPES.iter().find(|(_, c)| *c == category).map(|(t, _)| *t)
+}
+
+/// One child of `config.fantastics`: its semantic id (the key), its ordinal id and its fields.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Entry<'a> {
+    pub id: &'a str,
+    pub order: u64,
+    /// The `type` field, such as `static_rule`.
+    pub kind: &'a str,
+    pub proposition: &'a str,
+    pub explanation: &'a str,
+    pub notes: &'a str,
+    pub text_hash: &'a str,
+}
+
+/// Every child of `config.fantastics`, sorted by `order`; a missing field reads as empty (or 0),
+/// [`entry_errors`] reports it.
+#[must_use]
+pub fn entries(cfg: &Value) -> Vec<Entry<'_>> {
+    let Some(map) = config(cfg).get("fantastics").and_then(Value::as_object) else {
+        return Vec::new();
+    };
+    let mut out: Vec<Entry<'_>> = map
+        .iter()
+        .map(|(id, v)| Entry {
+            id,
+            order: v.get("order").and_then(Value::as_u64).unwrap_or(0),
+            kind: field(v, "type"),
+            proposition: field(v, "proposition"),
+            explanation: field(v, "explanation"),
+            notes: field(v, "notes"),
+            text_hash: field(v, "text_hash"),
+        })
+        .collect();
+    out.sort_by_key(|e| e.order);
+    out
+}
+
+fn field<'a>(v: &'a Value, k: &str) -> &'a str {
+    v.get(k).and_then(Value::as_str).unwrap_or("")
+}
+
+fn is_kebab(id: &str) -> bool {
+    !id.is_empty()
+        && id.split('-').all(|w| {
+            !w.is_empty()
+                && w.chars()
+                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit())
+        })
+}
+
+/// Every malformed child of `config.fantastics`, each message starting with its path: a key that
+/// is not kebab-case, an unknown field, an unknown type, an `order` repeated or outside its
+/// type's hundred, an empty proposition or explanation, `notes` not a string, a `text_hash` that
+/// is not 16 lowercase hex digits; and an atom named `union`, the reserved proposition.
+#[must_use]
+pub fn entry_errors(cfg: &Value) -> Vec<String> {
+    let mut errs = Vec::new();
+    let Some(f) = config(cfg).get("fantastics") else {
+        return errs;
+    };
+    let Some(map) = f.as_object() else {
+        return vec!["config.fantastics: must be an object of id to fantastic".to_string()];
+    };
+    let mut seen: Vec<(u64, &str)> = Vec::new();
+    for (id, v) in map {
+        let at = format!("config.fantastics.{id}");
+        if !is_kebab(id) {
+            errs.push(format!(
+                "{at}: the id `{id}` must be kebab-case (such as `single-source`)"
+            ));
+        }
+        let Some(obj) = v.as_object() else {
+            errs.push(format!("{at}: must be an object"));
+            continue;
+        };
+        for k in obj.keys().filter(|k| !ENTRY_FIELDS.contains(&k.as_str())) {
+            errs.push(format!(
+                "{at}: unknown field `{k}` (allowed: {})",
+                ENTRY_FIELDS.join(", ")
+            ));
+        }
+        let kind = v.get("type").and_then(Value::as_str).unwrap_or("");
+        let index = TYPES.iter().position(|(t, _)| *t == kind);
+        if index.is_none() {
+            let names: Vec<&str> = TYPES.iter().map(|(t, _)| *t).collect();
+            errs.push(format!("{at}: `type` must be one of {}", names.join(", ")));
+        }
+        match v.get("order").and_then(Value::as_u64) {
+            None => errs.push(format!("{at}: `order` must be a whole number")),
+            Some(o) => {
+                if let Some(i) = index {
+                    let base = 100 * (i as u64 + 1);
+                    if o <= base || o >= base + 100 {
+                        errs.push(format!(
+                            "{at}: `order` {o} is outside the ids of `{kind}` ({}-{})",
+                            base + 1,
+                            base + 99
+                        ));
+                    }
+                }
+                if let Some((_, other)) = seen.iter().find(|(n, _)| *n == o) {
+                    errs.push(format!("{at}: `order` {o} is also the order of `{other}`"));
+                }
+                seen.push((o, id));
+            }
+        }
+        for k in ["proposition", "explanation"] {
+            if v.get(k)
+                .and_then(Value::as_str)
+                .is_none_or(|t| t.trim().is_empty())
+            {
+                errs.push(format!("{at}: `{k}` must be a non-empty string"));
+            }
+        }
+        if !v.get("notes").is_some_and(Value::is_string) {
+            errs.push(format!("{at}: `notes` must be a string"));
+        }
+        let hash = v.get("text_hash").and_then(Value::as_str).unwrap_or("");
+        if hash.len() != 16 || !hash.chars().all(|c| matches!(c, '0'..='9' | 'a'..='f')) {
+            errs.push(format!(
+                "{at}: `text_hash` must be exactly 16 lowercase hex digits"
+            ));
+        }
+    }
+    if arr(config(cfg), "atoms").iter().any(|a| a["name"] == UNION) {
+        errs.push(format!("config.atoms: no atom may be named `{UNION}`, the reserved proposition of a fantastic the union check discharges"));
+    }
+    errs
+}
+
 /// One rule of a category: its name (its text up to the first `:` or `. `) and its full text.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Rule<'a> {
@@ -564,6 +728,77 @@ pub fn stars<'a>(cfg: &'a Value, lean: &Lean) -> Vec<Stars<'a>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    // ---------- config.fantastics ----------
+
+    fn fx(key: &str, order: u64, kind: &str, prop: &str) -> (String, Value) {
+        (
+            key.to_string(),
+            json!({"order": order, "type": kind, "proposition": prop,
+                   "explanation": format!("{key}: text."), "notes": "", "text_hash": "0123456789abcdef"}),
+        )
+    }
+
+    fn fbrain(items: Vec<(String, Value)>) -> Value {
+        let map: serde_json::Map<String, Value> = items.into_iter().collect();
+        json!({"config": {"fantastics": map, "atoms": [{"name": "x", "descr_+": "a", "descr_-": "b"}]}})
+    }
+
+    #[test]
+    fn entries_are_sorted_by_order() {
+        let cfg = fbrain(vec![
+            fx("beta", 201, "static_premise", "x"),
+            fx("alpha", 101, "static_rule", "!x"),
+            fx("gamma", 305, "dynamic_premise", "union"),
+        ]);
+        let e = entries(&cfg);
+        let ids: Vec<(&str, u64, &str)> = e.iter().map(|e| (e.id, e.order, e.kind)).collect();
+        assert_eq!(
+            ids,
+            [
+                ("alpha", 101, "static_rule"),
+                ("beta", 201, "static_premise"),
+                ("gamma", 305, "dynamic_premise")
+            ]
+        );
+        assert_eq!(e[0].proposition, "!x");
+        assert_eq!(e[0].explanation, "alpha: text.");
+        assert_eq!(e[0].text_hash, "0123456789abcdef");
+        assert_eq!(category_of("good_practice"), Some("good_practices"));
+        assert_eq!(category_of("rule"), None);
+        assert!(entry_errors(&cfg).is_empty(), "{:?}", entry_errors(&cfg));
+    }
+
+    #[test]
+    fn entry_errors_find_bad_type_order_key_and_union() {
+        let err = |items: Vec<(String, Value)>| entry_errors(&fbrain(items)).join("\n");
+        let e = err(vec![fx("alpha", 101, "rule", "x")]);
+        assert!(
+            e.contains("config.fantastics.alpha") && e.contains("type"),
+            "{e}"
+        );
+        let e = err(vec![
+            fx("alpha", 101, "static_rule", "x"),
+            fx("beta", 101, "static_rule", "x"),
+        ]);
+        assert!(e.contains("101") && e.contains("beta"), "{e}");
+        let e = err(vec![fx("alpha", 201, "static_rule", "x")]);
+        assert!(
+            e.contains("config.fantastics.alpha") && e.contains("201"),
+            "{e}"
+        );
+        let e = err(vec![fx("Alpha_Rule", 101, "static_rule", "x")]);
+        assert!(e.contains("Alpha_Rule") && e.contains("kebab"), "{e}");
+        let mut extra = fx("alpha", 101, "static_rule", "x");
+        extra.1["mark"] = json!("obligatory");
+        assert!(err(vec![extra]).contains("mark"));
+        let mut no_hash = fx("alpha", 101, "static_rule", "x");
+        no_hash.1["text_hash"] = json!("nope");
+        assert!(err(vec![no_hash]).contains("text_hash"));
+        let mut cfg = fbrain(vec![fx("alpha", 101, "static_rule", "x")]);
+        cfg["config"]["atoms"] = json!([{"name": "union", "descr_+": "a", "descr_-": "b"}]);
+        assert!(entry_errors(&cfg).join("\n").contains("union"));
+    }
+
     use serde_json::json;
 
     fn brain() -> Value {
