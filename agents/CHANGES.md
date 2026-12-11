@@ -5,6 +5,7 @@ What happened in each commit, merge and branch of this repo, newest first, as `t
 
 | Date | Branch | Commit | Change |
 |---|---|---|---|
+| 2026-12-11 | feat/superpowers-integration | `dde6f9e` | feat(formal): Master architecture follows Superpowers in git and subagents: a subagent only commits on its work branch. |
 | 2026-12-11 | feat/superpowers-integration | `8a72ced` | refactor(agents): plalast-implementer and plalast-reviewer replace writer, verifier and debug; config.subagent_cycle is implementer-reviewer; pla-recall describes the Superpowers cycle. |
 | 2026-12-11 | feat/superpowers-integration | `318f43b` | docs(superpowers): Design and plan of the Superpowers integration in agents/superpowers/specs and plans, registered in config.structure. |
 | 2026-12-11 | feat/superpowers-integration | `0f6f37b` | branch(superpowers-integration): Created from develop, in the worktree agents/workspace/worktrees/superpowers-integration, to integrate plalast with Superpowers. |

@@ -59,6 +59,7 @@ fn real_brain_clauses_load() {
             ("static_premises", "Conservative, in small verified steps"),
             ("static_premises", "Lean memory"),
             ("dynamic_premises", "Master architecture"),
+            ("dynamic_premises", "Superpowers workflow"),
             ("dynamic_premises", "Memory level"),
             ("dynamic_premises", "Write order"),
             ("dynamic_premises", "Problem-first"),
@@ -132,14 +133,14 @@ fn real_brain_warnings() {
     let all = w.join("\n");
     assert!(!all.contains("formal coverage"), "{all}");
     assert!(!all.contains("[clause-stale]"), "{all}");
-    assert_eq!(plalast::formal::coverage(&cfg), (28, 1, total));
+    assert_eq!(plalast::formal::coverage(&cfg), (29, 1, total));
     assert!(!all.contains("union-consistent adds nothing"), "{all}");
     for bad in ["is forced to", "are outside", "no clause uses it"] {
         assert!(!all.contains(bad), "{bad}: {all}");
     }
 }
 
-const FORMALIZED: [&str; 29] = [
+const FORMALIZED: [&str; 30] = [
     "Single source",
     "Write only inside the root",
     "Params untouchable, Memory updatable",
@@ -150,6 +151,7 @@ const FORMALIZED: [&str; 29] = [
     "Specific formats",
     "Conservative, in small verified steps",
     "Master architecture",
+    "Superpowers workflow",
     "Write order",
     "Rust-only",
     "Verification (precarious, growing)",
@@ -181,8 +183,8 @@ fn real_brain_stars_without_lean_stop_at_four() {
         let want = if FORMALIZED.contains(&r.rule) { 4 } else { 1 };
         assert_eq!(r.stars, want, "{}/{}: {}", r.category, r.rule, r.why);
     }
-    assert_eq!(s.iter().filter(|r| r.stars == 4).count(), 29);
-    assert_eq!(s.iter().filter(|r| r.stars == 1).count(), s.len() - 29);
+    assert_eq!(s.iter().filter(|r| r.stars == 4).count(), 30);
+    assert_eq!(s.iter().filter(|r| r.stars == 1).count(), s.len() - 30);
 }
 
 #[test]

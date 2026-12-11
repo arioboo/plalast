@@ -1131,6 +1131,7 @@
         "intro": "Dynamic premises are still to be verified: each one is the current state of how we solve a concrete problem (`primary.problems`, in `agents/PROBLEMS.md`), and it changes when a better solution is verified.",
         "items": [
           "Master architecture: with `config.master_arch` `false` the main agent does every task itself; with `true` it is the orchestrator: it splits the work, delegates it, checks what each subagent reports and answers the user itself, never doing the tasks too. `config.cycle_behavior` `true` needs it on: every task of a plan goes through the cycle of superpowers:subagent-driven-development, the reviewer's findings going back to the implementer until the review is clean; with `false` there is no cycle and tasks are delegated one by one. Git follows Superpowers: the work happens in a worktree inside the `worktrees` folder of `agents/workspace/`, on a branch from `develop`, and a subagent uses git only to commit on that branch, never to push, merge, rebase or change branches; push, merge and pull requests are asked first (Conservative), and every commit gets its entry in `primary.changes`. Both params are set in `params.yaml`; the subagents are the files of `agents/subagents/` (linked for Claude Code as `.claude/agents`, each says what its role does); `config.subagent_cycle` names the cycle in order, `-`-separated, each `x` being `plalast-x` (`implementer-reviewer`: `plalast-implementer` takes the implementer's task, `plalast-reviewer` the task and final reviews); `plalast-researcher` is outside the cycle, called on demand to consult sources on the Internet; a subagent never dispatches another, it hands back to the orchestrator.",
+          "Superpowers workflow: a change made by hand rots when it is built before anyone agreed what it is, or called done before anything checked it. So the process skills of the Superpowers plugin are the way of working: to build something, superpowers:brainstorming until the user approves a design, then superpowers:writing-plans, then superpowers:subagent-driven-development (or the plan executed inline when the user chooses it), then superpowers:finishing-a-development-branch; for a failure, superpowers:systematic-debugging first. Designs go to `agents/superpowers/specs/` and plans to `agents/superpowers/plans/`, both hand-written and committed; every task is reviewed before the next starts, and no work is called done without the output of `pla-verify` (superpowers:verification-before-completion). When Superpowers and plalast disagree, plalast wins in verification and in the rules of the repo, and Superpowers in git and subagents (see Master architecture).",
           "Memory level: every session starts with `pla-recall --session` (a Claude Code hook), and an on-demand item comes into the context only through `pla-recall --show <id>` or `pla-recall <term>`, never read from `memory.json` by hand. `config.mem_level` (`low`, `mid` or `hard`, set in `params.yaml`) chooses how much of the memory is always in context, and a param written as `{low: …, mid: …, hard: …}` takes the value of the current level. `hard` holds the most; each level has its own interruptors, and AGENTS.md is generated at the current level.",
           "Write order: delete > modify/edit > add. Something new is added only when neither deleting what is obsolete nor editing what exists would cover the need, and a duplicate is never added. So first delete what is no longer needed, then edit what exists, and add only what neither covers.",
           "All-to-all compatible: a rule added must not contradict any other, and all the rules together stay consistent (checked on the union of all their formulas, so this rule has none of its own). Ideally each is also verified in software and formally, so the memory can feed back on itself in a controlled way.",
@@ -1144,6 +1145,10 @@
           "Master architecture": {
             "formula": "(master_arch -> orchestrator_delegates) & (!master_arch -> main_does_tasks) & !(orchestrator_delegates & main_does_tasks) & (cycle_behavior -> master_arch) & (subagent_uses_git -> subagent_commits_only)",
             "text_hash": "826e101766e6d1e4"
+          },
+          "Superpowers workflow": {
+            "formula": "(implementation_started -> design_approved & plan_written) & (task_done -> task_reviewed) & (work_claimed_done -> verify_run)",
+            "text_hash": "6514f735f310b711"
           },
           "Write order": {
             "formula": "(adds_new -> !delete_or_modify_covers) & (duplicate_added -> adds_new & delete_or_modify_covers)",
@@ -1592,6 +1597,36 @@
           "name": "existing_tools_reviewed",
           "descr_+": "Existing tools and others' ideas for that job were reviewed first.",
           "descr_-": "Not a search done after building."
+        },
+        {
+          "name": "implementation_started",
+          "descr_+": "Code, memory or docs of a piece of work start being changed.",
+          "descr_-": "Not reading, exploring or a throwaway spike the user agreed to."
+        },
+        {
+          "name": "design_approved",
+          "descr_+": "The user approved the written design of that work.",
+          "descr_-": "Not agreement with an idea that was never written down."
+        },
+        {
+          "name": "plan_written",
+          "descr_+": "An implementation plan of that work is saved in `agents/superpowers/plans/`.",
+          "descr_-": "Not a to-do list kept only in the conversation."
+        },
+        {
+          "name": "task_done",
+          "descr_+": "A task of a plan is reported finished by whoever did it.",
+          "descr_-": "Not a task still in progress or blocked."
+        },
+        {
+          "name": "task_reviewed",
+          "descr_+": "That task was reviewed against its requirements and for quality.",
+          "descr_-": "Not a self-review by whoever did the task."
+        },
+        {
+          "name": "work_claimed_done",
+          "descr_+": "An agent says a piece of work is done, fixed or passing.",
+          "descr_-": "Not a progress report that says what is still missing."
         }
       ],
       "glossary": {
@@ -2547,6 +2582,13 @@
         "commit": "8a72ced",
         "change": "refactor(agents)",
         "descr": "plalast-implementer and plalast-reviewer replace writer, verifier and debug; config.subagent_cycle is implementer-reviewer; pla-recall describes the Superpowers cycle."
+      },
+      {
+        "date": "2026-12-11",
+        "branch": "feat/superpowers-integration",
+        "commit": "dde6f9e",
+        "change": "feat(formal)",
+        "descr": "Master architecture follows Superpowers in git and subagents: a subagent only commits on its work branch."
       }
     ],
     "index": {
@@ -2774,7 +2816,8 @@
           "solved_by": [
             "Conservative, in small verified steps",
             "Verification (precarious, growing)",
-            "Formal verification"
+            "Formal verification",
+            "Superpowers workflow"
           ]
         },
         "wasted-effort": {
@@ -2782,7 +2825,8 @@
           "statement": "Effort goes into details that bring little, while the essentials stay undone.",
           "solved_by": [
             "Pareto rule",
-            "Problem-first"
+            "Problem-first",
+            "Superpowers workflow"
           ]
         },
         "tools-by-fashion": {

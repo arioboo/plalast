@@ -37,13 +37,13 @@ Solved by: Write order; Lean memory; Changes.
 
 What a machine produces by itself can be wrong in ways that look right.
 
-Solved by: Conservative, in small verified steps; Verification (precarious, growing); Formal verification.
+Solved by: Conservative, in small verified steps; Verification (precarious, growing); Formal verification; Superpowers workflow.
 
 ## Wasted effort
 
 Effort goes into details that bring little, while the essentials stay undone.
 
-Solved by: Pareto rule; Problem-first.
+Solved by: Pareto rule; Problem-first; Superpowers workflow.
 
 ## Tools by fashion
 
