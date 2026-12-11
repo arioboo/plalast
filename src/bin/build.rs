@@ -1278,10 +1278,9 @@ mod tests {
     #[test]
     fn lean_clauses_build_is_the_generated_lean() {
         let c = view(json!({
-            "config": {},
+            "config": {"atoms": [{"name": "x", "descr_+": "It is on.", "descr_-": "It is off."}]},
             "structure": [{"path": "agents/lean/Plalast/Clauses.lean", "type": "file", "build": "lean_clauses"}],
             "primary": {"agents-md": {
-                "atoms": [{"name": "x", "descr_+": "It is on.", "descr_-": "It is off."}],
                 "static_rules": {"items": ["Alpha: a."], "formal": {"Alpha": {"formula": "x", "text_hash": "0123456789abcdef"}}}
             }}
         }));

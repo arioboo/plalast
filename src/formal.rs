@@ -3,7 +3,7 @@
 //! cannot hold together), pure and without side effects. Syntax: atoms `[a-z][a-z0-9_]*`, `true`, `false`, `!`, `&`, `|`, `->`,
 //! `<->` and parentheses; precedence `!` > `&` > `|` > `->` > `<->`, with `->` right associative.
 //!
-//! The memory holds them as clauses: `primary.agents-md.atoms` declares the atoms and each
+//! The memory holds them as clauses: `config.atoms` declares the atoms and each
 //! category may hold a `formal` map (rule name to `{formula, text_hash}`). [`load_atoms`] and
 //! [`load_clauses`] read and check them, collecting every error; [`text_hash`] hashes a rule text.
 
@@ -406,8 +406,8 @@ pub struct Clause {
     pub text_hash: String,
 }
 
-/// The atoms declared in `primary.agents-md.atoms`: their names, the `(atom, param path)` pairs
-/// of those tied to a boolean param, and the groups of `primary.agents-md.atom_groups` if any.
+/// The atoms declared in `config.atoms`: their names, the `(atom, param path)` pairs
+/// of those tied to a boolean param, and the groups of `config.atom_groups` if any.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Atoms {
     pub names: BTreeSet<String>,
@@ -415,8 +415,8 @@ pub struct Atoms {
     pub groups: Vec<Vec<String>>,
 }
 
-const ATOMS_PATH: &str = "primary.agents-md.atoms";
-const GROUPS_PATH: &str = "primary.agents-md.atom_groups";
+const ATOMS_PATH: &str = "config.atoms";
+const GROUPS_PATH: &str = "config.atom_groups";
 
 /// Words Lean reads as syntax: an atom with one of these names could not be written bare in the
 /// formula text that Lean re-parses.
@@ -484,7 +484,7 @@ fn nonblank<'a>(v: &'a Value, key: &str) -> Option<&'a str> {
         .filter(|t| !t.trim().is_empty())
 }
 
-/// Reads `primary.agents-md.atoms` (and `atom_groups`, if present) from the joined brain,
+/// Reads `config.atoms` (and `config.atom_groups`, if present) from the joined brain,
 /// collecting every error. Absent atoms give the empty set.
 ///
 /// # Errors
@@ -503,7 +503,7 @@ pub fn load_atoms(cfg: &Value) -> Result<Atoms, Vec<String>> {
 fn read_atoms(cfg: &Value) -> (Atoms, Vec<String>) {
     let mut out = Atoms::default();
     let mut errs = Vec::new();
-    let md = &cfg["primary"]["agents-md"];
+    let md = &cfg["config"];
     match md.get("atoms") {
         None => {}
         Some(Value::Array(list)) => {
@@ -2153,9 +2153,8 @@ mod tests {
 
     fn brain(atoms: Value, formal: Value) -> Value {
         json!({
-            "config": {"master_arch": true, "name": "x"},
+            "config": {"master_arch": true, "name": "x", "atoms": atoms},
             "primary": {"agents-md": {
-                "atoms": atoms,
                 "static_rules": {
                     "items": ["Alpha: first rule. More.", "Beta: second rule."],
                     "formal": formal
@@ -2193,7 +2192,7 @@ mod tests {
         let mut b = atom("b");
         b["param"] = json!("config.master_arch");
         let mut cfg = brain(json!([atom("a"), b, atom("c")]), json!({}));
-        cfg["primary"]["agents-md"]["atom_groups"] = json!([["a", "c"]]);
+        cfg["config"]["atom_groups"] = json!([["a", "c"]]);
         let at = load_atoms(&cfg).unwrap();
         assert_eq!(at.names.into_iter().collect::<Vec<_>>(), ["a", "b", "c"]);
         assert_eq!(
@@ -2214,15 +2213,12 @@ mod tests {
         let bad = |atoms: Value, groups: Option<Value>| {
             let mut cfg = brain(atoms, json!({}));
             if let Some(g) = groups {
-                cfg["primary"]["agents-md"]["atom_groups"] = g;
+                cfg["config"]["atom_groups"] = g;
             }
             load_atoms(&cfg).unwrap_err().join("\n")
         };
         let e = bad(json!([atom("dup"), atom("dup")]), None);
-        assert!(
-            e.contains("dup") && e.contains("primary.agents-md.atoms"),
-            "{e}"
-        );
+        assert!(e.contains("dup") && e.contains("config.atoms"), "{e}");
         for n in ["Master", "true"] {
             let e = bad(json!([atom(n)]), None);
             assert!(e.contains(n), "{e}");
@@ -2279,7 +2275,7 @@ mod tests {
         let cfg = brain(json!([atom("a")]), json!({"Alpha": entry("a & zed")}));
         let e = err_text(load_clauses(&cfg));
         assert!(
-            e.contains("atom `zed` is not declared in primary.agents-md.atoms"),
+            e.contains("atom `zed` is not declared in config.atoms"),
             "{e}"
         );
         assert!(e.contains("Alpha"), "{e}");
@@ -2671,8 +2667,7 @@ mod tests {
         let w = warnings(&cfg);
         assert!(
             w.iter()
-                .any(|x| x
-                    == "atom `b` is declared in primary.agents-md.atoms but no clause uses it"),
+                .any(|x| x == "atom `b` is declared in config.atoms but no clause uses it"),
             "{w:?}"
         );
         assert!(w.iter().all(|x| !x.contains("atom `a`")), "{w:?}");
@@ -2784,7 +2779,7 @@ mod tests {
                 a
             })
             .collect();
-        cfg["primary"]["agents-md"]["atoms"] = json!(list);
+        cfg["config"]["atoms"] = json!(list);
     }
 
     #[test]
@@ -2794,7 +2789,7 @@ mod tests {
             &[("static_rules", &[("Alpha", "(g1 -> x) & (p -> q)")])],
         );
         with_params(&mut cfg, &["x", "g1", "g2", "p", "q"], false);
-        cfg["primary"]["agents-md"]["atom_groups"] = json!([["g1", "g2"]]);
+        cfg["config"]["atom_groups"] = json!([["g1", "g2"]]);
         cfg["config"]["g2"] = json!(true);
         cfg["config"]["x"] = json!(false);
         let text = lean(&cfg);
@@ -2947,7 +2942,7 @@ mod tests {
             a["param"] = json!(p);
             list.push(a);
         }
-        let mut cfg = json!({"config": {"master_arch": true}, "primary": {"problems": {}, "agents-md": {"atoms": list}}});
+        let mut cfg = json!({"config": {"master_arch": true, "atoms": list}, "primary": {"problems": {}, "agents-md": {}}});
         for (cat, name, f) in rules {
             let text = format!("{name}: t.");
             let md = &mut cfg["primary"]["agents-md"][*cat];
@@ -3025,7 +3020,7 @@ mod tests {
     #[test]
     fn lean_adds_the_group_constraint_and_the_empty_space() {
         let mut cfg = toy(&["g1", "g2"], &[], &[("static_rules", "U", "g1 & g2")]);
-        cfg["primary"]["agents-md"]["atom_groups"] = json!([["g1", "g2"]]);
+        cfg["config"]["atom_groups"] = json!([["g1", "g2"]]);
         let text = lean(&cfg);
         assert!(
             text.contains("(((«g1»).toNat + («g2»).toNat) == 1)")

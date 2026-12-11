@@ -5,6 +5,7 @@ What happened in each commit, merge and branch of this repo, newest first, as `t
 
 | Date | Branch | Commit | Change |
 |---|---|---|---|
+| 2026-12-11 | feat/fantastics-config | `8f0fefb` | docs(superpowers): Design and plan of the fantastics in config. |
 | 2026-12-11 | feat/fantastics-config | `14ca241` | branch(fantastics-config): Created from develop, in a worktree of agents/workspace, to move the proven rules to config.fantastics. |
 | 2026-12-11 | develop | `14ca241` | docs(changes): Recorded the Superpowers integration merge. |
 | 2026-12-11 | develop | `48e500e` | merge(develop): Fast-forward merge of feat/superpowers-integration; its worktree removed and the branch deleted. |

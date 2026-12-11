@@ -7,7 +7,7 @@ The servers will be 24/7 on. This is a personal project on autonomous coding and
 
 Glossary (words, not rules):
 
-- When the user says "la memoria", "el contexto" or "el json" (memory, context, the json), they mean `memory.json`. "Los 4 fantásticos" are the sections of AGENTS.md (Reglas - estáticas, Premisas - estáticas, Premisas - dinámicas, Buenas prácticas, Preferencias): there are more than four, the name stays. The `Formula:` line under each rule is generated from its clause in `primary.agents-md`: the rule in logic, each atom described in `primary.agents-md.atoms`. In a formula `!` means not, `&` and, `|` or, `->` if … then, and `<->` exactly when.
+- When the user says "la memoria", "el contexto" or "el json" (memory, context, the json), they mean `memory.json`. "Los 4 fantásticos" are the sections of AGENTS.md (Reglas - estáticas, Premisas - estáticas, Premisas - dinámicas, Buenas prácticas, Preferencias): there are more than four, the name stays. The `Formula:` line under each rule is generated from its clause in `primary.agents-md`: the rule in logic, each atom described in `config.atoms`. In a formula `!` means not, `&` and, `|` or, `->` if … then, and `<->` exactly when.
 
 ## Reglas - estáticas (obligatory)
 

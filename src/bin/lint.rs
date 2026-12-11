@@ -524,12 +524,10 @@ fn lint_problems(cfg: &Value, f: &mut Findings) {
         }
         for n in names.iter().filter_map(Value::as_str) {
             // A rule name, or the path of a non-rule block of primary.agents-md (the glossary):
-            // not a category of rules, not the atoms.
+            // not a category of rules.
             let is_block = n.strip_prefix("primary.agents-md.").is_some_and(|key| {
                 let top = key.split('.').next().unwrap_or("");
-                plalast::lookup(cfg, n).is_some()
-                    && !plalast::fantastic::CATEGORIES.contains(&top)
-                    && !matches!(top, "atoms" | "atom_groups")
+                plalast::lookup(cfg, n).is_some() && !plalast::fantastic::CATEGORIES.contains(&top)
             });
             if !is_block && !rules.iter().any(|(_, r)| *r == n) {
                 f.error(

@@ -318,6 +318,380 @@
         "type": "file",
         "build": null
       }
+    ],
+    "atoms": [
+      {
+        "name": "write_outside_root",
+        "descr_+": "An agent writes a file outside the repo root.",
+        "descr_-": "Not writes inside the root, nor reads."
+      },
+      {
+        "name": "user_asked_write_outside",
+        "descr_+": "The user explicitly asked for that write outside the root.",
+        "descr_-": "Not consent implied by something else the user agreed to."
+      },
+      {
+        "name": "agent_changes_params",
+        "descr_+": "An agent changes or redesigns something in the params.",
+        "descr_-": "Not a change to the memory, which is updatable."
+      },
+      {
+        "name": "user_asked_params_change",
+        "descr_+": "The user explicitly said to make that change to the params.",
+        "descr_-": "Not a general approval of a plan that only implies it."
+      },
+      {
+        "name": "generated_file_hand_edited",
+        "descr_+": "A generated file is edited by hand.",
+        "descr_-": "Not a rebuild by the build tool."
+      },
+      {
+        "name": "memory_changed",
+        "descr_+": "The memory file was changed.",
+        "descr_-": "Not a change to the params or to a generated file."
+      },
+      {
+        "name": "params_changed",
+        "descr_+": "The params file was changed.",
+        "descr_-": "Not who changed it: the Params rule says that."
+      },
+      {
+        "name": "build_run",
+        "descr_+": "The build tool regenerated the docs after the change.",
+        "descr_-": "Not a check-only run."
+      },
+      {
+        "name": "secret_value_in_file",
+        "descr_+": "A secret value is written in a file outside the secrets folder.",
+        "descr_-": "Not a reference to it by environment variable."
+      },
+      {
+        "name": "secret_value_in_chat",
+        "descr_+": "A secret value appears in the chat.",
+        "descr_-": "Not the name of the variable that holds it."
+      },
+      {
+        "name": "secret_value_sent_out",
+        "descr_+": "A secret value is sent to an external service. A secret in a file that reaches others has been sent out (a world fact the Open source clause uses).",
+        "descr_-": "Not the name of a secret or of its variable."
+      },
+      {
+        "name": "master_arch",
+        "descr_+": "The master architecture is on: the main agent orchestrates subagents.",
+        "descr_-": "Not the cycle (`config.cycle_behavior`).",
+        "param": "config.master_arch"
+      },
+      {
+        "name": "cycle_behavior",
+        "descr_+": "Every task goes through the subagent cycle.",
+        "descr_-": "Not the master architecture, which the cycle needs.",
+        "param": "config.cycle_behavior"
+      },
+      {
+        "name": "orchestrator_delegates",
+        "descr_+": "The main agent splits the work and delegates it to subagents.",
+        "descr_-": "Not the main agent doing the tasks itself."
+      },
+      {
+        "name": "main_does_tasks",
+        "descr_+": "The main agent does every task itself.",
+        "descr_-": "Not delegation to subagents."
+      },
+      {
+        "name": "subagent_uses_git",
+        "descr_+": "A subagent uses git to change something: a commit, push, merge, rebase or branch change.",
+        "descr_-": "Not a subagent reading git history or diffs."
+      },
+      {
+        "name": "subagent_commits_only",
+        "descr_+": "Every git change a subagent makes is a commit on the work branch it was given.",
+        "descr_-": "Not a push, merge, rebase, branch change or deletion."
+      },
+      {
+        "name": "irreversible_change",
+        "descr_+": "A change that cannot be undone.",
+        "descr_-": "Not a change git or a backup can revert."
+      },
+      {
+        "name": "reaches_others",
+        "descr_+": "An action that reaches other people (a push, a message, a publication).",
+        "descr_-": "Not work that stays on this machine."
+      },
+      {
+        "name": "asked_first",
+        "descr_+": "The user was asked and agreed before the action.",
+        "descr_-": "Not showing the result afterwards."
+      },
+      {
+        "name": "second_memory",
+        "descr_+": "A second memory, copy or parallel source of truth exists beside memory.json and params.yaml.",
+        "descr_-": "Not a generated file, nor a symlink."
+      },
+      {
+        "name": "generated_in_sync",
+        "descr_+": "Every generated file equals its rebuild from memory.json and params.yaml. A hand-edited generated file is out of sync (a world fact the clauses use to link rules).",
+        "descr_-": "Not hand-written files."
+      },
+      {
+        "name": "duplicate_added",
+        "descr_+": "Something added duplicates what exists (a second way, file or vault for the same job).",
+        "descr_-": "Not a symlink to the one copy."
+      },
+      {
+        "name": "adds_new",
+        "descr_+": "An agent adds something new to the memory or the repo.",
+        "descr_-": "Not a deletion or an edit."
+      },
+      {
+        "name": "delete_or_modify_covers",
+        "descr_+": "Deleting what is obsolete or editing what exists would cover the need.",
+        "descr_-": "Not a need only an addition meets."
+      },
+      {
+        "name": "repo_public",
+        "descr_+": "Anyone can read the repo and propose changes.",
+        "descr_-": "Not who may merge."
+      },
+      {
+        "name": "other_lang_code_kept",
+        "descr_+": "Code in a language other than Rust stays in the repo.",
+        "descr_-": "Not outside Rust or C/C++ tools; not a one-off that is ported or deleted."
+      },
+      {
+        "name": "thin_bash_launcher",
+        "descr_+": "That code is a thin bash launcher a system calls by path.",
+        "descr_-": "Not logic in bash."
+      },
+      {
+        "name": "web_ui_typescript",
+        "descr_+": "That code is TypeScript for a web page or user interface.",
+        "descr_-": "Not backend or scripts."
+      },
+      {
+        "name": "git_commit_made",
+        "descr_+": "A commit, merge or new branch is made.",
+        "descr_-": "Not reading git."
+      },
+      {
+        "name": "change_recorded",
+        "descr_+": "Its entry is added to primary.changes (the hash goes in the next commit).",
+        "descr_-": "Not the commit message."
+      },
+      {
+        "name": "verify_run",
+        "descr_+": "pla-verify ran on the change before the commit.",
+        "descr_-": "Not a single tool run alone."
+      },
+      {
+        "name": "level_skipped",
+        "descr_+": "A verification level was skipped (its tool is missing).",
+        "descr_-": "Not a level that ran and failed."
+      },
+      {
+        "name": "skip_reported",
+        "descr_+": "The skipped level is said in the report.",
+        "descr_-": "Not hidden."
+      },
+      {
+        "name": "check_weakened",
+        "descr_+": "A test, proof or lint was weakened so that it passes.",
+        "descr_-": "Not a fix of the code or the contract."
+      },
+      {
+        "name": "info_moved_down",
+        "descr_+": "Information moves down (config > primary > data) in the memory.",
+        "descr_-": "Not a move up, nor a deletion."
+      },
+      {
+        "name": "data_field_without_destination",
+        "descr_+": "A field stays in `data` with no planned destination above.",
+        "descr_-": "Not a field that has one."
+      },
+      {
+        "name": "info_moved_up",
+        "descr_+": "Information moves up to a field that fits it better.",
+        "descr_-": "Not a new field written directly where it fits."
+      },
+      {
+        "name": "placed_by_descr",
+        "descr_+": "What is saved goes to the field whose descr_+ fits it and whose descr_- does not exclude it.",
+        "descr_-": "Not a field chosen by its name alone."
+      },
+      {
+        "name": "new_field_proposed",
+        "descr_+": "A new field is proposed because no existing one fits.",
+        "descr_-": "Not an existing field reused."
+      },
+      {
+        "name": "assistant_clutters_repo",
+        "descr_+": "An assistant writes its own drafts, reports or scripts outside `agents/`, the root included.",
+        "descr_-": "Not files the task asks for."
+      },
+      {
+        "name": "claude_dir_non_symlink",
+        "descr_+": "`.claude/` holds something that is not a symlink into `agents/`.",
+        "descr_-": "Not the git-ignored settings.local.json."
+      },
+      {
+        "name": "always_on_over_budget",
+        "descr_+": "The always-on docs exceed `config.lint.max_lines`.",
+        "descr_-": "Not the on-demand docs."
+      },
+      {
+        "name": "reference_always_on",
+        "descr_+": "A map, overview or reference material is always on instead of on demand.",
+        "descr_-": "Not docs about how to work, such as PROBLEMS.md and PROCEDURES.md; not a rule an agent cannot learn from the repo."
+      },
+      {
+        "name": "session_started",
+        "descr_+": "An agent session starts.",
+        "descr_-": "Not a resumed tool call."
+      },
+      {
+        "name": "session_recall_run",
+        "descr_+": "`pla-recall --session` runs at the start (the hook).",
+        "descr_-": "Not a later recall."
+      },
+      {
+        "name": "on_demand_in_context",
+        "descr_+": "An on-demand item is brought into the context.",
+        "descr_-": "Not an always-on doc."
+      },
+      {
+        "name": "recalled_on_demand",
+        "descr_+": "It came through `pla-recall --show <id>` or `pla-recall <term>`.",
+        "descr_-": "Not read from memory.json by hand."
+      },
+      {
+        "name": "tool_named",
+        "descr_+": "A text names a tool for a job.",
+        "descr_-": "Not a text about the problem only."
+      },
+      {
+        "name": "problem_stated_first",
+        "descr_+": "The problem it solves is said in plain language before the tool's name.",
+        "descr_-": "Not a name followed by its features."
+      },
+      {
+        "name": "rule_checkable",
+        "descr_+": "A rule can be checked by a tool the same way every time.",
+        "descr_-": "Not a rule that needs judgment."
+      },
+      {
+        "name": "rule_is_check",
+        "descr_+": "The rule is a hook or a check, with its reason next to it.",
+        "descr_-": "Not only an instruction."
+      },
+      {
+        "name": "rule_explained",
+        "descr_+": "The rule is explained well enough to follow without guessing.",
+        "descr_-": "Not a bare name."
+      },
+      {
+        "name": "number_needed",
+        "descr_+": "A number has to be computed for a task.",
+        "descr_-": "Not a number copied from a source."
+      },
+      {
+        "name": "calc_used",
+        "descr_+": "It comes from the exact result of `plalast::calc` / `pla-calc`.",
+        "descr_-": "Not computed in the head or a free-form script."
+      },
+      {
+        "name": "interruptor_changed",
+        "descr_+": "An interruptor in params.yaml (after the mark) is set or changed.",
+        "descr_-": "Not the default left unset."
+      },
+      {
+        "name": "finding_unfixed",
+        "descr_+": "A warning, error or issue is found and not fixed in the same step.",
+        "descr_-": "Not one fixed in that step."
+      },
+      {
+        "name": "finding_logged",
+        "descr_+": "It has an entry in `primary.log`.",
+        "descr_-": "Not only said in the chat."
+      },
+      {
+        "name": "finding_solved",
+        "descr_+": "The finding is solved.",
+        "descr_-": "Not worked around."
+      },
+      {
+        "name": "log_entry_open",
+        "descr_+": "Its log entry still has status open.",
+        "descr_-": "Not a closed entry."
+      },
+      {
+        "name": "zettel_note_written",
+        "descr_+": "A note is written in the agent zettelkasten.",
+        "descr_-": "Not a doc of the repo."
+      },
+      {
+        "name": "note_name_has_cdu",
+        "descr_+": "Its file name is the CDU code, then a kebab-case title.",
+        "descr_-": "Not a free name."
+      },
+      {
+        "name": "repo_text_in_english",
+        "descr_+": "Code, repo text and orders to orchestrators are in English.",
+        "descr_-": "Not the guides nor the chat with the user."
+      },
+      {
+        "name": "guide_in_spanish",
+        "descr_+": "The guides are in Spanish.",
+        "descr_-": "Not the code nor the repo docs."
+      },
+      {
+        "name": "user_chat_in_spanish",
+        "descr_+": "The agent talks with the user in Spanish.",
+        "descr_-": "Not orders to agents and tools."
+      },
+      {
+        "name": "key_has_both_descr",
+        "descr_+": "The key has a non-empty descr_+ and descr_- in the schema.",
+        "descr_-": "Not a key described by its name or a comment only."
+      },
+      {
+        "name": "verification_tool_built",
+        "descr_+": "An own verification tool or checker is built for the repo.",
+        "descr_-": "Not an existing tool installed or configured."
+      },
+      {
+        "name": "existing_tools_reviewed",
+        "descr_+": "Existing tools and others' ideas for that job were reviewed first.",
+        "descr_-": "Not a search done after building."
+      },
+      {
+        "name": "implementation_started",
+        "descr_+": "Code, memory or docs of a piece of work start being changed.",
+        "descr_-": "Not reading, exploring or a throwaway spike the user agreed to."
+      },
+      {
+        "name": "design_approved",
+        "descr_+": "The user approved the written design of that work.",
+        "descr_-": "Not agreement with an idea that was never written down."
+      },
+      {
+        "name": "plan_written",
+        "descr_+": "An implementation plan of that work is saved in `agents/superpowers/plans/`.",
+        "descr_-": "Not a to-do list kept only in the conversation."
+      },
+      {
+        "name": "task_done",
+        "descr_+": "A task of a plan is reported finished by whoever did it.",
+        "descr_-": "Not a task still in progress or blocked."
+      },
+      {
+        "name": "task_reviewed",
+        "descr_+": "That task was reviewed against its requirements and for quality.",
+        "descr_-": "Not a self-review by whoever did the task."
+      },
+      {
+        "name": "work_claimed_done",
+        "descr_+": "An agent says a piece of work is done, fixed or passing.",
+        "descr_-": "Not a progress report that says what is still missing."
+      }
     ]
   },
   "primary": {
@@ -1260,384 +1634,10 @@
           }
         }
       },
-      "atoms": [
-        {
-          "name": "write_outside_root",
-          "descr_+": "An agent writes a file outside the repo root.",
-          "descr_-": "Not writes inside the root, nor reads."
-        },
-        {
-          "name": "user_asked_write_outside",
-          "descr_+": "The user explicitly asked for that write outside the root.",
-          "descr_-": "Not consent implied by something else the user agreed to."
-        },
-        {
-          "name": "agent_changes_params",
-          "descr_+": "An agent changes or redesigns something in the params.",
-          "descr_-": "Not a change to the memory, which is updatable."
-        },
-        {
-          "name": "user_asked_params_change",
-          "descr_+": "The user explicitly said to make that change to the params.",
-          "descr_-": "Not a general approval of a plan that only implies it."
-        },
-        {
-          "name": "generated_file_hand_edited",
-          "descr_+": "A generated file is edited by hand.",
-          "descr_-": "Not a rebuild by the build tool."
-        },
-        {
-          "name": "memory_changed",
-          "descr_+": "The memory file was changed.",
-          "descr_-": "Not a change to the params or to a generated file."
-        },
-        {
-          "name": "params_changed",
-          "descr_+": "The params file was changed.",
-          "descr_-": "Not who changed it: the Params rule says that."
-        },
-        {
-          "name": "build_run",
-          "descr_+": "The build tool regenerated the docs after the change.",
-          "descr_-": "Not a check-only run."
-        },
-        {
-          "name": "secret_value_in_file",
-          "descr_+": "A secret value is written in a file outside the secrets folder.",
-          "descr_-": "Not a reference to it by environment variable."
-        },
-        {
-          "name": "secret_value_in_chat",
-          "descr_+": "A secret value appears in the chat.",
-          "descr_-": "Not the name of the variable that holds it."
-        },
-        {
-          "name": "secret_value_sent_out",
-          "descr_+": "A secret value is sent to an external service. A secret in a file that reaches others has been sent out (a world fact the Open source clause uses).",
-          "descr_-": "Not the name of a secret or of its variable."
-        },
-        {
-          "name": "master_arch",
-          "descr_+": "The master architecture is on: the main agent orchestrates subagents.",
-          "descr_-": "Not the cycle (`config.cycle_behavior`).",
-          "param": "config.master_arch"
-        },
-        {
-          "name": "cycle_behavior",
-          "descr_+": "Every task goes through the subagent cycle.",
-          "descr_-": "Not the master architecture, which the cycle needs.",
-          "param": "config.cycle_behavior"
-        },
-        {
-          "name": "orchestrator_delegates",
-          "descr_+": "The main agent splits the work and delegates it to subagents.",
-          "descr_-": "Not the main agent doing the tasks itself."
-        },
-        {
-          "name": "main_does_tasks",
-          "descr_+": "The main agent does every task itself.",
-          "descr_-": "Not delegation to subagents."
-        },
-        {
-          "name": "subagent_uses_git",
-          "descr_+": "A subagent uses git to change something: a commit, push, merge, rebase or branch change.",
-          "descr_-": "Not a subagent reading git history or diffs."
-        },
-        {
-          "name": "subagent_commits_only",
-          "descr_+": "Every git change a subagent makes is a commit on the work branch it was given.",
-          "descr_-": "Not a push, merge, rebase, branch change or deletion."
-        },
-        {
-          "name": "irreversible_change",
-          "descr_+": "A change that cannot be undone.",
-          "descr_-": "Not a change git or a backup can revert."
-        },
-        {
-          "name": "reaches_others",
-          "descr_+": "An action that reaches other people (a push, a message, a publication).",
-          "descr_-": "Not work that stays on this machine."
-        },
-        {
-          "name": "asked_first",
-          "descr_+": "The user was asked and agreed before the action.",
-          "descr_-": "Not showing the result afterwards."
-        },
-        {
-          "name": "second_memory",
-          "descr_+": "A second memory, copy or parallel source of truth exists beside memory.json and params.yaml.",
-          "descr_-": "Not a generated file, nor a symlink."
-        },
-        {
-          "name": "generated_in_sync",
-          "descr_+": "Every generated file equals its rebuild from memory.json and params.yaml. A hand-edited generated file is out of sync (a world fact the clauses use to link rules).",
-          "descr_-": "Not hand-written files."
-        },
-        {
-          "name": "duplicate_added",
-          "descr_+": "Something added duplicates what exists (a second way, file or vault for the same job).",
-          "descr_-": "Not a symlink to the one copy."
-        },
-        {
-          "name": "adds_new",
-          "descr_+": "An agent adds something new to the memory or the repo.",
-          "descr_-": "Not a deletion or an edit."
-        },
-        {
-          "name": "delete_or_modify_covers",
-          "descr_+": "Deleting what is obsolete or editing what exists would cover the need.",
-          "descr_-": "Not a need only an addition meets."
-        },
-        {
-          "name": "repo_public",
-          "descr_+": "Anyone can read the repo and propose changes.",
-          "descr_-": "Not who may merge."
-        },
-        {
-          "name": "other_lang_code_kept",
-          "descr_+": "Code in a language other than Rust stays in the repo.",
-          "descr_-": "Not outside Rust or C/C++ tools; not a one-off that is ported or deleted."
-        },
-        {
-          "name": "thin_bash_launcher",
-          "descr_+": "That code is a thin bash launcher a system calls by path.",
-          "descr_-": "Not logic in bash."
-        },
-        {
-          "name": "web_ui_typescript",
-          "descr_+": "That code is TypeScript for a web page or user interface.",
-          "descr_-": "Not backend or scripts."
-        },
-        {
-          "name": "git_commit_made",
-          "descr_+": "A commit, merge or new branch is made.",
-          "descr_-": "Not reading git."
-        },
-        {
-          "name": "change_recorded",
-          "descr_+": "Its entry is added to primary.changes (the hash goes in the next commit).",
-          "descr_-": "Not the commit message."
-        },
-        {
-          "name": "verify_run",
-          "descr_+": "pla-verify ran on the change before the commit.",
-          "descr_-": "Not a single tool run alone."
-        },
-        {
-          "name": "level_skipped",
-          "descr_+": "A verification level was skipped (its tool is missing).",
-          "descr_-": "Not a level that ran and failed."
-        },
-        {
-          "name": "skip_reported",
-          "descr_+": "The skipped level is said in the report.",
-          "descr_-": "Not hidden."
-        },
-        {
-          "name": "check_weakened",
-          "descr_+": "A test, proof or lint was weakened so that it passes.",
-          "descr_-": "Not a fix of the code or the contract."
-        },
-        {
-          "name": "info_moved_down",
-          "descr_+": "Information moves down (config > primary > data) in the memory.",
-          "descr_-": "Not a move up, nor a deletion."
-        },
-        {
-          "name": "data_field_without_destination",
-          "descr_+": "A field stays in `data` with no planned destination above.",
-          "descr_-": "Not a field that has one."
-        },
-        {
-          "name": "info_moved_up",
-          "descr_+": "Information moves up to a field that fits it better.",
-          "descr_-": "Not a new field written directly where it fits."
-        },
-        {
-          "name": "placed_by_descr",
-          "descr_+": "What is saved goes to the field whose descr_+ fits it and whose descr_- does not exclude it.",
-          "descr_-": "Not a field chosen by its name alone."
-        },
-        {
-          "name": "new_field_proposed",
-          "descr_+": "A new field is proposed because no existing one fits.",
-          "descr_-": "Not an existing field reused."
-        },
-        {
-          "name": "assistant_clutters_repo",
-          "descr_+": "An assistant writes its own drafts, reports or scripts outside `agents/`, the root included.",
-          "descr_-": "Not files the task asks for."
-        },
-        {
-          "name": "claude_dir_non_symlink",
-          "descr_+": "`.claude/` holds something that is not a symlink into `agents/`.",
-          "descr_-": "Not the git-ignored settings.local.json."
-        },
-        {
-          "name": "always_on_over_budget",
-          "descr_+": "The always-on docs exceed `config.lint.max_lines`.",
-          "descr_-": "Not the on-demand docs."
-        },
-        {
-          "name": "reference_always_on",
-          "descr_+": "A map, overview or reference material is always on instead of on demand.",
-          "descr_-": "Not docs about how to work, such as PROBLEMS.md and PROCEDURES.md; not a rule an agent cannot learn from the repo."
-        },
-        {
-          "name": "session_started",
-          "descr_+": "An agent session starts.",
-          "descr_-": "Not a resumed tool call."
-        },
-        {
-          "name": "session_recall_run",
-          "descr_+": "`pla-recall --session` runs at the start (the hook).",
-          "descr_-": "Not a later recall."
-        },
-        {
-          "name": "on_demand_in_context",
-          "descr_+": "An on-demand item is brought into the context.",
-          "descr_-": "Not an always-on doc."
-        },
-        {
-          "name": "recalled_on_demand",
-          "descr_+": "It came through `pla-recall --show <id>` or `pla-recall <term>`.",
-          "descr_-": "Not read from memory.json by hand."
-        },
-        {
-          "name": "tool_named",
-          "descr_+": "A text names a tool for a job.",
-          "descr_-": "Not a text about the problem only."
-        },
-        {
-          "name": "problem_stated_first",
-          "descr_+": "The problem it solves is said in plain language before the tool's name.",
-          "descr_-": "Not a name followed by its features."
-        },
-        {
-          "name": "rule_checkable",
-          "descr_+": "A rule can be checked by a tool the same way every time.",
-          "descr_-": "Not a rule that needs judgment."
-        },
-        {
-          "name": "rule_is_check",
-          "descr_+": "The rule is a hook or a check, with its reason next to it.",
-          "descr_-": "Not only an instruction."
-        },
-        {
-          "name": "rule_explained",
-          "descr_+": "The rule is explained well enough to follow without guessing.",
-          "descr_-": "Not a bare name."
-        },
-        {
-          "name": "number_needed",
-          "descr_+": "A number has to be computed for a task.",
-          "descr_-": "Not a number copied from a source."
-        },
-        {
-          "name": "calc_used",
-          "descr_+": "It comes from the exact result of `plalast::calc` / `pla-calc`.",
-          "descr_-": "Not computed in the head or a free-form script."
-        },
-        {
-          "name": "interruptor_changed",
-          "descr_+": "An interruptor in params.yaml (after the mark) is set or changed.",
-          "descr_-": "Not the default left unset."
-        },
-        {
-          "name": "finding_unfixed",
-          "descr_+": "A warning, error or issue is found and not fixed in the same step.",
-          "descr_-": "Not one fixed in that step."
-        },
-        {
-          "name": "finding_logged",
-          "descr_+": "It has an entry in `primary.log`.",
-          "descr_-": "Not only said in the chat."
-        },
-        {
-          "name": "finding_solved",
-          "descr_+": "The finding is solved.",
-          "descr_-": "Not worked around."
-        },
-        {
-          "name": "log_entry_open",
-          "descr_+": "Its log entry still has status open.",
-          "descr_-": "Not a closed entry."
-        },
-        {
-          "name": "zettel_note_written",
-          "descr_+": "A note is written in the agent zettelkasten.",
-          "descr_-": "Not a doc of the repo."
-        },
-        {
-          "name": "note_name_has_cdu",
-          "descr_+": "Its file name is the CDU code, then a kebab-case title.",
-          "descr_-": "Not a free name."
-        },
-        {
-          "name": "repo_text_in_english",
-          "descr_+": "Code, repo text and orders to orchestrators are in English.",
-          "descr_-": "Not the guides nor the chat with the user."
-        },
-        {
-          "name": "guide_in_spanish",
-          "descr_+": "The guides are in Spanish.",
-          "descr_-": "Not the code nor the repo docs."
-        },
-        {
-          "name": "user_chat_in_spanish",
-          "descr_+": "The agent talks with the user in Spanish.",
-          "descr_-": "Not orders to agents and tools."
-        },
-        {
-          "name": "key_has_both_descr",
-          "descr_+": "The key has a non-empty descr_+ and descr_- in the schema.",
-          "descr_-": "Not a key described by its name or a comment only."
-        },
-        {
-          "name": "verification_tool_built",
-          "descr_+": "An own verification tool or checker is built for the repo.",
-          "descr_-": "Not an existing tool installed or configured."
-        },
-        {
-          "name": "existing_tools_reviewed",
-          "descr_+": "Existing tools and others' ideas for that job were reviewed first.",
-          "descr_-": "Not a search done after building."
-        },
-        {
-          "name": "implementation_started",
-          "descr_+": "Code, memory or docs of a piece of work start being changed.",
-          "descr_-": "Not reading, exploring or a throwaway spike the user agreed to."
-        },
-        {
-          "name": "design_approved",
-          "descr_+": "The user approved the written design of that work.",
-          "descr_-": "Not agreement with an idea that was never written down."
-        },
-        {
-          "name": "plan_written",
-          "descr_+": "An implementation plan of that work is saved in `agents/superpowers/plans/`.",
-          "descr_-": "Not a to-do list kept only in the conversation."
-        },
-        {
-          "name": "task_done",
-          "descr_+": "A task of a plan is reported finished by whoever did it.",
-          "descr_-": "Not a task still in progress or blocked."
-        },
-        {
-          "name": "task_reviewed",
-          "descr_+": "That task was reviewed against its requirements and for quality.",
-          "descr_-": "Not a self-review by whoever did the task."
-        },
-        {
-          "name": "work_claimed_done",
-          "descr_+": "An agent says a piece of work is done, fixed or passing.",
-          "descr_-": "Not a progress report that says what is still missing."
-        }
-      ],
       "glossary": {
         "intro": "Glossary (words, not rules):",
         "items": [
-          "When the user says \"la memoria\", \"el contexto\" or \"el json\" (memory, context, the json), they mean `memory.json`. \"Los 4 fantásticos\" are the sections of AGENTS.md (Reglas - estáticas, Premisas - estáticas, Premisas - dinámicas, Buenas prácticas, Preferencias): there are more than four, the name stays. The `Formula:` line under each rule is generated from its clause in `primary.agents-md`: the rule in logic, each atom described in `primary.agents-md.atoms`. In a formula `!` means not, `&` and, `|` or, `->` if … then, and `<->` exactly when."
+          "When the user says \"la memoria\", \"el contexto\" or \"el json\" (memory, context, the json), they mean `memory.json`. \"Los 4 fantásticos\" are the sections of AGENTS.md (Reglas - estáticas, Premisas - estáticas, Premisas - dinámicas, Buenas prácticas, Preferencias): there are more than four, the name stays. The `Formula:` line under each rule is generated from its clause in `primary.agents-md`: the rule in logic, each atom described in `config.atoms`. In a formula `!` means not, `&` and, `|` or, `->` if … then, and `<->` exactly when."
         ]
       }
     },
@@ -2650,6 +2650,13 @@
         "commit": "14ca241",
         "change": "branch(fantastics-config)",
         "descr": "Created from develop, in a worktree of agents/workspace, to move the proven rules to config.fantastics."
+      },
+      {
+        "date": "2026-12-11",
+        "branch": "feat/fantastics-config",
+        "commit": "8f0fefb",
+        "change": "docs(superpowers)",
+        "descr": "Design and plan of the fantastics in config."
       }
     ],
     "index": {
@@ -3149,8 +3156,8 @@
           "descr_+": "The Preferencias section: `items`, preferences of the project owner.",
           "descr_-": "Not rules that must never bend: those are premises or checks."
         },
-        "primary.agents-md.atoms": {
-          "descr_+": "The atoms of the formal clauses: a list of `{name, descr_+, descr_-, param?}`; `name` is lowercase snake case, `param` the dotted path of a boolean param the user fixes (such as `config.master_arch`). Declared once, used by the `formal` map of each category.",
+        "config.atoms": {
+          "descr_+": "The atoms of the formal clauses: a list of `{name, descr_+, descr_-, param?}`; `name` is lowercase snake case, `param` the dotted path of a boolean param the user fixes (such as `config.master_arch`). Declared once in `config`, used by the formula of every fantastic.",
           "descr_-": "Not rules and not rendered in any doc; not the values of the params, which stay in params.yaml."
         },
         "primary.features": {

@@ -688,15 +688,11 @@ mod tests {
             paths.push(path_of(key));
             blocks.push(json!({"type": "list", "ref": format!("{}.items", path_of(key))}));
         }
-        agents.insert(
-            "atoms".to_string(),
-            json!([
+        json!({
+            "config": {"obligatory": paths, "atoms": [
                 {"name": "x", "descr_+": "It is on.", "descr_-": "It is off."},
                 {"name": "y", "descr_+": "It is up.", "descr_-": "It is down."}
-            ]),
-        );
-        json!({
-            "config": {"obligatory": paths},
+            ]},
             "primary": {
                 "agents-md": agents,
                 "problems": {"items": {"p": {"solved_by": solved}}},

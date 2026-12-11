@@ -321,7 +321,7 @@ pub fn lookup<'a>(cfg: &'a Value, dotted: &str) -> Option<&'a Value> {
 // ---------- registries: pla-lint fails when the brain and these drift apart ----------
 
 /// Keys of `config`, in file order, and the tools that handle each.
-pub const CONFIG_KEYS: [(&str, &str); 16] = [
+pub const CONFIG_KEYS: [(&str, &str); 17] = [
     ("descr_+", "build (brain_keys), recall, lint"),
     ("descr_-", "build (brain_keys), recall, lint"),
     (
@@ -335,6 +335,10 @@ pub const CONFIG_KEYS: [(&str, &str); 16] = [
     (
         "structure",
         "build (every path), lint (pairing with primary.structure), recall, audit",
+    ),
+    (
+        "atoms",
+        "formal (clauses, Lean, stars), build (Clauses.lean), lint",
     ),
     (
         "mem_level",
