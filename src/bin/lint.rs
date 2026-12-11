@@ -958,11 +958,29 @@ fn lint_plain_data(root: &Path, cfg: &Value, f: &mut Findings) {
         if !numbered {
             f.error(M, format!("primary.features.{k}: keys are feature_<n>"));
         }
-        for field in ["descr", "status"] {
+        for field in ["descr", "status", "commit", "prd"] {
             if !v[field].is_string() {
                 f.error(
                     M,
                     format!("primary.features.{k}: `{field}` must be a string"),
+                );
+            }
+        }
+        // A task's final commit and its PRD, when given, exist.
+        if let Some(h) = str_of(v, "commit").filter(|h| !h.is_empty()) {
+            let obj = format!("{h}^{{commit}}");
+            if !matches!(run(root, "git", &["cat-file", "-e", &obj]), Ok((true, _))) {
+                f.error(
+                    M,
+                    format!("primary.features.{k}: commit `{h}` is not in git"),
+                );
+            }
+        }
+        if let Some(p) = str_of(v, "prd").filter(|p| !p.is_empty()) {
+            if !root.join(p).is_file() {
+                f.error(
+                    M,
+                    format!("primary.features.{k}: PRD `{p}` is not a file of the repo"),
                 );
             }
         }
@@ -1326,6 +1344,33 @@ fn lint_rust(root: &Path, f: &mut Findings) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn features_carry_commit_and_prd() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let run = |feature: Value| {
+            let cfg = json!({"primary": {"features": {"feature_1": feature}, "changes": []}});
+            let mut f = Findings::default();
+            lint_plain_data(root, &cfg, &mut f);
+            f.items
+                .into_iter()
+                .map(|(_, _, m)| m)
+                .collect::<Vec<_>>()
+                .join("\n")
+        };
+        let ok =
+            run(json!({"descr": "d", "status": "done", "commit": "0f6f37b", "prd": "Cargo.toml"}));
+        assert!(!ok.contains("feature_1"), "{ok}");
+        let empty = run(json!({"descr": "d", "status": "done", "commit": "", "prd": ""}));
+        assert!(!empty.contains("feature_1"), "{empty}");
+        let e = run(json!({"descr": "d", "status": "done", "commit": 7, "prd": ""}));
+        assert!(e.contains("`commit` must be a string"), "{e}");
+        let e = run(json!({"descr": "d", "status": "done", "commit": "deadbee", "prd": ""}));
+        assert!(e.contains("commit `deadbee` is not in git"), "{e}");
+        let e =
+            run(json!({"descr": "d", "status": "done", "commit": "", "prd": "agents/nowhere.md"}));
+        assert!(e.contains("`agents/nowhere.md` is not a file"), "{e}");
+    }
 
     #[test]
     fn a_feat_branch_needs_its_prd() {

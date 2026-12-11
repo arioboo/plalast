@@ -1520,20 +1520,24 @@
             },
             {
               "type": "paragraph",
-              "text": "Features of the project and their status. Source: `primary.features` in `memory.json`."
+              "text": "The tasks of the project, with their status, final commit and PRD. Source: `primary.features` in `memory.json`."
             },
             {
               "type": "table",
               "ref": "primary.features",
               "header": [
-                "Feature",
+                "Task",
                 "Description",
-                "Status"
+                "Status",
+                "Commit",
+                "PRD"
               ],
               "row": [
                 "{key}",
                 "{descr}",
-                "{status}"
+                "{status}",
+                "{commit}",
+                "{prd}"
               ]
             }
           ],
@@ -1772,11 +1776,39 @@
     "features": {
       "feature_1": {
         "descr": "Verus + Rust",
-        "status": "done"
+        "status": "done",
+        "commit": "",
+        "prd": ""
       },
       "feature_2": {
         "descr": "agent-zettelkasten",
-        "status": "pending"
+        "status": "pending",
+        "commit": "",
+        "prd": ""
+      },
+      "feature_3": {
+        "descr": "Superpowers integration: plalast-implementer and plalast-reviewer, the Superpowers workflow premise",
+        "status": "done",
+        "commit": "48e500e",
+        "prd": ""
+      },
+      "feature_4": {
+        "descr": "The proven fantastics in config.fantastics and their atoms in config.atoms",
+        "status": "done",
+        "commit": "2882eaf",
+        "prd": ""
+      },
+      "feature_5": {
+        "descr": "A generated PRD per task, required on every feat branch",
+        "status": "done",
+        "commit": "1a36a00",
+        "prd": "agents/superpowers/prds/PRD_prd-per-task.md"
+      },
+      "feature_6": {
+        "descr": "The features of the memory record the tasks: final commit, status and PRD",
+        "status": "in progress",
+        "commit": "",
+        "prd": "agents/superpowers/prds/PRD_features-as-tasks.md"
       }
     },
     "log": [
@@ -2866,6 +2898,27 @@
         "commit": "2dfa5ee",
         "change": "docs(changes)",
         "descr": "Recorded the PRD-per-task merge."
+      },
+      {
+        "date": "2026-12-11",
+        "branch": "develop",
+        "commit": "1385fde",
+        "change": "docs(agents)",
+        "descr": "A finished task's branch is pushed and its pull request into develop opened without asking."
+      },
+      {
+        "date": "2026-12-11",
+        "branch": "main",
+        "commit": "1385fde",
+        "change": "merge(main)",
+        "descr": "Fast-forward of main to develop."
+      },
+      {
+        "date": "2026-12-11",
+        "branch": "feat/features-as-tasks",
+        "commit": "1385fde",
+        "change": "branch(features-as-tasks)",
+        "descr": "Created from develop to record the tasks in primary.features."
       }
     ],
     "index": {
@@ -3362,8 +3415,8 @@
           "descr_-": "Not rules and not rendered in any doc; not the values of the params, which stay in params.yaml."
         },
         "primary.features": {
-          "descr_+": "Features of the project, as `feature_<n>` -> `{descr, status}` (both strings).",
-          "descr_-": "Not a roadmap of ideas, not the record of what was done (`primary.changes`)."
+          "descr_+": "The tasks of the project, as `feature_<n>` -> `{descr, status, commit, prd}` (all strings): what it is, its status, its final commit (empty while unknown or unfinished) and the path of its PRD (empty when it has none).",
+          "descr_-": "Not a roadmap of ideas, not the record of every commit (`primary.changes`)."
         },
         "primary.log": {
           "descr_+": "Warnings, errors and issues: entries `{date, level, where, descr, status}` with `level` warning, error or issue and `status` open or closed; LOG.md shows them newest first.",

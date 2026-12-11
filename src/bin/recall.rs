@@ -209,10 +209,13 @@ fn plain_data(cfg: &Value) -> Vec<(String, String)> {
             .as_str()
             .filter(|s| !s.is_empty())
             .unwrap_or("(no description)");
-        out.push((
-            "primary.features".to_string(),
-            format!("{k} [{status}] {descr}"),
-        ));
+        let mut line = format!("{k} [{status}] {descr}");
+        for (label, field) in [("commit", "commit"), ("PRD", "prd")] {
+            if let Some(x) = v[field].as_str().filter(|x| !x.is_empty()) {
+                line.push_str(&format!(" | {label} {x}"));
+            }
+        }
+        out.push(("primary.features".to_string(), line));
     }
     for (id, p) in plalast::problems(cfg) {
         let solved: Vec<&str> = arr(p, "solved_by")

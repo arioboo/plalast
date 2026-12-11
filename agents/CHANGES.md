@@ -5,6 +5,9 @@ What happened in each commit, merge and branch of this repo, newest first, as `t
 
 | Date | Branch | Commit | Change |
 |---|---|---|---|
+| 2026-12-11 | feat/features-as-tasks | `1385fde` | branch(features-as-tasks): Created from develop to record the tasks in primary.features. |
+| 2026-12-11 | main | `1385fde` | merge(main): Fast-forward of main to develop. |
+| 2026-12-11 | develop | `1385fde` | docs(agents): A finished task's branch is pushed and its pull request into develop opened without asking. |
 | 2026-12-11 | develop | `2dfa5ee` | docs(changes): Recorded the PRD-per-task merge. |
 | 2026-12-11 | develop | `1a36a00` | merge(develop): Fast-forward merge of feat/prd-per-task: a generated PRD per task. |
 | 2026-12-11 | feat/prd-per-task | `1a36a00` | docs(superpowers): When blocked, a ruling goes to the final report; the plan ticked. |
