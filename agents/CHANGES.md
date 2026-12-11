@@ -5,6 +5,8 @@ What happened in each commit, merge and branch of this repo, newest first, as `t
 
 | Date | Branch | Commit | Change |
 |---|---|---|---|
+| 2026-12-11 | main | `3f7d9f4` | merge(main): Fast-forward merge of develop through pull request 1. |
+| 2026-12-11 | develop | `3f7d9f4` | docs(changes): Recorded the fantastics merge. |
 | 2026-12-11 | develop | `2882eaf` | merge(develop): Fast-forward merge of feat/fantastics-config into develop. |
 | 2026-12-11 | feat/fantastics-config | `2882eaf` | docs(memory): Notes of every fantastic; config describes the fantastics and the atoms. |
 | 2026-12-11 | feat/fantastics-config | `db3bf78` | refactor(memory): The 30 proven rules live in config.fantastics; solved_by names ids; params list types; AGENTS.md, Lean and stars unchanged. |
