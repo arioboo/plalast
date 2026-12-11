@@ -11,4 +11,4 @@ The tasks of the project, with their status, final commit and PRD. Source: `prim
 | feature_5 | A generated PRD per task, required on every feat branch | done | 1a36a00 | agents/superpowers/prds/PRD_prd-per-task.md |
 | feature_6 | The features of the memory record the tasks: final commit, status and PRD | done | 366525f | agents/superpowers/prds/PRD_features-as-tasks.md |
 | feature_7 | Memory cleanup: stale texts, the vault link, portable hooks, pla-audit ok lines | done | 7fd62fa | agents/superpowers/prds/PRD_memory-cleanup.md |
-| feature_8 | Remove the empty module folders (rules, mcp) and feature_2, which is not a task of this repo | in progress |  | agents/superpowers/prds/PRD_remove-empty-modules.md |
+| feature_8 | Remove the empty module folders (rules, mcp) and feature_2, which is not a task of this repo | done | 778170d | agents/superpowers/prds/PRD_remove-empty-modules.md |

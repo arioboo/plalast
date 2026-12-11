@@ -5,6 +5,7 @@ What happened in each commit, merge and branch of this repo, newest first, as `t
 
 | Date | Branch | Commit | Change |
 |---|---|---|---|
+| 2026-12-11 | feat/remove-empty-modules | `778170d` | refactor(agents): The empty rules and connectors module kinds, the .claude/rules link and feature_2 removed; the MCP candidates kept. |
 | 2026-12-11 | feat/remove-empty-modules | `d119c6d` | branch(remove-empty-modules): Created from develop to delete the empty module folders and feature_2. |
 | 2026-12-11 | develop | `d119c6d` | merge(develop): Fast-forward merge of feat/memory-cleanup through pull request 3. |
 | 2026-12-11 | develop | `d119c6d` | docs(memory): feature_7 done; the memory-cleanup plan ticked. |

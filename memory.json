@@ -1795,8 +1795,8 @@
       },
       "feature_8": {
         "descr": "Remove the empty module folders (rules, mcp) and feature_2, which is not a task of this repo",
-        "status": "in progress",
-        "commit": "",
+        "status": "done",
+        "commit": "778170d",
         "prd": "agents/superpowers/prds/PRD_remove-empty-modules.md"
       }
     },
@@ -2964,6 +2964,13 @@
         "commit": "d119c6d",
         "change": "branch(remove-empty-modules)",
         "descr": "Created from develop to delete the empty module folders and feature_2."
+      },
+      {
+        "date": "2026-12-11",
+        "branch": "feat/remove-empty-modules",
+        "commit": "778170d",
+        "change": "refactor(agents)",
+        "descr": "The empty rules and connectors module kinds, the .claude/rules link and feature_2 removed; the MCP candidates kept."
       }
     ],
     "index": {
