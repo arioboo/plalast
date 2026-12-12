@@ -1601,7 +1601,7 @@ mod tests {
                     "log": [],
                     "agents-md": {
                         "static_premises": {"brain_keys_intro": "intro"},
-                        "glossary": {"items": ["word"]}
+                        "glossary": {"text": "word"}
                     },
                     "problems": {"definition": "d", "items": {"p-one": {
                         "title": "T", "statement": "A problem in words.", "solved_by": [by]

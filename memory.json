@@ -1788,7 +1788,7 @@
         "date": "2026-11-28",
         "level": "warning",
         "where": "pla-build --guard",
-        "descr": "The Claude Code hook sees Edit, Write and NotebookEdit, not what a shell command writes; for those writes only the rule Write only inside the root protects the machine.",
+        "descr": "The Claude Code hook sees Edit, Write and NotebookEdit, not what a shell command writes; for those writes only the rule Write only inside the root protects the machine. Decision of the user (2026-12-12): no sandbox; the rule stays the only protection.",
         "status": "open"
       },
       {
@@ -1914,7 +1914,7 @@
         "date": "2026-12-10",
         "level": "warning",
         "where": "Cargo.toml (cadical 0.1.16)",
-        "descr": "Vendors CaDiCaL 1.9.5 (2.x needs bindgen/libclang); building needs a C++ compiler; maintenance of the crate to watch with pla-audit deps.",
+        "descr": "Vendors CaDiCaL 1.9.5 (2.x needs bindgen/libclang); building needs a C++ compiler; maintenance of the crate to watch with pla-audit deps. Possible migration: cadical-sys 0.8 (cxx, no libclang, CaDiCaL 2.x).",
         "status": "open"
       },
       {
@@ -2957,6 +2957,13 @@
       },
       {
         "date": "2026-12-12",
+        "branch": "develop",
+        "commit": "1d3dc56",
+        "change": "docs(plans)",
+        "descr": "fantastics-in-config plan ticked."
+      },
+      {
+        "date": "2026-12-12",
         "branch": "feat/log-warnings",
         "commit": "a5f22e4",
         "change": "docs(superpowers)",
@@ -2968,6 +2975,13 @@
         "commit": "50e9d99",
         "change": "fix(fantastic)",
         "descr": "Folder references must exist on disk."
+      },
+      {
+        "date": "2026-12-12",
+        "branch": "feat/log-warnings",
+        "commit": "e054ea7",
+        "change": "docs(memory)",
+        "descr": "Shorter always-on texts, margin at low."
       }
     ],
     "index": {
