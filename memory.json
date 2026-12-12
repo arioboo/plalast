@@ -2971,6 +2971,13 @@
         "commit": "778170d",
         "change": "refactor(agents)",
         "descr": "The empty rules and connectors module kinds, the .claude/rules link and feature_2 removed; the MCP candidates kept."
+      },
+      {
+        "date": "2026-12-12",
+        "branch": "develop",
+        "commit": "6ac068c",
+        "change": "docs(memory)",
+        "descr": "feature_8 marked done."
       }
     ],
     "index": {
