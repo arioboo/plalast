@@ -1945,8 +1945,8 @@
         "date": "2026-12-10",
         "level": "warning",
         "where": "plalast::fantastic references",
-        "descr": "\"(see `path`)\" passes for any file under a listed folder, because the check reads the memory, not the disk.",
-        "status": "open"
+        "descr": "\"(see `path`)\" passed for any file under a listed folder, because the check read the memory, not the disk. Solved: a path accepted only through a listed folder must now exist on disk relative to the repo root (`is_listed_path` in src/fantastic.rs).",
+        "status": "closed"
       },
       {
         "date": "2026-12-10",
@@ -2978,6 +2978,13 @@
         "commit": "6ac068c",
         "change": "docs(memory)",
         "descr": "feature_8 marked done."
+      },
+      {
+        "date": "2026-12-12",
+        "branch": "feat/log-warnings",
+        "commit": "a5f22e4",
+        "change": "docs(superpowers)",
+        "descr": "Design and plan of log-warnings."
       }
     ],
     "index": {

@@ -374,12 +374,18 @@ fn is_memory_reference(cfg: &Value, tok: &str) -> bool {
     dots.len() == 1 && FILE_EXTENSIONS.contains(&&tok[dots[0] + 1..])
 }
 
-/// Whether `tok` is a path of `config.structure` or lies under a listed folder.
+/// Whether `tok` is a path of `config.structure`, or lies under a listed folder and exists on
+/// disk relative to the repo root (the memory alone does not list every file of a folder).
 fn is_listed_path(cfg: &Value, tok: &str) -> bool {
-    crate::structure(cfg)
+    let paths: Vec<String> = crate::structure(cfg)
         .iter()
         .filter_map(|e| crate::entry_path(cfg, e))
-        .any(|p| p == tok || (p.ends_with('/') && (tok.starts_with(&p) || format!("{tok}/") == p)))
+        .collect();
+    paths.iter().any(|p| p == tok)
+        || (paths
+            .iter()
+            .any(|p| p.ends_with('/') && (tok.starts_with(p.as_str()) || format!("{tok}/") == *p))
+            && crate::find_root().is_ok_and(|root| root.join(tok).exists()))
 }
 
 /// The backticked tokens of a text without `<` or a space.
@@ -1274,7 +1280,7 @@ mod tests {
 
     #[test]
     fn references_must_point_at_something_that_exists() {
-        let ok = with_texts("Alpha: (see Beta) (see Reglas - estáticas) (see `agents/x.md`) `config.keep` `primary.mode.demo` `memory.json` `agents/skills/<name>` `a b/c`.");
+        let ok = with_texts("Alpha: (see Beta) (see Reglas - estáticas) (see `agents/BUILD.md`) `config.keep` `primary.mode.demo` `memory.json` `agents/skills/<name>` `a b/c` `agents/BUILD.md`.");
         assert!(
             references(&ok, &get(&ok, "static_rules")).is_empty(),
             "{:?}",
@@ -1304,6 +1310,19 @@ mod tests {
             "static_rules",
             "references",
             "`Alpha`: `src/lib.rs` is not a path of config.structure"
+        ));
+        let missing = with_texts("Alpha: (see `agents/no-such-file.md`) `agents/no-such-file.md`.");
+        assert!(has(
+            &missing,
+            "static_rules",
+            "references",
+            "`Alpha`: `agents/no-such-file.md` is not a path of config.structure"
+        ));
+        assert!(has(
+            &missing,
+            "static_rules",
+            "references",
+            "`Alpha`: (see `agents/no-such-file.md`) names no rule, AGENTS.md section or listed path"
         ));
         let odd = with_texts("Alpha: `config.keep and more.");
         assert!(has(
