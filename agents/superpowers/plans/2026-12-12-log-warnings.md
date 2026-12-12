@@ -1,6 +1,6 @@
 # Handle the open warnings of the log: implementation plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Task:** log-warnings
 
@@ -22,21 +22,21 @@
 
 ### Task 1: folder-prefix references must exist on disk
 
-- [ ] Step 1: in the test `references_must_point_at_something_that_exists`, add a bad case: a backticked path under a listed folder that does not exist on disk (e.g. `agents/no-such-file.md`) must give an error; keep the good cases pointing at files that exist. Run `cargo test references` → FAIL.
-- [ ] Step 2: make `is_listed_path` (or `references`) require that a token accepted only through a listed folder exists relative to the repo root (use how the crate already finds the root; if it has none, the directory of `memory.json` / the current dir as `pla-lint` uses it). `cargo test` → PASS; `pla-verify` → 0 errors (if a real rule text references a missing file, fix the text).
-- [ ] Step 3: close the log entry `plalast::fantastic references` (status closed, descr says how it was solved); `pla-build`; commit `fix(fantastic): folder references must exist on disk`.
+- [x] Step 1: in the test `references_must_point_at_something_that_exists`, add a bad case: a backticked path under a listed folder that does not exist on disk (e.g. `agents/no-such-file.md`) must give an error; keep the good cases pointing at files that exist. Run `cargo test references` → FAIL.
+- [x] Step 2: make `is_listed_path` (or `references`) require that a token accepted only through a listed folder exists relative to the repo root (use how the crate already finds the root; if it has none, the directory of `memory.json` / the current dir as `pla-lint` uses it). `cargo test` → PASS; `pla-verify` → 0 errors (if a real rule text references a missing file, fix the text).
+- [x] Step 3: close the log entry `plalast::fantastic references` (status closed, descr says how it was solved); `pla-build`; commit `fix(fantastic): folder references must exist on disk`.
 
 ### Task 2: margin under the line budget at low
 
-- [ ] Step 1: measure AGENTS.md (and every always-on doc) at `low` in a throwaway copy under `agents/workspace/` with `config.mem_level: low`; note the count (expected 116 of 120).
-- [ ] Step 2: shorten the wording of the always-on texts shown at `low` in `memory.json` (same meaning, no proposition of `config.fantastics` changed) until the count is 110 or less; rebuild the copy and remeasure.
-- [ ] Step 3: close the log entry `config.lint.max_lines` with the new count; `pla-build`; `pla-verify` → 0 errors, 30 rules at 5; commit `docs(memory): shorter always-on texts, margin at low`.
+- [x] Step 1: measure AGENTS.md (and every always-on doc) at `low` in a throwaway copy under `agents/workspace/` with `config.mem_level: low`; note the count (expected 116 of 120).
+- [x] Step 2: shorten the wording of the always-on texts shown at `low` in `memory.json` (same meaning, no proposition of `config.fantastics` changed) until the count is 110 or less; rebuild the copy and remeasure.
+- [x] Step 3: close the log entry `config.lint.max_lines` with the new count; `pla-build`; `pla-verify` → 0 errors, 30 rules at 5; commit `docs(memory): shorter always-on texts, margin at low`.
 
 ### Task 3: the two warnings that stay open
 
-- [ ] Step 1: update the descr of the log entry `pla-build --guard`: no sandbox by decision of the user (2026-12-12), the rule Write only inside the root still protects; status open.
-- [ ] Step 2: update the descr of `Cargo.toml (cadical 0.1.16)`: `cadical-sys` 0.8 (cxx, no libclang, CaDiCaL 2.x) is a possible migration; status open.
-- [ ] Step 3: `pla-build`; `pla-verify` → 0 errors; commit `docs(log): open warnings with their decision`.
+- [x] Step 1: update the descr of the log entry `pla-build --guard`: no sandbox by decision of the user (2026-12-12), the rule Write only inside the root still protects; status open.
+- [x] Step 2: update the descr of `Cargo.toml (cadical 0.1.16)`: `cadical-sys` 0.8 (cxx, no libclang, CaDiCaL 2.x) is a possible migration; status open.
+- [x] Step 3: `pla-build`; `pla-verify` → 0 errors; commit `docs(log): open warnings with their decision`.
 
 ## Acceptance Criteria
 

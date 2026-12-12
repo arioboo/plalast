@@ -5,6 +5,7 @@ Warnings, errors and issues found in this repo, newest first, with their status.
 
 | Date | Level | Where | Status | Description |
 |---|---|---|---|---|
+| 2026-12-12 | issue | `plalast::fantastic is_listed_path` | open | A token with `..` under a listed folder (e.g. `agents/../Cargo.toml`) passes the folder check because the path is not canonicalized; low risk, the texts are written in the repo. |
 | 2026-12-11 | issue | `src/bin/audit.rs` | closed | pla-audit secrets and deps print nothing when they pass, so a reader cannot tell a pass from a level that did not run; each level should print ok or skipped. Closed: every area that ran prints `ok` when it found nothing; a skipped one has its warning. |
 | 2026-12-11 | warning | `agents/workspace/worktrees/` | closed | A worktree does not inherit `git config core.hooksPath agents/hooks` unless it is set in the shared config, so pla-audit repo warns there and the pre-commit check does not run in it. Closed: core.hooksPath is set in the shared configuration of the clone, so every worktree runs the pre-commit check. |
 | 2026-12-10 | warning | `config.lint.max_lines` | closed | With a Formula line under each rule, AGENTS.md at mem_level low was 118 of its 120 lines (119 always-on with agents/CLAUDE.md); shorter wording of the intro, glossary, map and code commands brought it to 109 (110 always-on), 10 lines of margin. |

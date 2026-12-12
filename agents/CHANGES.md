@@ -5,6 +5,7 @@ What happened in each commit, merge and branch of this repo, newest first, as `t
 
 | Date | Branch | Commit | Change |
 |---|---|---|---|
+| 2026-12-12 | feat/log-warnings | `ef65780` | docs(log): Open warnings with their decision. |
 | 2026-12-12 | feat/log-warnings | `e054ea7` | docs(memory): Shorter always-on texts, margin at low. |
 | 2026-12-12 | feat/log-warnings | `50e9d99` | fix(fantastic): Folder references must exist on disk. |
 | 2026-12-12 | feat/log-warnings | `a5f22e4` | docs(superpowers): Design and plan of log-warnings. |
