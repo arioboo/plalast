@@ -960,15 +960,7 @@
             },
             {
               "type": "paragraph",
-              "ref": "primary.agents-md.intro.1"
-            },
-            {
-              "type": "paragraph",
-              "ref": "primary.agents-md.glossary.intro"
-            },
-            {
-              "type": "list",
-              "ref": "primary.agents-md.glossary.items"
+              "ref": "primary.agents-md.glossary.text"
             }
           ],
           "sections": [
@@ -1017,10 +1009,6 @@
                 {
                   "type": "paragraph",
                   "ref": "primary.agents-md.dynamic_premises.state_intro"
-                },
-                {
-                  "type": "paragraph",
-                  "ref": "primary.agents-md.dynamic_premises.map"
                 },
                 {
                   "type": "always_read",
@@ -1317,10 +1305,6 @@
             {
               "type": "paragraph",
               "ref": "primary.agents-md.intro.0"
-            },
-            {
-              "type": "paragraph",
-              "ref": "primary.agents-md.intro.1"
             },
             {
               "type": "paragraph",
@@ -1664,44 +1648,36 @@
     },
     "agents-md": {
       "intro": [
-        "This repo is a public and living creature. Turn on your VPS or machine, connect your agents, code it, teach it something, and make a pull request on Github.",
-        "The servers will be 24/7 on. This is a personal project on autonomous coding and living information systems, but everyone is welcome in."
+        "This repo is a public, living creature with servers on 24/7: turn on your VPS or machine, connect your agents, code it, teach it something and make a pull request on Github. A personal project on autonomous coding and living information systems; everyone is welcome."
       ],
       "static_premises": {
         "brain_keys_intro": "The memory (`memory.json`) has exactly three primary keys, each saying what it is (`descr_+`) and what it is not (`descr_-`):"
       },
       "dynamic_premises": {
         "intro": "Dynamic premises are still to be verified: each one is the current state of how we solve a concrete problem (`primary.problems`, in `agents/PROBLEMS.md`), and it changes when a better solution is verified.",
-        "state_intro": "The current state of the repo: it changes as the repo grows, so check it against the repo when in doubt.",
-        "map": "Map: `agents/structure.md` (where each path lives) and `cargo run --release --bin pla-recall -- [term]`.",
+        "state_intro": "The current state of the repo, which changes as it grows (check it against the repo when in doubt). Map: `agents/structure.md` (where each path lives) and `cargo run --release --bin pla-recall -- [term]`.",
         "always_read_intro": "Always read at the start of a session (docs whose interruptor is `enabled`):",
         "modes_intro": "Modes (`primary.mode`, each with its interruptor `primary.mode.<name>` in `params.yaml`):",
         "commands": {
           "tool_intro": "Repo tool (details in `agents/BUILD.md`), from anywhere inside the repo:",
           "code_intro": "Code:",
           "code": [
-            "Rust: `cargo build`, `cargo test`, `cargo test <test_name>` (single test), `cargo clippy -- -D warnings`, `cargo fmt --check`",
-            "Verus: `cargo verus verify` (formal verification of the `verus!` code; install and usage in `agents/guides/verus.md`)",
-            "Lean 4: `lake build` (proofs of a Lean project; install and usage in `agents/guides/lean.md`)",
-            "Dafny: `dafny verify <file>.dfy` (verification of a Dafny file; install and usage in `agents/guides/dafny.md`)"
+            "Rust: `cargo build`, `cargo test`, `cargo test <test_name>` (single test), `cargo clippy -- -D warnings`, `cargo fmt --check`"
           ]
         },
         "tools_intro": "Tools and languages in use:",
         "tools_and_languages": [
-          "Programs that must be fast, safe with memory and easy for an LLM to read and write, some of them proven correct: Rust, the default for every program and tool, with Verus for the proofs.",
-          "Proving that a statement is true, and keeping a growing base of checked facts: Lean 4."
+          "Programs that must be fast, safe with memory and easy for an LLM to read and write, some of them proven correct: Rust, the default for every program and tool, with Verus for the proofs (`cargo verus verify` on the `verus!` code; install and usage in `agents/guides/verus.md`).",
+          "Proving that a statement is true, and keeping a growing base of checked facts: Lean 4 (`lake build` in a Lean project; install and usage in `agents/guides/lean.md`)."
         ],
         "candidates_intro": "Candidates (possible, not in use yet):",
         "candidates": [
-          "Writing software together with the proof that it does what it says, in a form LLMs program well: Dafny (not a Rust or C/C++ tool, so not in use while Rust-only holds).",
+          "Writing software together with the proof that it does what it says, in a form LLMs program well: Dafny (`dafny verify <file>.dfy`; install and usage in `agents/guides/dafny.md`), not a Rust or C/C++ tool, so not in use while Rust-only holds.",
           "Building web pages and user interfaces, and scripting or crawling the web: TypeScript."
         ]
       },
       "glossary": {
-        "intro": "Glossary (words, not rules):",
-        "items": [
-          "When the user says \"la memoria\", \"el contexto\" or \"el json\" (memory, context, the json), they mean `memory.json`. \"Los 4 fantásticos\" are the sections of AGENTS.md (Reglas - estáticas, Premisas - estáticas, Premisas - dinámicas, Buenas prácticas, Preferencias): there are more than four, the name stays. The `Formula:` line under each rule is generated from its proposition in `config.fantastics`: the rule in logic, each atom described in `config.atoms`. In a formula `!` means not, `&` and, `|` or, `->` if … then, and `<->` exactly when."
-        ]
+        "text": "Glossary (words, not rules): when the user says \"la memoria\", \"el contexto\" or \"el json\" (memory, context, the json), they mean `memory.json`. \"Los 4 fantásticos\" are the sections of AGENTS.md (Reglas - estáticas, Premisas - estáticas, Premisas - dinámicas, Buenas prácticas, Preferencias): there are more than four, the name stays. The `Formula:` line under each rule is generated from its proposition in `config.fantastics`: the rule in logic, each atom described in `config.atoms`. In a formula `!` means not, `&` and, `|` or, `->` if … then, and `<->` exactly when."
       }
     },
     "commands": [
@@ -1952,8 +1928,8 @@
         "date": "2026-12-10",
         "level": "warning",
         "where": "config.lint.max_lines",
-        "descr": "With a Formula line under each rule, AGENTS.md at mem_level low is 116 of its 120 lines: a longer rule text will push it over.",
-        "status": "open"
+        "descr": "With a Formula line under each rule, AGENTS.md at mem_level low was 118 of its 120 lines (119 always-on with agents/CLAUDE.md); shorter wording of the intro, glossary, map and code commands brought it to 109 (110 always-on), 10 lines of margin.",
+        "status": "closed"
       },
       {
         "date": "2026-12-11",
@@ -2985,6 +2961,13 @@
         "commit": "a5f22e4",
         "change": "docs(superpowers)",
         "descr": "Design and plan of log-warnings."
+      },
+      {
+        "date": "2026-12-12",
+        "branch": "feat/log-warnings",
+        "commit": "50e9d99",
+        "change": "fix(fantastic)",
+        "descr": "Folder references must exist on disk."
       }
     ],
     "index": {
@@ -3454,11 +3437,11 @@
           "descr_-": "Not the fantastics themselves (`config.fantastics`) nor their atoms (`config.atoms`); not the shape of AGENTS.md (`primary.docs.content.agents_md`)."
         },
         "primary.agents-md.intro": {
-          "descr_+": "Paragraphs under the title.",
+          "descr_+": "Paragraph under the title.",
           "descr_-": "Not a rule: no premise, practice or preference goes here."
         },
         "primary.agents-md.glossary": {
-          "descr_+": "Words the user uses and what they mean here (such as \"la memoria\" = `memory.json`), rendered in AGENTS.md right after the intro so every session has them: `intro` and `items`.",
+          "descr_+": "Words the user uses and what they mean here (such as \"la memoria\" = `memory.json`), rendered in AGENTS.md right after the intro so every session has them, as one paragraph: `text`.",
           "descr_-": "Not rules: no clause, no stars, no category; not the descriptions of the memory's keys (those are descr_+/descr_- in `primary.schema.keys`)."
         },
         "primary.agents-md.static_premises": {
@@ -3466,7 +3449,7 @@
           "descr_-": "Not the static premises themselves (`config.fantastics` of type `static_premise`)."
         },
         "primary.agents-md.dynamic_premises": {
-          "descr_+": "The text around the Premisas - dinámicas: `intro` (dynamic premises are still to be verified, each the current solution to a problem), then the current state: `state_intro`, `map`, `modes_intro` and the `modes` block, `commands` (`tool_intro`, `code_intro`, `code`; the tool commands come from `primary.commands`), `tools_intro` and `tools_and_languages`, `candidates_intro` and `candidates`.",
+          "descr_+": "The text around the Premisas - dinámicas: `intro` (dynamic premises are still to be verified, each the current solution to a problem), then the current state: `state_intro` (with the map), `modes_intro` and the `modes` block, `commands` (`tool_intro`, `code_intro`, `code`, the Rust commands; the tool commands come from `primary.commands`), `tools_intro` and `tools_and_languages` (Verus and Lean with their commands and guides), `candidates_intro` and `candidates` (Dafny with its command and guide).",
           "descr_-": "Not the dynamic premises themselves (`config.fantastics` of type `dynamic_premise`); not fixed truths."
         },
         "config.fantastics": {
