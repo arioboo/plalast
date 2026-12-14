@@ -5,6 +5,25 @@ What happened in each commit, merge and branch of this repo, newest first, as `t
 
 | Date | Branch | Commit | Change |
 |---|---|---|---|
+| 2026-12-12 | feat/log-warnings | `6ead2af` | docs(memory): The log-warnings plan ticked; the .. issue logged. |
+| 2026-12-12 | feat/log-warnings | `ef65780` | docs(log): Open warnings with their decision. |
+| 2026-12-12 | feat/log-warnings | `e054ea7` | docs(memory): Shorter always-on texts, margin at low. |
+| 2026-12-12 | feat/log-warnings | `50e9d99` | fix(fantastic): Folder references must exist on disk. |
+| 2026-12-12 | feat/log-warnings | `a5f22e4` | docs(superpowers): Design and plan of log-warnings. |
+| 2026-12-12 | develop | `1d3dc56` | docs(plans): fantastics-in-config plan ticked. |
+| 2026-12-12 | develop | `6ac068c` | docs(memory): feature_8 marked done. |
+| 2026-12-11 | feat/remove-empty-modules | `778170d` | refactor(agents): The empty rules and connectors module kinds, the .claude/rules link and feature_2 removed; the MCP candidates kept. |
+| 2026-12-11 | feat/remove-empty-modules | `d119c6d` | branch(remove-empty-modules): Created from develop to delete the empty module folders and feature_2. |
+| 2026-12-11 | develop | `d119c6d` | merge(develop): Fast-forward merge of feat/memory-cleanup through pull request 3. |
+| 2026-12-11 | develop | `d119c6d` | docs(memory): feature_7 done; the memory-cleanup plan ticked. |
+| 2026-12-11 | feat/memory-cleanup | `7fd62fa` | fix(hooks): Portable shebang in the three hooks, which never ran on NixOS; the binary found from a worktree; pla-audit says ok; core.hooksPath set. |
+| 2026-12-11 | feat/memory-cleanup | `e6b6056` | docs(memory): Stale texts fixed; the vault path is ../../agent_zettelkasten and pla-build builds its local link. |
+| 2026-12-11 | feat/memory-cleanup | `ef63c44` | branch(memory-cleanup): Created from develop to clean stale text and solvable warnings. |
+| 2026-12-11 | develop | `ef63c44` | merge(develop): Fast-forward merge of feat/features-as-tasks through pull request 2. |
+| 2026-12-11 | feat/features-as-tasks | `366525f` | feat(memory): The features record the tasks: final commit, status and PRD; pla-lint checks the commit and the PRD exist. |
+| 2026-12-11 | feat/features-as-tasks | `1385fde` | branch(features-as-tasks): Created from develop to record the tasks in primary.features. |
+| 2026-12-11 | main | `1385fde` | merge(main): Fast-forward of main to develop. |
+| 2026-12-11 | develop | `1385fde` | docs(agents): A finished task's branch is pushed and its pull request into develop opened without asking. |
 | 2026-12-11 | develop | `2dfa5ee` | docs(changes): Recorded the PRD-per-task merge. |
 | 2026-12-11 | develop | `1a36a00` | merge(develop): Fast-forward merge of feat/prd-per-task: a generated PRD per task. |
 | 2026-12-11 | feat/prd-per-task | `1a36a00` | docs(superpowers): When blocked, a ruling goes to the final report; the plan ticked. |

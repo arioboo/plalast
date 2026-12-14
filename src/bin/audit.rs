@@ -46,8 +46,20 @@ fn main() -> ExitCode {
         if want("repo") {
             audit_repo(&root, &cfg, &mut f)?;
         }
+        // Every area that ran says what it found: a clean area prints `ok`, never silence.
+        for area in AREAS.iter().filter(|a| want(a)) {
+            if let Some(line) = clean_line(&f, area) {
+                println!("{line}");
+            }
+        }
         Ok(f.finish("pla-audit"))
     })())
+}
+
+/// The `ok` line of an area that ran with no finding; None when it has one (a skipped area has
+/// its warning, which says so).
+fn clean_line(f: &Findings, area: &str) -> Option<String> {
+    (!f.items.iter().any(|(_, a, _)| a == area)).then(|| format!("ok    [{area}] nothing found"))
 }
 
 // ---------- secrets ----------
@@ -314,6 +326,21 @@ fn audit_repo(root: &Path, cfg: &Value, f: &mut Findings) -> Result<(), String> 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_clean_area_says_ok() {
+        let mut f = Findings::default();
+        assert_eq!(
+            clean_line(&f, "secrets").as_deref(),
+            Some("ok    [secrets] nothing found")
+        );
+        f.warn(
+            "deps",
+            "cargo-audit is not installed, dependency audit skipped",
+        );
+        assert_eq!(clean_line(&f, "deps"), None);
+        assert!(clean_line(&f, "repo").is_some());
+    }
     use std::path::PathBuf;
 
     // Sample secrets are assembled at runtime so this file never matches its own patterns.

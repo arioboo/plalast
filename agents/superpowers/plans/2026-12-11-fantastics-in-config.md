@@ -1,6 +1,6 @@
 # The fantastics in config: implementation plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking. In this repo the implementer is `plalast-implementer` and the reviewer `plalast-reviewer`.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking. In this repo the implementer is `plalast-implementer` and the reviewer `plalast-reviewer`.
 
 **Goal:** every proven rule lives once, in `config.fantastics`, with its atoms in `config.atoms`; the rest of the memory only refers to them by id, and the repo behaves exactly as before.
 
@@ -78,10 +78,10 @@ Type to category key (the loader's map): `static_rule`→`static_rules`, `static
 **Interfaces:**
 - Produces: `formal::read_atoms(cfg)` reading `config.atoms` / `config.atom_groups`, same `Atoms` result; error messages start with `config.atoms`.
 
-- [ ] Step 1: change the fixture test `load_atoms_reads_fixture` to build `{"config": {"atoms": [...], "atom_groups": [["a","c"]]}}` and assert the same `Atoms`; run `cargo test load_atoms` → FAIL.
-- [ ] Step 2: set `ATOMS_PATH = "config.atoms"`, `GROUPS_PATH = "config.atom_groups"`, read them from `cfg["config"]`; move the data in `memory.json`; update every other fixture that puts atoms under `primary.agents-md`.
-- [ ] Step 3: `cargo test` → PASS; `pla-build`; `pla-verify` → 0 errors, 30 at 5.
-- [ ] Step 4: commit `refactor(formal): atoms live in config.atoms`.
+- [x] Step 1: change the fixture test `load_atoms_reads_fixture` to build `{"config": {"atoms": [...], "atom_groups": [["a","c"]]}}` and assert the same `Atoms`; run `cargo test load_atoms` → FAIL.
+- [x] Step 2: set `ATOMS_PATH = "config.atoms"`, `GROUPS_PATH = "config.atom_groups"`, read them from `cfg["config"]`; move the data in `memory.json`; update every other fixture that puts atoms under `primary.agents-md`.
+- [x] Step 3: `cargo test` → PASS; `pla-build`; `pla-verify` → 0 errors, 30 at 5.
+- [x] Step 4: commit `refactor(formal): atoms live in config.atoms`.
 
 ### Task 2: the fantastics loader (not yet wired)
 
@@ -92,9 +92,9 @@ Type to category key (the loader's map): `static_rule`→`static_rules`, `static
 **Interfaces:**
 - Produces: `pub struct Entry<'a> { pub id: &'a str, pub order: u64, pub kind: &'a str /* type */, pub proposition: &'a str, pub explanation: &'a str, pub notes: &'a str, pub text_hash: &'a str }`; `pub fn entries(cfg: &Value) -> Vec<Entry<'_>>` (sorted by `order`); `pub const TYPES: [(&str, &str); 5]` (type, category key); `pub fn category_of(kind: &str) -> Option<&'static str>`; `pub fn entry_errors(cfg: &Value) -> Vec<String>` (Review Focus 1 and 3).
 
-- [ ] Step 1: tests `entries_are_sorted_by_order`, `entry_errors_find_bad_type_order_key_and_union` with a three-entry fixture under `config.fantastics`; run → FAIL.
-- [ ] Step 2: implement; `cargo test fantastic` → PASS; `pla-verify` green (nothing reads it yet).
-- [ ] Step 3: commit `feat(fantastic): loader for config.fantastics`.
+- [x] Step 1: tests `entries_are_sorted_by_order`, `entry_errors_find_bad_type_order_key_and_union` with a three-entry fixture under `config.fantastics`; run → FAIL.
+- [x] Step 2: implement; `cargo test fantastic` → PASS; `pla-verify` green (nothing reads it yet).
+- [x] Step 3: commit `feat(fantastic): loader for config.fantastics`.
 
 ### Task 3: rules to `config.fantastics` and the readers switched
 
@@ -105,23 +105,23 @@ Type to category key (the loader's map): `static_rule`→`static_rules`, `static
 - Consumes: `entries`, `category_of`, `TYPES`, `entry_errors` (task 2); `read_atoms` (task 1).
 - Produces: `fantastic::get(cfg, key)` returns the same `Fantastic` as before, built from `entries`; `Rule.name` stays the display name from `explanation`; `proposition == "union"` gives a `Discharged`.
 
-- [ ] Step 1: run `pla-verify` and save its output and `agents/AGENTS.md`, `agents/lean/Plalast/Clauses.lean` as the baseline in `agents/workspace/`.
-- [ ] Step 2: add tests `solved_by_names_ids` and `fantastics_block_renders_formula_lines` (a fixture with one static_rule renders `- Text…\n  Formula: \`…\``); add the Review Focus 2, 4 and 5 tests in `src/bin/lint.rs` / `src/fantastic.rs`; run → FAIL.
-- [ ] Step 3: switch the readers listed above; migrate `memory.json` with a one-off script in `agents/workspace/`; change the two `params.yaml` lines; update fixtures and messages that name the old paths.
-- [ ] Step 4: `pla-build`; `diff` the baseline AGENTS.md and Clauses.lean against the new ones → only the glossary line differs (or nothing); `grep -n '"formal"\|"items"' memory.json` shows no category of `primary.agents-md` with rules.
-- [ ] Step 5: `pla-verify` → 0 errors, "30 rules: 30 at 5; Lean: passed".
-- [ ] Step 6: commit `refactor(memory): the fantastics live in config.fantastics`.
+- [x] Step 1: run `pla-verify` and save its output and `agents/AGENTS.md`, `agents/lean/Plalast/Clauses.lean` as the baseline in `agents/workspace/`.
+- [x] Step 2: add tests `solved_by_names_ids` and `fantastics_block_renders_formula_lines` (a fixture with one static_rule renders `- Text…\n  Formula: \`…\``); add the Review Focus 2, 4 and 5 tests in `src/bin/lint.rs` / `src/fantastic.rs`; run → FAIL.
+- [x] Step 3: switch the readers listed above; migrate `memory.json` with a one-off script in `agents/workspace/`; change the two `params.yaml` lines; update fixtures and messages that name the old paths.
+- [x] Step 4: `pla-build`; `diff` the baseline AGENTS.md and Clauses.lean against the new ones → only the glossary line differs (or nothing); `grep -n '"formal"\|"items"' memory.json` shows no category of `primary.agents-md` with rules.
+- [x] Step 5: `pla-verify` → 0 errors, "30 rules: 30 at 5; Lean: passed".
+- [x] Step 6: commit `refactor(memory): the fantastics live in config.fantastics`.
 
 ### Task 4: notes, descriptions and references
 
 **Files:**
 - Modify: `memory.json` only (then `pla-build`).
 
-- [ ] Step 1: write `notes` for the 30 entries: one or two sentences each on what enforces or checks the rule (hook, lint, test, `pla-verify` level) and its caveats; never the problems it solves or its stars.
-- [ ] Step 2: rewrite `config.descr_+` / `config.descr_-` to include the fantastics and the atoms (and drop "not text for the docs" for them); fix `primary.descr_+`/`descr_-`, `primary.schema` entries, the glossary sentence ("generated from its clause in `config.fantastics` … each atom described in `config.atoms`") and any other text that names `primary.agents-md.<category>.formal` or `.atoms` (`grep -n 'agents-md\.\(atoms\|[a-z_]*\.formal\)' memory.json` → nothing).
-- [ ] Step 3: `pla-build`; `pla-verify` → 0 errors, 30 at 5.
-- [ ] Step 4: commit `docs(memory): notes of every fantastic; config describes them`.
+- [x] Step 1: write `notes` for the 30 entries: one or two sentences each on what enforces or checks the rule (hook, lint, test, `pla-verify` level) and its caveats; never the problems it solves or its stars.
+- [x] Step 2: rewrite `config.descr_+` / `config.descr_-` to include the fantastics and the atoms (and drop "not text for the docs" for them); fix `primary.descr_+`/`descr_-`, `primary.schema` entries, the glossary sentence ("generated from its clause in `config.fantastics` … each atom described in `config.atoms`") and any other text that names `primary.agents-md.<category>.formal` or `.atoms` (`grep -n 'agents-md\.\(atoms\|[a-z_]*\.formal\)' memory.json` → nothing).
+- [x] Step 3: `pla-build`; `pla-verify` → 0 errors, 30 at 5.
+- [x] Step 4: commit `docs(memory): notes of every fantastic; config describes them`.
 
 ### Final
 
-- [ ] Whole-branch review by `plalast-reviewer`; fixes back to `plalast-implementer`; then superpowers:finishing-a-development-branch.
+- [x] Whole-branch review by `plalast-reviewer`; fixes back to `plalast-implementer`; then superpowers:finishing-a-development-branch.

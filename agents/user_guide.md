@@ -39,9 +39,12 @@ config.cycle_behavior: true
 
 ```yaml
 config.obligatory:
-  - primary.agents-md.static_rules
+  - static_rule
+  - static_premise
+  - dynamic_premise
 config.preferential:
-  - primary.agents-md.preferences
+  - good_practice
+  - preference
 ```
 
 ## Quiero cambiar la nota de la segunda línea de cada doc

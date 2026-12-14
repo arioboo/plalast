@@ -23,19 +23,11 @@
           "dir": "agents/subagents",
           "links": {}
         },
-        "rules": {
-          "dir": "agents/rules",
-          "links": {}
-        },
-        "connectors": {
-          "dir": "agents/mcp",
-          "links": {}
-        },
         "guides": {
           "dir": "agents/guides",
           "links": {}
         },
-        "agent_zettelkasten": "../../../Projects/agent_zettelkasten"
+        "agent_zettelkasten": "../../agent_zettelkasten"
       }
     },
     "lint": {
@@ -165,11 +157,6 @@
         "gitkeep": true
       },
       {
-        "path_ref": "config.paths.modules.rules.dir",
-        "type": "dir",
-        "gitkeep": true
-      },
-      {
         "path_ref": "config.paths.modules.guides.dir",
         "type": "dir",
         "gitkeep": true
@@ -217,11 +204,6 @@
         "path": "agents/hooks/claude-settings.json",
         "type": "file",
         "build": "claude_settings"
-      },
-      {
-        "path_ref": "config.paths.modules.connectors.dir",
-        "type": "dir",
-        "gitkeep": true
       },
       {
         "path_ref": "config.paths.lean",
@@ -290,11 +272,6 @@
         "target": "../agents/subagents"
       },
       {
-        "path": ".claude/rules",
-        "type": "symlink",
-        "target": "../agents/rules"
-      },
-      {
         "path": ".superpowers",
         "type": "symlink",
         "target": "agents/workspace"
@@ -317,6 +294,12 @@
         "path": "modules/",
         "type": "dir",
         "gitkeep": true
+      },
+      {
+        "path": "modules/agent_zettelkasten",
+        "type": "symlink",
+        "target_ref": "config.paths.modules.agent_zettelkasten",
+        "local": true
       },
       {
         "path": "tmux.conf",
@@ -977,15 +960,7 @@
             },
             {
               "type": "paragraph",
-              "ref": "primary.agents-md.intro.1"
-            },
-            {
-              "type": "paragraph",
-              "ref": "primary.agents-md.glossary.intro"
-            },
-            {
-              "type": "list",
-              "ref": "primary.agents-md.glossary.items"
+              "ref": "primary.agents-md.glossary.text"
             }
           ],
           "sections": [
@@ -1034,10 +1009,6 @@
                 {
                   "type": "paragraph",
                   "ref": "primary.agents-md.dynamic_premises.state_intro"
-                },
-                {
-                  "type": "paragraph",
-                  "ref": "primary.agents-md.dynamic_premises.map"
                 },
                 {
                   "type": "always_read",
@@ -1217,7 +1188,7 @@
             {
               "type": "code",
               "lang": "yaml",
-              "text": "config.obligatory:\n  - primary.agents-md.static_rules\nconfig.preferential:\n  - primary.agents-md.preferences"
+              "text": "config.obligatory:\n  - static_rule\n  - static_premise\n  - dynamic_premise\nconfig.preferential:\n  - good_practice\n  - preference"
             },
             {
               "type": "heading",
@@ -1334,10 +1305,6 @@
             {
               "type": "paragraph",
               "ref": "primary.agents-md.intro.0"
-            },
-            {
-              "type": "paragraph",
-              "ref": "primary.agents-md.intro.1"
             },
             {
               "type": "paragraph",
@@ -1520,20 +1487,24 @@
             },
             {
               "type": "paragraph",
-              "text": "Features of the project and their status. Source: `primary.features` in `memory.json`."
+              "text": "The tasks of the project, with their status, final commit and PRD. Source: `primary.features` in `memory.json`."
             },
             {
               "type": "table",
               "ref": "primary.features",
               "header": [
-                "Feature",
+                "Task",
                 "Description",
-                "Status"
+                "Status",
+                "Commit",
+                "PRD"
               ],
               "row": [
                 "{key}",
                 "{descr}",
-                "{status}"
+                "{status}",
+                "{commit}",
+                "{prd}"
               ]
             }
           ],
@@ -1677,44 +1648,36 @@
     },
     "agents-md": {
       "intro": [
-        "This repo is a public and living creature. Turn on your VPS or machine, connect your agents, code it, teach it something, and make a pull request on Github.",
-        "The servers will be 24/7 on. This is a personal project on autonomous coding and living information systems, but everyone is welcome in."
+        "This repo is a public, living creature with servers on 24/7: turn on your VPS or machine, connect your agents, code it, teach it something and make a pull request on Github. A personal project on autonomous coding and living information systems; everyone is welcome."
       ],
       "static_premises": {
         "brain_keys_intro": "The memory (`memory.json`) has exactly three primary keys, each saying what it is (`descr_+`) and what it is not (`descr_-`):"
       },
       "dynamic_premises": {
         "intro": "Dynamic premises are still to be verified: each one is the current state of how we solve a concrete problem (`primary.problems`, in `agents/PROBLEMS.md`), and it changes when a better solution is verified.",
-        "state_intro": "The current state of the repo: it changes as the repo grows, so check it against the repo when in doubt.",
-        "map": "Map: `agents/structure.md` (where each path lives) and `cargo run --release --bin pla-recall -- [term]`.",
+        "state_intro": "The current state of the repo, which changes as it grows (check it against the repo when in doubt). Map: `agents/structure.md` (where each path lives) and `cargo run --release --bin pla-recall -- [term]`.",
         "always_read_intro": "Always read at the start of a session (docs whose interruptor is `enabled`):",
         "modes_intro": "Modes (`primary.mode`, each with its interruptor `primary.mode.<name>` in `params.yaml`):",
         "commands": {
           "tool_intro": "Repo tool (details in `agents/BUILD.md`), from anywhere inside the repo:",
           "code_intro": "Code:",
           "code": [
-            "Rust: `cargo build`, `cargo test`, `cargo test <test_name>` (single test), `cargo clippy -- -D warnings`, `cargo fmt --check`",
-            "Verus: `cargo verus verify` (formal verification of the `verus!` code; install and usage in `agents/guides/verus.md`)",
-            "Lean 4: `lake build` (proofs of a Lean project; install and usage in `agents/guides/lean.md`)",
-            "Dafny: `dafny verify <file>.dfy` (verification of a Dafny file; install and usage in `agents/guides/dafny.md`)"
+            "Rust: `cargo build`, `cargo test`, `cargo test <test_name>` (single test), `cargo clippy -- -D warnings`, `cargo fmt --check`"
           ]
         },
         "tools_intro": "Tools and languages in use:",
         "tools_and_languages": [
-          "Programs that must be fast, safe with memory and easy for an LLM to read and write, some of them proven correct: Rust, the default for every program and tool, with Verus for the proofs.",
-          "Proving that a statement is true, and keeping a growing base of checked facts: Lean 4."
+          "Programs that must be fast, safe with memory and easy for an LLM to read and write, some of them proven correct: Rust, the default for every program and tool, with Verus for the proofs (`cargo verus verify` on the `verus!` code; install and usage in `agents/guides/verus.md`).",
+          "Proving that a statement is true, and keeping a growing base of checked facts: Lean 4 (`lake build` in a Lean project; install and usage in `agents/guides/lean.md`)."
         ],
         "candidates_intro": "Candidates (possible, not in use yet):",
         "candidates": [
-          "Writing software together with the proof that it does what it says, in a form LLMs program well: Dafny (not a Rust or C/C++ tool, so not in use while Rust-only holds).",
+          "Writing software together with the proof that it does what it says, in a form LLMs program well: Dafny (`dafny verify <file>.dfy`; install and usage in `agents/guides/dafny.md`), not a Rust or C/C++ tool, so not in use while Rust-only holds.",
           "Building web pages and user interfaces, and scripting or crawling the web: TypeScript."
         ]
       },
       "glossary": {
-        "intro": "Glossary (words, not rules):",
-        "items": [
-          "When the user says \"la memoria\", \"el contexto\" or \"el json\" (memory, context, the json), they mean `memory.json`. \"Los 4 fantásticos\" are the sections of AGENTS.md (Reglas - estáticas, Premisas - estáticas, Premisas - dinámicas, Buenas prácticas, Preferencias): there are more than four, the name stays. The `Formula:` line under each rule is generated from its proposition in `config.fantastics`: the rule in logic, each atom described in `config.atoms`. In a formula `!` means not, `&` and, `|` or, `->` if … then, and `<->` exactly when."
-        ]
+        "text": "Glossary (words, not rules): when the user says \"la memoria\", \"el contexto\" or \"el json\" (memory, context, the json), they mean `memory.json`. \"Los 4 fantásticos\" are the sections of AGENTS.md (Reglas - estáticas, Premisas - estáticas, Premisas - dinámicas, Buenas prácticas, Preferencias): there are more than four, the name stays. The `Formula:` line under each rule is generated from its proposition in `config.fantastics`: the rule in logic, each atom described in `config.atoms`. In a formula `!` means not, `&` and, `|` or, `->` if … then, and `<->` exactly when."
       }
     },
     "commands": [
@@ -1772,11 +1735,51 @@
     "features": {
       "feature_1": {
         "descr": "Verus + Rust",
-        "status": "done"
+        "status": "done",
+        "commit": "",
+        "prd": ""
       },
-      "feature_2": {
-        "descr": "agent-zettelkasten",
-        "status": "pending"
+      "feature_3": {
+        "descr": "Superpowers integration: plalast-implementer and plalast-reviewer, the Superpowers workflow premise",
+        "status": "done",
+        "commit": "48e500e",
+        "prd": ""
+      },
+      "feature_4": {
+        "descr": "The proven fantastics in config.fantastics and their atoms in config.atoms",
+        "status": "done",
+        "commit": "2882eaf",
+        "prd": ""
+      },
+      "feature_5": {
+        "descr": "A generated PRD per task, required on every feat branch",
+        "status": "done",
+        "commit": "1a36a00",
+        "prd": "agents/superpowers/prds/PRD_prd-per-task.md"
+      },
+      "feature_6": {
+        "descr": "The features of the memory record the tasks: final commit, status and PRD",
+        "status": "done",
+        "commit": "366525f",
+        "prd": "agents/superpowers/prds/PRD_features-as-tasks.md"
+      },
+      "feature_7": {
+        "descr": "Memory cleanup: stale texts, the vault link, portable hooks, pla-audit ok lines",
+        "status": "done",
+        "commit": "7fd62fa",
+        "prd": "agents/superpowers/prds/PRD_memory-cleanup.md"
+      },
+      "feature_8": {
+        "descr": "Remove the empty module folders (rules, mcp) and feature_2, which is not a task of this repo",
+        "status": "done",
+        "commit": "778170d",
+        "prd": "agents/superpowers/prds/PRD_remove-empty-modules.md"
+      },
+      "feature_9": {
+        "descr": "Handle the open warnings of the log: folder references on disk, margin at low, decisions for the guard and cadical",
+        "status": "done",
+        "commit": "6ead2af",
+        "prd": "agents/superpowers/prds/PRD_log-warnings.md"
       }
     },
     "log": [
@@ -1784,14 +1787,14 @@
         "date": "2026-11-28",
         "level": "warning",
         "where": "config.paths.modules.agent_zettelkasten",
-        "descr": "The zettelkasten vault does not exist on this machine, so pla-lint warns about its path.",
-        "status": "open"
+        "descr": "The zettelkasten vault does not exist on this machine, so pla-lint warns about its path. Closed: the path is now ../../agent_zettelkasten (relative to modules/) and pla-build builds the local link.",
+        "status": "closed"
       },
       {
         "date": "2026-11-28",
         "level": "warning",
         "where": "pla-build --guard",
-        "descr": "The Claude Code hook sees Edit, Write and NotebookEdit, not what a shell command writes; for those writes only the rule Write only inside the root protects the machine.",
+        "descr": "The Claude Code hook sees Edit, Write and NotebookEdit, not what a shell command writes; for those writes only the rule Write only inside the root protects the machine. Decision of the user (2026-12-12): no sandbox; the rule stays the only protection.",
         "status": "open"
       },
       {
@@ -1917,35 +1920,42 @@
         "date": "2026-12-10",
         "level": "warning",
         "where": "Cargo.toml (cadical 0.1.16)",
-        "descr": "Vendors CaDiCaL 1.9.5 (2.x needs bindgen/libclang); building needs a C++ compiler; maintenance of the crate to watch with pla-audit deps.",
+        "descr": "Vendors CaDiCaL 1.9.5 (2.x needs bindgen/libclang); building needs a C++ compiler; maintenance of the crate to watch with pla-audit deps. Possible migration: cadical-sys 0.8 (cxx, no libclang, CaDiCaL 2.x).",
         "status": "open"
       },
       {
         "date": "2026-12-10",
         "level": "warning",
         "where": "plalast::fantastic references",
-        "descr": "\"(see `path`)\" passes for any file under a listed folder, because the check reads the memory, not the disk.",
-        "status": "open"
+        "descr": "\"(see `path`)\" passed for any file under a listed folder, because the check read the memory, not the disk. Solved: a path accepted only through a listed folder must now exist on disk relative to the repo root (`is_listed_path` in src/fantastic.rs).",
+        "status": "closed"
       },
       {
         "date": "2026-12-10",
         "level": "warning",
         "where": "config.lint.max_lines",
-        "descr": "With a Formula line under each rule, AGENTS.md at mem_level low is 116 of its 120 lines: a longer rule text will push it over.",
-        "status": "open"
+        "descr": "With a Formula line under each rule, AGENTS.md at mem_level low was 118 of its 120 lines (119 always-on with agents/CLAUDE.md); shorter wording of the intro, glossary, map and code commands brought it to 109 (110 always-on), 10 lines of margin.",
+        "status": "closed"
       },
       {
         "date": "2026-12-11",
         "level": "warning",
         "where": "agents/workspace/worktrees/",
-        "descr": "A worktree does not inherit `git config core.hooksPath agents/hooks` unless it is set in the shared config, so pla-audit repo warns there and the pre-commit check does not run in it.",
-        "status": "open"
+        "descr": "A worktree does not inherit `git config core.hooksPath agents/hooks` unless it is set in the shared config, so pla-audit repo warns there and the pre-commit check does not run in it. Closed: core.hooksPath is set in the shared configuration of the clone, so every worktree runs the pre-commit check.",
+        "status": "closed"
       },
       {
         "date": "2026-12-11",
         "level": "issue",
         "where": "src/bin/audit.rs",
-        "descr": "pla-audit secrets and deps print nothing when they pass, so a reader cannot tell a pass from a level that did not run; each level should print ok or skipped.",
+        "descr": "pla-audit secrets and deps print nothing when they pass, so a reader cannot tell a pass from a level that did not run; each level should print ok or skipped. Closed: every area that ran prints `ok` when it found nothing; a skipped one has its warning.",
+        "status": "closed"
+      },
+      {
+        "date": "2026-12-12",
+        "level": "issue",
+        "where": "plalast::fantastic is_listed_path",
+        "descr": "A token with `..` under a listed folder (e.g. `agents/../Cargo.toml`) passes the folder check because the path is not canonicalized; low risk, the texts are written in the repo.",
         "status": "open"
       }
     ],
@@ -2866,6 +2876,139 @@
         "commit": "2dfa5ee",
         "change": "docs(changes)",
         "descr": "Recorded the PRD-per-task merge."
+      },
+      {
+        "date": "2026-12-11",
+        "branch": "develop",
+        "commit": "1385fde",
+        "change": "docs(agents)",
+        "descr": "A finished task's branch is pushed and its pull request into develop opened without asking."
+      },
+      {
+        "date": "2026-12-11",
+        "branch": "main",
+        "commit": "1385fde",
+        "change": "merge(main)",
+        "descr": "Fast-forward of main to develop."
+      },
+      {
+        "date": "2026-12-11",
+        "branch": "feat/features-as-tasks",
+        "commit": "1385fde",
+        "change": "branch(features-as-tasks)",
+        "descr": "Created from develop to record the tasks in primary.features."
+      },
+      {
+        "date": "2026-12-11",
+        "branch": "feat/features-as-tasks",
+        "commit": "366525f",
+        "change": "feat(memory)",
+        "descr": "The features record the tasks: final commit, status and PRD; pla-lint checks the commit and the PRD exist."
+      },
+      {
+        "date": "2026-12-11",
+        "branch": "develop",
+        "commit": "ef63c44",
+        "change": "merge(develop)",
+        "descr": "Fast-forward merge of feat/features-as-tasks through pull request 2."
+      },
+      {
+        "date": "2026-12-11",
+        "branch": "feat/memory-cleanup",
+        "commit": "ef63c44",
+        "change": "branch(memory-cleanup)",
+        "descr": "Created from develop to clean stale text and solvable warnings."
+      },
+      {
+        "date": "2026-12-11",
+        "branch": "feat/memory-cleanup",
+        "commit": "e6b6056",
+        "change": "docs(memory)",
+        "descr": "Stale texts fixed; the vault path is ../../agent_zettelkasten and pla-build builds its local link."
+      },
+      {
+        "date": "2026-12-11",
+        "branch": "feat/memory-cleanup",
+        "commit": "7fd62fa",
+        "change": "fix(hooks)",
+        "descr": "Portable shebang in the three hooks, which never ran on NixOS; the binary found from a worktree; pla-audit says ok; core.hooksPath set."
+      },
+      {
+        "date": "2026-12-11",
+        "branch": "develop",
+        "commit": "d119c6d",
+        "change": "docs(memory)",
+        "descr": "feature_7 done; the memory-cleanup plan ticked."
+      },
+      {
+        "date": "2026-12-11",
+        "branch": "develop",
+        "commit": "d119c6d",
+        "change": "merge(develop)",
+        "descr": "Fast-forward merge of feat/memory-cleanup through pull request 3."
+      },
+      {
+        "date": "2026-12-11",
+        "branch": "feat/remove-empty-modules",
+        "commit": "d119c6d",
+        "change": "branch(remove-empty-modules)",
+        "descr": "Created from develop to delete the empty module folders and feature_2."
+      },
+      {
+        "date": "2026-12-11",
+        "branch": "feat/remove-empty-modules",
+        "commit": "778170d",
+        "change": "refactor(agents)",
+        "descr": "The empty rules and connectors module kinds, the .claude/rules link and feature_2 removed; the MCP candidates kept."
+      },
+      {
+        "date": "2026-12-12",
+        "branch": "develop",
+        "commit": "6ac068c",
+        "change": "docs(memory)",
+        "descr": "feature_8 marked done."
+      },
+      {
+        "date": "2026-12-12",
+        "branch": "develop",
+        "commit": "1d3dc56",
+        "change": "docs(plans)",
+        "descr": "fantastics-in-config plan ticked."
+      },
+      {
+        "date": "2026-12-12",
+        "branch": "feat/log-warnings",
+        "commit": "a5f22e4",
+        "change": "docs(superpowers)",
+        "descr": "Design and plan of log-warnings."
+      },
+      {
+        "date": "2026-12-12",
+        "branch": "feat/log-warnings",
+        "commit": "50e9d99",
+        "change": "fix(fantastic)",
+        "descr": "Folder references must exist on disk."
+      },
+      {
+        "date": "2026-12-12",
+        "branch": "feat/log-warnings",
+        "commit": "e054ea7",
+        "change": "docs(memory)",
+        "descr": "Shorter always-on texts, margin at low."
+      },
+      {
+        "date": "2026-12-12",
+        "branch": "feat/log-warnings",
+        "commit": "ef65780",
+        "change": "docs(log)",
+        "descr": "Open warnings with their decision."
+      },
+      {
+        "date": "2026-12-12",
+        "branch": "feat/log-warnings",
+        "commit": "6ead2af",
+        "change": "docs(memory)",
+        "descr": "The log-warnings plan ticked; the .. issue logged."
       }
     ],
     "index": {
@@ -2877,11 +3020,8 @@
     "agents": {
       "definition": "Subagents: one markdown file per subagent, whose body is its system prompt and whose frontmatter has `name` (the file name, kebab-case) and `description` (when to delegate to it), `model` (`haiku`, `sonnet` or `opus`; at most one subagent with `opus`) and `tools`. Hand-written."
     },
-    "rules": {
-      "definition": "Rules: modular instructions by topic, one non-empty markdown file each. Hand-written."
-    },
     "connectors": {
-      "definition": "Connectors: one MCP server per json file, in a neutral format: `name` (the file name), `transport` (`stdio` or `http`), `command` and `args` (stdio) or `url` (http), and `env`. Secrets are never written in them: `env` values are `${VAR}` references whose values live in `.secrets/`. Provider configs (such as Claude Code's `.mcp.json`) are not generated yet.",
+      "definition": "Connectors: MCP servers considered for the agents, as candidates with the problem each solves; none is configured in the repo yet, and a real one would keep its secrets in `.secrets/`, referred to by environment variable.",
       "candidates": {
         "lean_lsp": {
           "problem": "See Lean goals and errors without rebuilding the whole project.",
@@ -2982,7 +3122,7 @@
     },
     "modules": {
       "agent_zettelkasten": {
-        "definition": "The single zettelkasten vault the agents use: CDU-named markdown notes outside this repo. Its path is `config.paths.modules.agent_zettelkasten`; the repo builds no link to it."
+        "definition": "The single zettelkasten vault the agents use: CDU-named markdown notes outside this repo. Its path is `config.paths.modules.agent_zettelkasten`, relative to `modules/`; `pla-build` links it inside `modules/` under the same name, a local link git ignores and builds only where the vault exists."
       }
     },
     "mode": {
@@ -3338,11 +3478,11 @@
           "descr_-": "Not the fantastics themselves (`config.fantastics`) nor their atoms (`config.atoms`); not the shape of AGENTS.md (`primary.docs.content.agents_md`)."
         },
         "primary.agents-md.intro": {
-          "descr_+": "Paragraphs under the title.",
+          "descr_+": "Paragraph under the title.",
           "descr_-": "Not a rule: no premise, practice or preference goes here."
         },
         "primary.agents-md.glossary": {
-          "descr_+": "Words the user uses and what they mean here (such as \"la memoria\" = `memory.json`), rendered in AGENTS.md right after the intro so every session has them: `intro` and `items`.",
+          "descr_+": "Words the user uses and what they mean here (such as \"la memoria\" = `memory.json`), rendered in AGENTS.md right after the intro so every session has them, as one paragraph: `text`.",
           "descr_-": "Not rules: no clause, no stars, no category; not the descriptions of the memory's keys (those are descr_+/descr_- in `primary.schema.keys`)."
         },
         "primary.agents-md.static_premises": {
@@ -3350,7 +3490,7 @@
           "descr_-": "Not the static premises themselves (`config.fantastics` of type `static_premise`)."
         },
         "primary.agents-md.dynamic_premises": {
-          "descr_+": "The text around the Premisas - dinámicas: `intro` (dynamic premises are still to be verified, each the current solution to a problem), then the current state: `state_intro`, `map`, `modes_intro` and the `modes` block, `commands` (`tool_intro`, `code_intro`, `code`; the tool commands come from `primary.commands`), `tools_intro` and `tools_and_languages`, `candidates_intro` and `candidates`.",
+          "descr_+": "The text around the Premisas - dinámicas: `intro` (dynamic premises are still to be verified, each the current solution to a problem), then the current state: `state_intro` (with the map), `modes_intro` and the `modes` block, `commands` (`tool_intro`, `code_intro`, `code`, the Rust commands; the tool commands come from `primary.commands`), `tools_intro` and `tools_and_languages` (Verus and Lean with their commands and guides), `candidates_intro` and `candidates` (Dafny with its command and guide).",
           "descr_-": "Not the dynamic premises themselves (`config.fantastics` of type `dynamic_premise`); not fixed truths."
         },
         "config.fantastics": {
@@ -3362,8 +3502,8 @@
           "descr_-": "Not rules and not rendered in any doc; not the values of the params, which stay in params.yaml."
         },
         "primary.features": {
-          "descr_+": "Features of the project, as `feature_<n>` -> `{descr, status}` (both strings).",
-          "descr_-": "Not a roadmap of ideas, not the record of what was done (`primary.changes`)."
+          "descr_+": "The tasks of the project, as `feature_<n>` -> `{descr, status, commit, prd}` (all strings): what it is, its status, its final commit (empty while unknown or unfinished) and the path of its PRD (empty when it has none).",
+          "descr_-": "Not a roadmap of ideas, not the record of every commit (`primary.changes`)."
         },
         "primary.log": {
           "descr_+": "Warnings, errors and issues: entries `{date, level, where, descr, status}` with `level` warning, error or issue and `status` open or closed; LOG.md shows them newest first.",
@@ -3385,10 +3525,6 @@
           "descr_+": "Subagents: `definition`; its folder and provider links are in `config.paths.modules`.",
           "descr_-": "Not the subagents themselves (they are hand-written in their folder)."
         },
-        "primary.rules": {
-          "descr_+": "Rules: `definition`; its folder and provider links are in `config.paths.modules`.",
-          "descr_-": "Not the rules of AGENTS.md (premises, practices, preferences): these are hand-written modules."
-        },
         "primary.connectors": {
           "descr_+": "MCP connectors: `definition`; its folder and provider links are in `config.paths.modules`. `pla-lint` checks each file's neutral format; `candidates`: the servers considered (see `agents/MCP.md`).",
           "descr_-": "Not the connectors themselves, and never their secrets (those live in `.secrets/`)."
@@ -3399,7 +3535,7 @@
         },
         "primary.connectors.candidates": {
           "descr_+": "MCP servers considered, as `<id>` -> `{problem, server, install, risk, verdict}`: the problem each solves, its origin, install route and verdict; rendered in `agents/MCP.md`.",
-          "descr_-": "Not the connector configs (the json files in `agents/mcp/`), not installed tools (the system flake), never secrets."
+          "descr_-": "Not connector configs (none is in the repo), not installed tools (the system flake), never secrets."
         },
         "primary.guides": {
           "descr_+": "Guides: `definition` and `render` (`pdf`: each .md is rendered to a .pdf by `pla-build`); folder and links in `config.paths.modules.guides`.",
@@ -3572,11 +3708,6 @@
         "table": "Subagents of the cycle (`config.subagent_cycle`) and, outside it, the researcher",
         "label": "{path}<name>.md"
       },
-      "agents/rules/": {
-        "description": "Rule files loaded on demand.",
-        "table": "Modular rules by topic",
-        "label": "{path}*.md"
-      },
       "agents/guides/": {
         "description": "Guides (primary.guides). Sources are hand-written; their PDFs are generated.",
         "table": "Guides: hand-written .md sources and the .pdf that `pla-build` renders from each",
@@ -3610,11 +3741,6 @@
       },
       "agents/hooks/claude-settings.json": {
         "description": "Claude Code project settings: the hooks of config.hooks.claude. Generated; .claude/settings.json links to it."
-      },
-      "agents/mcp/": {
-        "description": "Neutral MCP server definitions: name, transport, command/args or url, env.",
-        "table": "One MCP connector per file",
-        "label": "{path}<server>.json"
       },
       "agents/lean/": {
         "description": "The Lean 4 project that certifies the formal clauses (config.paths.lean).",
@@ -3660,9 +3786,6 @@
       ".claude/agents": {
         "description": "Claude Code subagents: a link to agents/subagents."
       },
-      ".claude/rules": {
-        "description": "Claude Code rules: a link to agents/rules."
-      },
       ".superpowers": {
         "description": "Superpowers scratch (task briefs, reports, review packages, the progress ledger of a plan): a link to agents/workspace, so it stays git-ignored inside agents/."
       },
@@ -3678,6 +3801,9 @@
       "modules/": {
         "description": "External modules, one symlink each.",
         "table": "Folder for links to the external modules of `primary.modules` (none is built now)"
+      },
+      "modules/agent_zettelkasten": {
+        "description": "Local link to the zettelkasten vault (primary.modules.agent_zettelkasten): git-ignored, built only where the vault exists."
       },
       "tmux.conf": {
         "description": "Session-scoped tmux settings (windows agent, build, git and the status bar). Hand-written.",

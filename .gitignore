@@ -6,3 +6,4 @@ agents/workspace/*
 agents/lean/.lake/
 agents/lean/lake-manifest.json
 .claude/settings.local.json
+modules/agent_zettelkasten

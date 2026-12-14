@@ -958,11 +958,29 @@ fn lint_plain_data(root: &Path, cfg: &Value, f: &mut Findings) {
         if !numbered {
             f.error(M, format!("primary.features.{k}: keys are feature_<n>"));
         }
-        for field in ["descr", "status"] {
+        for field in ["descr", "status", "commit", "prd"] {
             if !v[field].is_string() {
                 f.error(
                     M,
                     format!("primary.features.{k}: `{field}` must be a string"),
+                );
+            }
+        }
+        // A task's final commit and its PRD, when given, exist.
+        if let Some(h) = str_of(v, "commit").filter(|h| !h.is_empty()) {
+            let obj = format!("{h}^{{commit}}");
+            if !matches!(run(root, "git", &["cat-file", "-e", &obj]), Ok((true, _))) {
+                f.error(
+                    M,
+                    format!("primary.features.{k}: commit `{h}` is not in git"),
+                );
+            }
+        }
+        if let Some(p) = str_of(v, "prd").filter(|p| !p.is_empty()) {
+            if !root.join(p).is_file() {
+                f.error(
+                    M,
+                    format!("primary.features.{k}: PRD `{p}` is not a file of the repo"),
                 );
             }
         }
@@ -1210,25 +1228,6 @@ fn lint_modules(root: &Path, cfg: &Value, f: &mut Findings) {
         }
     }
     check_opus(f, &opus);
-    // Rules: <dir>/<name>.md, not empty.
-    let rules_dir = dir_of("rules");
-    for name in visible_entries(&root.join(&rules_dir)) {
-        let rel = format!("{rules_dir}/{name}");
-        if !name.ends_with(".md") {
-            f.error(A, format!("{rel}: a rule is one .md file"));
-        } else if read(f, &root.join(&rules_dir), &name, &rel).is_some_and(|t| t.trim().is_empty())
-        {
-            f.error(A, format!("{rel}: empty"));
-        }
-    }
-    // Connectors: one MCP server per json file in the neutral format.
-    let mcp_dir = dir_of("connectors");
-    for name in visible_entries(&root.join(&mcp_dir)) {
-        let rel = format!("{mcp_dir}/{name}");
-        if let Some(text) = read(f, &root.join(&mcp_dir), &name, &rel) {
-            lint_connector(f, &rel, &name, &text);
-        }
-    }
     // Guides: .md sources, each with the .pdf that pla-build renders from it.
     let guides_dir = dir_of("guides");
     let names = visible_entries(&root.join(&guides_dir));
@@ -1246,55 +1245,6 @@ fn lint_modules(root: &Path, cfg: &Value, f: &mut Findings) {
             f.error(
                 A,
                 format!("{rel}: a guide is an .md source and its rendered .pdf"),
-            );
-        }
-    }
-}
-
-/// A connector: `name` = file name, `transport` stdio (with `command`) or http (with `url`),
-/// and `env` values that are only `${VAR}` references, never secrets.
-fn lint_connector(f: &mut Findings, rel: &str, file: &str, text: &str) {
-    const A: &str = "modules";
-    let Some(stem) = file.strip_suffix(".json") else {
-        f.error(A, format!("{rel}: a connector is one .json file"));
-        return;
-    };
-    let v: Value = match serde_json::from_str(text) {
-        Ok(v) => v,
-        Err(e) => {
-            f.error(A, format!("{rel}: invalid json: {e}"));
-            return;
-        }
-    };
-    match str_of(&v, "name") {
-        Some(n) if n == stem => {}
-        Some(n) => f.error(A, format!("{rel}: name `{n}` must be `{stem}`")),
-        None => f.error(A, format!("{rel}: missing `name`")),
-    }
-    match str_of(&v, "transport") {
-        Some("stdio") if str_of(&v, "command").is_none() => {
-            f.error(A, format!("{rel}: stdio transport needs `command`"));
-        }
-        Some("http") if str_of(&v, "url").is_none() => {
-            f.error(A, format!("{rel}: http transport needs `url`"));
-        }
-        Some("stdio" | "http") => {}
-        Some(t) => f.error(
-            A,
-            format!("{rel}: transport `{t}` must be `stdio` or `http`"),
-        ),
-        None => f.error(A, format!("{rel}: missing `transport`")),
-    }
-    for (k, val) in v["env"].as_object().into_iter().flatten() {
-        let is_ref = val
-            .as_str()
-            .is_some_and(|s| s.starts_with("${") && s.ends_with('}') && s.len() > 3);
-        if !is_ref {
-            f.error(
-                A,
-                format!(
-                    "{rel}: env `{k}` must be a `${{VAR}}` reference (values live in .secrets/)"
-                ),
             );
         }
     }
@@ -1326,6 +1276,33 @@ fn lint_rust(root: &Path, f: &mut Findings) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn features_carry_commit_and_prd() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let run = |feature: Value| {
+            let cfg = json!({"primary": {"features": {"feature_1": feature}, "changes": []}});
+            let mut f = Findings::default();
+            lint_plain_data(root, &cfg, &mut f);
+            f.items
+                .into_iter()
+                .map(|(_, _, m)| m)
+                .collect::<Vec<_>>()
+                .join("\n")
+        };
+        let ok =
+            run(json!({"descr": "d", "status": "done", "commit": "0f6f37b", "prd": "Cargo.toml"}));
+        assert!(!ok.contains("feature_1"), "{ok}");
+        let empty = run(json!({"descr": "d", "status": "done", "commit": "", "prd": ""}));
+        assert!(!empty.contains("feature_1"), "{empty}");
+        let e = run(json!({"descr": "d", "status": "done", "commit": 7, "prd": ""}));
+        assert!(e.contains("`commit` must be a string"), "{e}");
+        let e = run(json!({"descr": "d", "status": "done", "commit": "deadbee", "prd": ""}));
+        assert!(e.contains("commit `deadbee` is not in git"), "{e}");
+        let e =
+            run(json!({"descr": "d", "status": "done", "commit": "", "prd": "agents/nowhere.md"}));
+        assert!(e.contains("`agents/nowhere.md` is not a file"), "{e}");
+    }
 
     #[test]
     fn a_feat_branch_needs_its_prd() {
@@ -1555,41 +1532,6 @@ mod tests {
     }
 
     #[test]
-    fn connectors_need_the_neutral_format_and_no_literal_secrets() {
-        let mut f = Findings::default();
-        lint_connector(
-            &mut f,
-            "ok",
-            "gh.json",
-            r#"{"name":"gh","transport":"stdio","command":"gh-mcp","env":{"TOKEN":"${GH_TOKEN}"}}"#,
-        );
-        lint_connector(
-            &mut f,
-            "a",
-            "web.json",
-            r#"{"name":"other","transport":"http"}"#,
-        );
-        lint_connector(
-            &mut f,
-            "b",
-            "x.json",
-            r#"{"name":"x","transport":"ftp","env":{"KEY":"abc123"}}"#,
-        );
-        lint_connector(&mut f, "c", "y.json", "not json");
-        let all = messages(&f);
-        assert!(!all.contains("ok:"), "{all}");
-        for expected in [
-            "a: name `other` must be `web`",
-            "a: http transport needs `url`",
-            "b: transport `ftp` must be `stdio` or `http`",
-            "b: env `KEY` must be a `${VAR}` reference",
-            "c: invalid json",
-        ] {
-            assert!(all.contains(expected), "missing `{expected}` in:\n{all}");
-        }
-    }
-
-    #[test]
     fn memory_lint_finds_each_kind_of_problem() {
         // Assembled at runtime so pla-audit never sees a home path in this file.
         let expanded = ["/", "Users", "/someone/plalast"].concat();
@@ -1659,7 +1601,7 @@ mod tests {
                     "log": [],
                     "agents-md": {
                         "static_premises": {"brain_keys_intro": "intro"},
-                        "glossary": {"items": ["word"]}
+                        "glossary": {"text": "word"}
                     },
                     "problems": {"definition": "d", "items": {"p-one": {
                         "title": "T", "statement": "A problem in words.", "solved_by": [by]
