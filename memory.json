@@ -1774,6 +1774,12 @@
         "status": "done",
         "commit": "778170d",
         "prd": "agents/superpowers/prds/PRD_remove-empty-modules.md"
+      },
+      "feature_9": {
+        "descr": "Handle the open warnings of the log: folder references on disk, margin at low, decisions for the guard and cadical",
+        "status": "done",
+        "commit": "6ead2af",
+        "prd": "agents/superpowers/prds/PRD_log-warnings.md"
       }
     },
     "log": [
@@ -2996,6 +3002,13 @@
         "commit": "ef65780",
         "change": "docs(log)",
         "descr": "Open warnings with their decision."
+      },
+      {
+        "date": "2026-12-12",
+        "branch": "feat/log-warnings",
+        "commit": "6ead2af",
+        "change": "docs(memory)",
+        "descr": "The log-warnings plan ticked; the .. issue logged."
       }
     ],
     "index": {
