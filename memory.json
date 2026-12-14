@@ -3009,6 +3009,27 @@
         "commit": "6ead2af",
         "change": "docs(memory)",
         "descr": "The log-warnings plan ticked; the .. issue logged."
+      },
+      {
+        "date": "2026-12-12",
+        "branch": "feat/log-warnings",
+        "commit": "956c877",
+        "change": "docs(memory)",
+        "descr": "feature_9 done."
+      },
+      {
+        "date": "2026-12-14",
+        "branch": "develop",
+        "commit": "956c877",
+        "change": "merge(develop)",
+        "descr": "Fast-forward merge of feat/log-warnings (PR #6)."
+      },
+      {
+        "date": "2026-12-14",
+        "branch": "main",
+        "commit": "74e2122",
+        "change": "merge(main)",
+        "descr": "Merge pull request #5 from arioboo/develop."
       }
     ],
     "index": {

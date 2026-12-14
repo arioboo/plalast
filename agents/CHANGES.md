@@ -5,6 +5,9 @@ What happened in each commit, merge and branch of this repo, newest first, as `t
 
 | Date | Branch | Commit | Change |
 |---|---|---|---|
+| 2026-12-14 | main | `74e2122` | merge(main): Merge pull request #5 from arioboo/develop. |
+| 2026-12-14 | develop | `956c877` | merge(develop): Fast-forward merge of feat/log-warnings (PR #6). |
+| 2026-12-12 | feat/log-warnings | `956c877` | docs(memory): feature_9 done. |
 | 2026-12-12 | feat/log-warnings | `6ead2af` | docs(memory): The log-warnings plan ticked; the .. issue logged. |
 | 2026-12-12 | feat/log-warnings | `ef65780` | docs(log): Open warnings with their decision. |
 | 2026-12-12 | feat/log-warnings | `e054ea7` | docs(memory): Shorter always-on texts, margin at low. |
